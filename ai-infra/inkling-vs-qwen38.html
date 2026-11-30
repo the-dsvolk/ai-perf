@@ -238,17 +238,6 @@
             </p>
         </section>
 
-        <!-- Caveats -->
-        <section id="caveats" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
-            <h2 class="text-3xl font-semibold mb-4">Scope and Caveats</h2>
-            <ul class="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed text-sm">
-                <li><strong>One serving configuration.</strong> Only <span class="env-var">agentic</span> at batch size 1 was run. gBench's default sizing assumes datacenter GPUs; at ~20&ndash;40 tok/s on a Spark, the full matrix (more campaigns, batch sizes and the stress test) takes hours per model.</li>
-                <li><strong>Speed, not quality.</strong> The Golden Set is a health check. Choosing between the two models for a task needs a task-specific quality evaluation.</li>
-                <li><strong>Known Inkling tool-calling issue.</strong> vLLM issue <a href="https://github.com/vllm-project/vllm/issues/70298" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">#70298</a> reports that Inkling-2-Mini sometimes writes tool calls as XML inside the reply text instead of a structured call; the two Golden Set tool cases are too few to show it.</li>
-                <li><strong>Different vLLM versions</strong> (0.33.0 vs a 0.34.1 nightly), each the version the model's deployment recipe calls for.</li>
-            </ul>
-        </section>
-
         <footer class="text-center mt-12 py-6 border-t border-slate-200">
             <p class="text-sm text-slate-500 mb-1">
                 Benchmark:
