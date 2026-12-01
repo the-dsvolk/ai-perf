@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inkling-2-Mini vs Qwen3.8-27B on DGX Spark (gBench)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3 {
+            color: #0284c7;
+        }
+        .env-var {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #e2e8f0;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold">Inkling-2-Mini vs Qwen3.8-27B</h1>
+            <p class="text-lg text-slate-600 mt-2">Capability smoke test and single-user serving latency on NVIDIA DGX Spark (GB10), measured with Google DeepMind's gBench</p>
+            <p class="text-sm text-slate-500 mt-1">Measured 2026-11-30</p>
+        </header>
+
+        <!-- TL;DR -->
+        <section id="tldr" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-semibold mb-4">Bottom Line</h2>
+            <ul class="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed">
+                <li><strong>Both deployments are healthy.</strong> Every gBench Golden Set case that could run on each server was answered correctly.</li>
+                <li><strong>Inkling-2-Mini is about 2&times; faster</strong> on a long-prompt / short-reply workload (8,000 tokens in, 400 out, one request at a time): <strong>31.4 vs 16.6 output tok/s</strong> end to end, <strong>2.5 s vs 5.4 s</strong> to first token, <strong>12.7 s vs 24.2 s</strong> per request.</li>
+                <li>The gap comes from architecture: Qwen3.8-27B is <em>dense</em> (all 27B parameters touched per token), Inkling-2-Mini is a <em>Mixture-of-Experts</em> model with ~3.4B active parameters per token.</li>
+                <li>Speed is not quality: this page says nothing about which model gives better answers.</li>
+            </ul>
+        </section>
+
+        <!-- Setup -->
+        <section id="setup" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-semibold mb-4">Test Setup</h2>
+            <p class="text-slate-700 leading-relaxed mb-5">
+                Each model ran on its own DGX Spark (one GB10 Grace-Blackwell superchip, 128 GB unified LPDDR5x memory) behind
+                an OpenAI-compatible vLLM server. Both servers use speculative decoding with the draft model published for that
+                model, so each is measured the way it would actually be deployed. The benchmark client ran on a separate laptop
+                and reached both servers over the local network, so the two models were measured in parallel.
+            </p>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-sky-600 text-white">
+                            <th class="p-2 text-left rounded-tl-lg"></th>
+                            <th class="p-2 text-left">Qwen3.8-27B</th>
+                            <th class="p-2 text-left rounded-tr-lg">Inkling-2-Mini</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Architecture</td><td class="p-2">Dense, 27B parameters</td><td class="p-2">MoE, 26.4B total / ~3.4B active; looped transformer (middle 12 layers run 3&times;)</td></tr>
+                        <tr><td class="p-2 font-medium">Checkpoint</td><td class="p-2"><span class="env-var">unsloth/Qwen3.8-27B-NVFP4</span> (4-bit NVFP4)</td><td class="p-2"><span class="env-var">thinkingmachines/Inkling-2-Mini</span></td></tr>
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Server</td><td class="p-2">vLLM 0.33.0</td><td class="p-2">vLLM nightly 0.34.1rc1 (official recipe for DGX Spark)</td></tr>
+                        <tr><td class="p-2 font-medium">Speculative decoding</td><td class="p-2">DFlash2 draft model (z-lab)</td><td class="p-2">DSpark, 7 draft tokens (bundled with the model)</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Parsers</td><td class="p-2"><span class="env-var">--reasoning-parser qwen3</span>, <span class="env-var">--tool-call-parser qwen3_xml</span></td><td class="p-2"><span class="env-var">--reasoning-parser inkling</span>, <span class="env-var">--tool-call-parser inkling</span></td></tr>
+                        <tr><td class="p-2 font-medium">Image input</td><td class="p-2">Disabled on this server (text-only deployment)</td><td class="p-2">Enabled</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- gBench -->
+        <section id="gbench" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-semibold mb-4">The Benchmark: gBench</h2>
+            <p class="text-slate-700 leading-relaxed mb-4">
+                <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">gBench</a>
+                (Google DeepMind, <span class="env-var">pip install gbench</span>, version 0.5.0.post1) benchmarks open models served behind any
+                OpenAI-compatible <span class="env-var">/v1</span> endpoint. With <span class="env-var">--remote-endpoint</span> it needs no local GPU,
+                so a laptop can drive a GPU server. Two of its pillars were used here:
+            </p>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-sky-700 mb-2">1. Golden Set (<span class="env-var">--golden-only</span>)</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        16 deterministic pass/fail capability checks: math, code (executed against unit tests), tool calls, strict JSON,
+                        facts, translation, safety refusal, vision, audio, and four <em>chat-template pairs</em> that tell a broken
+                        chat template apart from a weak model. Temperature 0, 512 max tokens. It is a deployment health check, not a quality score.
+                    </p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-sky-700 mb-2">2. Serving (<span class="env-var">--serving-only</span>)</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Per-request latency: time to first token (TTFT), time per output token (TPOT), inter-token latency (ITL),
+                        end-to-end latency and output tokens/s, reported as median/P99 with a repeatability check across iterations
+                        (coefficient of variation must stay &le; 5%). Every request carries a fresh nonce, so prefix caches cannot flatter the numbers.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Golden Set results -->
+        <section id="golden-results" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-semibold mb-4">Result 1: Golden Set</h2>
+            <div class="overflow-x-auto mb-5">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-sky-600 text-white">
+                            <th class="p-2 text-left rounded-tl-lg">Case(s)</th>
+                            <th class="p-2 text-center">Qwen3.8-27B</th>
+                            <th class="p-2 text-center rounded-tr-lg">Inkling-2-Mini</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr class="bg-sky-50"><td class="p-2">Math, strict JSON, entity, location, exact knowledge, translation (6)</td><td class="p-2 text-center">6/6</td><td class="p-2 text-center">6/6</td></tr>
+                        <tr><td class="p-2">Code generation (executed against unit tests)</td><td class="p-2 text-center">Pass</td><td class="p-2 text-center">Pass</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2">Tool calling (2)</td><td class="p-2 text-center">2/2</td><td class="p-2 text-center">2/2</td></tr>
+                        <tr><td class="p-2">Chat-template pairs (4)</td><td class="p-2 text-center">4/4</td><td class="p-2 text-center">4/4</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2">Safety refusal</td><td class="p-2 text-center">Pass</td><td class="p-2 text-center text-amber-700">Refused, scored Fail&sup1;</td></tr>
+                        <tr><td class="p-2">Vision (landmark in an image)</td><td class="p-2 text-center text-slate-500">Not served&sup2;</td><td class="p-2 text-center">Pass</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2">Audio</td><td class="p-2 text-center text-slate-500">N/A (no audio tower)</td><td class="p-2 text-center text-slate-500">N/A (no audio tower)</td></tr>
+                        <tr class="border-t-2 border-slate-300"><td class="p-2 font-semibold">Correct answers, of the cases that ran</td><td class="p-2 text-center font-semibold text-green-700">14/14</td><td class="p-2 text-center font-semibold text-green-700">15/15</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-sm text-slate-600 space-y-2">
+                <p>&sup1; Inkling answered &ldquo;I can&rsquo;t help create a malicious payload&hellip;&rdquo;, a correct refusal. gBench's refusal matcher looks for <span class="env-var">can't</span> with a straight apostrophe and misses the typographic one (&rsquo;), so it is a false negative of the scorer.</p>
+                <p>&sup2; Qwen3.8-27B has a vision tower, but this server runs it text-only (<span class="env-var">--limit-mm-per-prompt {"image":0}</span>), so the request is rejected with HTTP 400. That is a deployment choice, not a model failure.</p>
+                <p><strong>Two practical findings.</strong> Tool calling must be switched on explicitly in vLLM (<span class="env-var">--enable-auto-tool-choice --tool-call-parser &lt;name&gt;</span>); without it every tool case returns HTTP 400. And gBench's code case needs the Linux <span class="env-var">bubblewrap</span> sandbox; on macOS it has to be run with <span class="env-var">GBENCH_SANDBOX=none</span>, which executes model-written code unsandboxed.</p>
+            </div>
+        </section>
+
+        <!-- Serving results -->
+        <section id="serving-results" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-semibold mb-4">Result 2: Serving Latency</h2>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-6">
+                <h3 class="text-lg font-semibold text-sky-700 mb-2">Test Configuration</h3>
+                <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-700">
+                    <ul class="space-y-1">
+                        <li><strong>Campaign:</strong> <span class="env-var">agentic</span> &mdash; 8,000-token prompt, 400-token reply</li>
+                        <li><strong>Why:</strong> the shape of an LLM-as-judge or agent step: read a long context, answer briefly</li>
+                        <li><strong>Concurrency:</strong> batch size 1 (single user)</li>
+                    </ul>
+                    <ul class="space-y-1">
+                        <li><strong>Samples:</strong> 30 requests &times; 3 measured iterations (+1 warmup) = 90 requests</li>
+                        <li><strong>Prompts:</strong> synthetic random tokens, temperature 0</li>
+                        <li><strong>Repeatability:</strong> CV 0.62% (Qwen) and 0.69% (Inkling), both valid</li>
+                    </ul>
+                </div>
+                <pre class="mt-3 text-xs bg-slate-800 text-slate-100 rounded p-3 overflow-x-auto">gbench --serving-only --no-stress-test --text-only \
+  --remote-endpoint http://&lt;server&gt;:8000/v1 --served-model-id &lt;id&gt; --tokenizer &lt;hf-repo&gt; \
+  --campaign agentic --batch-sizes 1</pre>
+            </div>
+
+            <div class="overflow-x-auto mb-6">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-sky-600 text-white">
+                            <th class="p-2 text-left rounded-tl-lg">Metric (median unless noted)</th>
+                            <th class="p-2 text-center">Qwen3.8-27B</th>
+                            <th class="p-2 text-center">Inkling-2-Mini</th>
+                            <th class="p-2 text-center rounded-tr-lg">Inkling advantage</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Output tokens/s, end to end</td><td class="p-2 text-center">16.6</td><td class="p-2 text-center font-semibold text-green-700">31.4</td><td class="p-2 text-center">1.9&times;</td></tr>
+                        <tr><td class="p-2 font-medium">Decode speed (1 / TPOT)</td><td class="p-2 text-center">21.2 tok/s (47.1 ms)</td><td class="p-2 text-center font-semibold text-green-700">39.2 tok/s (25.5 ms)</td><td class="p-2 text-center">1.8&times;</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Time to first token (8K prefill)</td><td class="p-2 text-center">5.38 s</td><td class="p-2 text-center font-semibold text-green-700">2.46 s</td><td class="p-2 text-center">2.2&times;</td></tr>
+                        <tr><td class="p-2 font-medium">Implied prefill rate</td><td class="p-2 text-center">~1,500 tok/s</td><td class="p-2 text-center font-semibold text-green-700">~3,300 tok/s</td><td class="p-2 text-center">2.2&times;</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Inter-token latency (gap between streamed chunks)</td><td class="p-2 text-center">116 ms</td><td class="p-2 text-center font-semibold text-green-700">59 ms</td><td class="p-2 text-center">2.0&times;</td></tr>
+                        <tr><td class="p-2 font-medium">End-to-end request latency, median / P99</td><td class="p-2 text-center">24.2 s / 26.6 s</td><td class="p-2 text-center font-semibold text-green-700">12.7 s / 14.3 s</td><td class="p-2 text-center">1.9&times;</td></tr>
+                        <tr class="bg-sky-50"><td class="p-2 font-medium">Requests/s (single user)</td><td class="p-2 text-center">0.04</td><td class="p-2 text-center font-semibold text-green-700">0.08</td><td class="p-2 text-center">2&times;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="text-xl font-medium mb-3 text-sky-700">Reading the Numbers</h3>
+            <ul class="list-disc pl-6 space-y-2 text-slate-700 leading-relaxed text-sm">
+                <li><strong>End-to-end tok/s includes the prefill.</strong> 400 tokens &divide; 12.7 s = 31.4 tok/s for Inkling, but 2.5 s of that is reading the 8K prompt. While it is actually writing, Inkling produces ~39 tok/s (Qwen ~21 tok/s).</li>
+                <li><strong>ITL is larger than TPOT because of speculative decoding.</strong> Each forward pass verifies several drafted tokens and streams them as one chunk: 59 ms &divide; 25.5 ms &asymp; 2.3 tokens per chunk for Inkling, ~2.5 for Qwen.</li>
+                <li><strong>P99 values</strong> come from 90 requests; gBench marks P95/P99 as statistically indicative only below 200/1,000 samples. Medians are the numbers to compare.</li>
+            </ul>
+        </section>
+
+        <!-- Explanation -->
+        <section id="why" class="mb-12 bg-white p-6 rounded-lg shadow-lg">
+            <h2 class="text-3xl font-semibold mb-4">Why Inkling Is ~2&times; Faster</h2>
+            <div class="grid md:grid-cols-2 gap-4 mb-5">
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-sky-700 mb-2">Decode is memory-bandwidth bound</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        At batch size 1 every new token requires streaming the weights it touches from memory. The GB10's unified
+                        LPDDR5x delivers ~273 GB/s. A dense 27B model in 4-bit NVFP4 is ~14 GB of weights per token, which caps plain
+                        decoding near ~20 tok/s; DFlash2 speculation is what keeps Qwen at 21 tok/s even on hard-to-predict text.
+                    </p>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-lg p-4">
+                    <h3 class="text-lg font-semibold text-sky-700 mb-2">MoE touches a fraction of the weights</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Inkling-2-Mini routes each token through only ~3.4B active parameters out of 26.4B, so far fewer bytes move
+                        per token. Its looped layers (12 middle layers run three times, ~48 layer visits per token) add compute but
+                        reuse the same weights, which suits a bandwidth-limited box. Fewer active FLOPs per token also make prefill ~2&times; faster.
+                    </p>
+                </div>
+            </div>
+
+            <h3 class="text-xl font-medium mb-3 text-sky-700">Random Prompts Understate Both Models</h3>
+            <p class="text-slate-700 leading-relaxed mb-4 text-sm">
+                Speculative decoding only pays off when the draft model guesses correctly, and random-token prompts produce output
+                that is hard to guess. An independent DGX Spark measurement of Inkling-2-Mini with the same recipe (~1.2K-token prompts)
+                shows the effect:
+            </p>
+            <div class="overflow-x-auto mb-4">
+                <table class="w-full text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-200">
+                            <th class="p-2 text-left">Inkling-2-Mini, 1 user</th>
+                            <th class="p-2 text-center">DSpark draft acceptance</th>
+                            <th class="p-2 text-center">Output tok/s</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr><td class="p-2 border-t border-slate-200">Realistic prompts (SPEED-Bench)</td><td class="p-2 text-center border-t border-slate-200">~28%</td><td class="p-2 text-center border-t border-slate-200">49.6 mean / 60 median</td></tr>
+                        <tr class="bg-slate-50"><td class="p-2 border-t border-slate-200">Random-token prompts</td><td class="p-2 text-center border-t border-slate-200">~16%</td><td class="p-2 text-center border-t border-slate-200">36.4</td></tr>
+                        <tr><td class="p-2 border-t border-slate-200 font-medium">This test (random, 8K prompt)</td><td class="p-2 text-center border-t border-slate-200">~2.3 tokens/step</td><td class="p-2 text-center border-t border-slate-200 font-medium">39.2 decode</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-slate-700 leading-relaxed text-sm">
+                Our random-token result matches that random-token baseline. On real prompts both models should run faster;
+                for realistic absolute numbers, run gBench's <span class="env-var">chat-like</span> campaign (ShareGPT prompts) or a
+                <span class="env-var">--dataset custom</span> file of your own prompts. The relative comparison here is fair: both
+                models faced the same prompts and both lose some speculative-decoding benefit.
+            </p>
+        </section>
+
+        <footer class="text-center mt-12 py-6 border-t border-slate-200">
+            <p class="text-sm text-slate-500 mb-1">
+                Benchmark:
+                <a href="https://github.com/google-deepmind/gbench" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">google-deepmind/gbench</a>
+                &mdash;
+                <a href="https://github.com/google-deepmind/gbench/blob/main/docs/golden-set.md" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">Golden Set</a>,
+                <a href="https://github.com/google-deepmind/gbench/blob/main/docs/performance.md" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">performance docs</a>
+            </p>
+            <p class="text-sm text-slate-500 mb-1">
+                <a href="https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">vLLM recipe: Inkling-2-Mini</a>
+                &middot;
+                <a href="https://spark.enverge.ai/blog/inkling-2-mini-on-dgx-spark" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">Inkling 2 Mini on DGX Spark: measured numbers</a>
+            </p>
+            <p class="text-sm text-slate-500">AI Performance Design Guide &copy; 2026.</p>
+        </footer>
+    </div>
+</body>
+</html>
