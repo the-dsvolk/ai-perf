@@ -10,8 +10,6 @@
         - Report Info (NVIDIA Blog & General CUDA): Warp size (32), SIMT, implications of block size on warp efficiency. Goal: Emphasize fixed hardware constraints and performance implications. Viz: Threads visually grouped into containers of 32 in 'Physical View'; Dynamic 'Wasted Thread Slots' metric and 'Performance Implication' text. Justification: Makes hardware unit and efficiency trade-offs explicit. Library: Vanilla JS/CSS.
         - Report Info (CUDA Common Practice): Host/Device memory allocation, data transfers, kernel launch sequence. Goal: Illustrate typical CUDA application workflow and provide memory management code examples. Viz: New tab 'Memory Management' with syntax-highlighted C++ code for cudaMalloc, cudaMemcpy, cudaFree; New HTML/Tailwind diagram illustrating Host-Device interaction flow. Interaction: Tabs for content. Justification: Provides practical code for fundamental memory operations and a visual summary of the application lifecycle. Library: Vanilla JS + Tailwind for diagram/tabs.
     -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="../assets/tw-config.js"></script>
     <link rel="stylesheet" href="../assets/site.css">
     <script src="../assets/site.js" defer></script>
     <style>
@@ -137,6 +135,7 @@
             padding: 0.5rem 0;
         }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
 <body class="antialiased">
     <div class="max-w-6xl mx-auto px-5 py-6">

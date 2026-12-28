@@ -1,11 +1,12 @@
 /* AI Performance Design Guide — shared page styles.
  *
- * Every page includes (in <head>, after any Tailwind CDN script):
- *   <script src="https://cdn.tailwindcss.com"></script>          (Tailwind pages only)
- *   <script src="../assets/tw-config.js"></script>              (Tailwind pages only)
+ * Every page includes in <head>:
  *   <link rel="stylesheet" href="../assets/site.css">
  *   <script src="../assets/site.js" defer></script>
- * and sets its section on the root element: <html lang="en" data-section="cuda">
+ * and, on Tailwind pages, as the LAST element of <head> (after page <style>s):
+ *   <link rel="stylesheet" href="../assets/tw.css">
+ * tw.css is generated: run scripts/build-css.sh after adding Tailwind classes.
+ * Every page sets its section on the root element: <html lang="en" data-section="cuda">
  * Sections: perf | training | optim | infra | cuda | pytorch | profiling
  */
 
@@ -68,7 +69,7 @@ pre {
 pre code { background: none; padding: 0; color: inherit; }
 ::selection { background: rgb(var(--accent-rgb) / 0.2); }
 
-/* ---------- Accent helpers (also available as Tailwind classes via tw-config.js) ---------- */
+/* ---------- Accent helpers (also available as Tailwind classes, see tailwind.config.js) ---------- */
 .text-accent        { color: var(--accent); }
 .text-accent-strong { color: var(--accent-strong); }
 .bg-accent          { background-color: var(--accent); }
