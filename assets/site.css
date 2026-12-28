@@ -1,0 +1,214 @@
+/* AI Performance Design Guide — shared page styles.
+ *
+ * Every page includes in <head>:
+ *   <link rel="stylesheet" href="../assets/site.css">
+ *   <script src="../assets/site.js" defer></script>
+ * and, on Tailwind pages, as the LAST element of <head> (after page <style>s):
+ *   <link rel="stylesheet" href="../assets/tw.css">
+ * tw.css is generated: run scripts/build-css.sh after adding Tailwind classes.
+ * Every page sets its section on the root element: <html lang="en" data-section="cuda">
+ * Sections: perf | training | optim | infra | cuda | pytorch | profiling
+ */
+
+:root {
+    --bg: #F2F2F7;
+    --card: #FFFFFF;
+    --text: #1C1C1E;
+    --muted: #6E6E73;
+    --hair: #E5E5EA;
+    --code-bg: #EBEBF0;
+    --radius: 18px;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Accent, as space-separated RGB so Tailwind opacity modifiers work. Default = perf blue. */
+    --accent-rgb: 0 122 255;          /* #007AFF */
+    --accent-strong-rgb: 0 64 221;    /* text/links on white */
+    --accent-soft-rgb: 230 242 255;   /* tinted backgrounds */
+    --accent: rgb(var(--accent-rgb));
+    --accent-strong: rgb(var(--accent-strong-rgb));
+    --accent-soft: rgb(var(--accent-soft-rgb));
+}
+[data-section="perf"]      { --accent-rgb: 0 122 255;  --accent-strong-rgb: 0 64 221;   --accent-soft-rgb: 230 242 255; }
+[data-section="training"]  { --accent-rgb: 52 199 89;  --accent-strong-rgb: 36 138 61;  --accent-soft-rgb: 232 248 236; }
+[data-section="optim"]     { --accent-rgb: 255 149 0;  --accent-strong-rgb: 201 52 0;   --accent-soft-rgb: 255 243 224; }
+[data-section="infra"]     { --accent-rgb: 175 82 222; --accent-strong-rgb: 137 68 171; --accent-soft-rgb: 245 234 251; }
+[data-section="cuda"]      { --accent-rgb: 48 176 199; --accent-strong-rgb: 0 113 164;  --accent-soft-rgb: 229 245 248; }
+[data-section="pytorch"]   { --accent-rgb: 255 59 48;  --accent-strong-rgb: 215 0 21;   --accent-soft-rgb: 255 235 234; }
+[data-section="profiling"] { --accent-rgb: 88 86 214;  --accent-strong-rgb: 54 52 163;  --accent-soft-rgb: 238 238 252; }
+
+/* ---------- Base ---------- */
+html { background: var(--bg); }
+body {
+    margin: 0;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+code, kbd, pre, samp { font-family: var(--mono); }
+:not(pre) > code {
+    background: var(--code-bg);
+    color: var(--text);
+    padding: 0.1em 0.4em;
+    border-radius: 6px;
+    font-size: 0.88em;
+}
+pre {
+    background: #F5F5F7;
+    color: #1C1C1E;
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+pre code { background: none; padding: 0; color: inherit; }
+::selection { background: rgb(var(--accent-rgb) / 0.2); }
+
+/* ---------- Accent helpers (also available as Tailwind classes, see tailwind.config.js) ---------- */
+.text-accent        { color: var(--accent); }
+.text-accent-strong { color: var(--accent-strong); }
+.bg-accent          { background-color: var(--accent); }
+.bg-accent-soft     { background-color: var(--accent-soft); }
+.border-accent      { border-color: var(--accent); }
+
+/* ---------- Page building blocks ---------- */
+.page {                     /* optional content wrapper */
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 48px;
+}
+.page-hero {                /* standard title card, same as the index header */
+    background: var(--card);
+    border-radius: var(--radius);
+    border-top: 5px solid var(--accent);
+    box-shadow: var(--shadow);
+    padding: 24px 28px;
+    margin: 0 0 24px;
+}
+.page-hero h1 {
+    margin: 0 0 6px;
+    font-size: 2rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+.page-hero .page-subtitle,
+.page-hero > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+.page-hero .page-related {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.page-hero .page-related a { color: var(--accent-strong); text-decoration: none; }
+.page-hero .page-related a:hover { text-decoration: underline; }
+
+.ui-card {                  /* standard content card */
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+}
+.ui-callout {               /* key-insight / rule box */
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 14px;
+}
+
+/* Sidebar table of contents (pages with a left "Contents" column) */
+.ui-toc {
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 14px;
+}
+.ui-toc a {
+    display: block;
+    padding: 5px 10px;
+    border-left: 2px solid transparent;
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.ui-toc a:hover { border-left-color: var(--accent); background: var(--accent-soft); }
+
+/* Tables: light header, hairline rows */
+.ui-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.ui-table th { text-align: left; background: var(--accent-soft); color: var(--text); font-weight: 600; padding: 8px 10px; }
+.ui-table td { padding: 8px 10px; border-top: 1px solid var(--hair); }
+
+/* Mermaid diagrams sit on white */
+.mermaid { background: transparent !important; }
+.mermaid svg { max-width: 100%; height: auto; }
+/* opt-in for very wide diagrams: natural size, horizontal scroll */
+.mermaid-wide { overflow-x: auto; }
+.mermaid-wide svg { max-width: none !important; width: 1600px; height: auto; }
+
+/* ---------- Injected chrome (site.js) ---------- */
+.site-bar {
+    position: relative;
+    z-index: 40;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--hair);
+    font-family: var(--font);
+}
+.site-bar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 9px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.86rem;
+}
+.site-bar a { color: var(--text); text-decoration: none; }
+.site-bar .site-home { font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.site-bar .site-home:hover { color: var(--accent-strong); }
+.site-bar .site-section {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--muted);
+}
+.site-bar .site-section::before {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+.site-bar .site-section:hover { color: var(--text); }
+.site-footer {
+    max-width: 1200px;
+    margin: 32px auto 0;
+    padding: 18px 20px 28px;
+    border-top: 1px solid var(--hair);
+    text-align: center;
+    font-family: var(--font);
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+.site-footer a { color: var(--muted); text-decoration: none; }
+.site-footer a:hover { color: var(--accent-strong); }
+
+@media (max-width: 600px) {
+    .page { padding: 16px 12px 32px; }
+    .page-hero { padding: 18px; }
+    .page-hero h1 { font-size: 1.55rem; }
+}

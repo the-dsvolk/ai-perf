@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-section="infra">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern ML System Flow Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="../assets/mermaid-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+    <style>
+        pre.mermaid { border: 0; padding: 0; text-align: center; }
+    </style>
+    <link rel="stylesheet" href="../assets/tw.css">
+</head>
+<body class="antialiased">
+    <div class="max-w-4xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>Modern ML System Flow Diagram</h1>
+            <p class="page-subtitle">This diagram illustrates the key components and flow of a modern Machine Learning system, from data ingestion to model deployment and monitoring.</p>
+        </header>
+
+        <div class="space-y-6">
+        <section class="ui-card">
+<pre class="mermaid my-4">
+graph TD
+    subgraph "Data Layer"
+        A[Data Sources] --&gt; B[Data Ingestion]
+        B --&gt; C[Data Validation]
+        C --&gt; D[Feature Store]
+        D --&gt; E[Data Versioning]
+    end
+
+    subgraph "Training Layer"
+        E --&gt; F[Model Training]
+        F --&gt; G[Model Evaluation]
+        G --&gt; H[Model Registry]
+    end
+
+    subgraph "Serving Layer"
+        H --&gt; I[Model Deployment]
+        I --&gt; J[Model Serving]
+        J --&gt; K[API Gateway]
+    end
+
+    subgraph "Monitoring Layer"
+        K --&gt; L[Performance Monitoring]
+        L --&gt; M[Data Drift Detection]
+        M --&gt; N[Model Retraining Trigger]
+        N --&gt; F
+    end
+
+    subgraph "Infrastructure"
+        O[Container Orchestration]
+        P[CI/CD Pipeline]
+        Q[Monitoring Stack]
+    end
+
+    style A fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style H fill:#EEEEFC,stroke:#5856D6,color:#1C1C1E,stroke-width:2px
+    style K fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style N fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:2px
+</pre>
+        </section>
+
+        <section class="ui-card">
+<h2 id="key-components-explained" class="text-2xl font-semibold mb-4">Key Components Explained</h2>
+<h3 id="data-layer" class="text-lg font-semibold mt-2 mb-2">Data Layer</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Data Sources</strong>: Raw data from various sources (databases, APIs, streaming)</li>
+<li><strong>Data Ingestion</strong>: ETL/ELT processes for data collection</li>
+<li><strong>Data Validation</strong>: Schema validation and data quality checks</li>
+<li><strong>Feature Store</strong>: Centralized feature management and serving</li>
+<li><strong>Data Versioning</strong>: Tracking data lineage and versions</li>
+</ul>
+<h3 id="training-layer" class="text-lg font-semibold mt-6 mb-2">Training Layer</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Model Training</strong>: Automated training pipelines</li>
+<li><strong>Model Evaluation</strong>: Performance metrics and validation</li>
+<li><strong>Model Registry</strong>: Version control for models</li>
+</ul>
+<h3 id="serving-layer" class="text-lg font-semibold mt-6 mb-2">Serving Layer</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Model Deployment</strong>: Containerized model deployment</li>
+<li><strong>Model Serving</strong>: Real-time inference service</li>
+<li><strong>API Gateway</strong>: Request routing and load balancing</li>
+</ul>
+<h3 id="monitoring-layer" class="text-lg font-semibold mt-6 mb-2">Monitoring Layer</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Performance Monitoring</strong>: Real-time model metrics</li>
+<li><strong>Data Drift Detection</strong>: Monitoring data distribution changes</li>
+<li><strong>Model Retraining Trigger</strong>: Automated retraining based on drift</li>
+</ul>
+<h3 id="infrastructure" class="text-lg font-semibold mt-6 mb-2">Infrastructure</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Container Orchestration</strong>: Kubernetes or similar</li>
+<li><strong>CI/CD Pipeline</strong>: Automated testing and deployment</li>
+<li><strong>Monitoring Stack</strong>: Logging, metrics, and alerting</li>
+</ul>
+        </section>
+        </div>
+    </div>
+    <script>
+        mermaid.initialize(siteMermaid);
+    </script>
+</body>
+</html>

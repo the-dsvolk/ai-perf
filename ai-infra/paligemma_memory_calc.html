@@ -1,14 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="training">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Paligemma GPU Memory Calculator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <!-- Chosen Palette: Slate & Amber -->
     <!-- Application Structure Plan: The application uses a responsive two-column layout. The left column contains all user-configurable controls (scenario, model, precision, etc.), allowing for intuitive parameter adjustment. The right column is dedicated to output, presenting the results in two forms: 1) a dynamic bar chart for a quick, high-level visual understanding of memory distribution, and 2) a detailed, itemized table that provides granular data and the exact calculation formulas. This structure separates input from output, creating a clear, task-oriented user flow where changes on the left are instantly reflected on the right. This is more usable than a linear layout as it allows users to see the impact of their choices immediately. -->
     <!-- Visualization & Content Choices: 
@@ -21,9 +19,6 @@
         - Library/Method: Chart.js for the canvas-based bar chart. All other elements are structured HTML styled with Tailwind CSS. -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
         .chart-container {
             position: relative;
             width: 100%;
@@ -53,45 +48,47 @@
             appearance: none;
             width: 20px;
             height: 20px;
-            background: #f59e0b;
+            background: var(--accent);
             cursor: pointer;
             border-radius: 50%;
         }
         input[type=range]::-moz-range-thumb {
             width: 20px;
             height: 20px;
-            background: #f59e0b;
+            background: var(--accent);
             cursor: pointer;
             border-radius: 50%;
         }
         .tab-btn.active {
-            border-color: #f59e0b;
-            color: #b45309;
-            background-color: #fff7ed;
+            border-color: var(--accent);
+            color: var(--accent-strong);
+            background-color: var(--accent-soft);
         }
         .code-block {
-            background-color: #1f2937;
-            color: #d1d5db;
+            background-color: #F5F5F7;
+            color: #1C1C1E;
+            border: 1px solid var(--hair);
             padding: 1rem;
-            border-radius: 0.5rem;
+            border-radius: 12px;
             overflow-x: auto;
-            font-family: 'Courier New', Courier, monospace;
+            font-family: var(--mono);
             font-size: 0.875rem;
         }
-        .code-block .comment { color: #6b7280; }
-        .code-block .keyword { color: #fb923c; }
-        .code-block .string { color: #a5b4fc; }
-        .code-block .number { color: #f87171; }
-        .code-block .class-name { color: #6ee7b7; }
-        .code-block .function { color: #818cf8; }
+        .code-block .comment { color: #6E6E73; }
+        .code-block .keyword { color: #9B2393; }
+        .code-block .string { color: #C41A16; }
+        .code-block .number { color: #1C00CF; }
+        .code-block .class-name { color: #0B4F79; }
+        .code-block .function { color: #326D74; }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="antialiased">
 
-    <div class="container mx-auto p-4 md:p-8">
-        <header class="text-center mb-8">
-            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Paligemma GPU Memory Calculator</h1>
-            <p class="mt-2 text-slate-600 max-w-3xl mx-auto">An interactive tool to estimate the VRAM requirements for training and inference with Paligemma models.</p>
+    <div class="max-w-6xl mx-auto px-4 md:px-5 py-6">
+        <header class="page-hero">
+            <h1>Paligemma GPU Memory Calculator</h1>
+            <p class="page-subtitle">An interactive tool to estimate the VRAM requirements for training and inference with Paligemma models.</p>
         </header>
 
         <div class="mb-8">
@@ -107,19 +104,19 @@
 
         <div id="calculatorContent" class="tab-content">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <aside class="lg:col-span-4 bg-white p-6 rounded-xl shadow-lg">
+                <aside class="lg:col-span-4 ui-card">
                     <h2 class="text-xl font-bold mb-6 text-slate-900">Configuration</h2>
                     <div class="space-y-6">
                         <div>
                             <label for="scenario" class="block text-sm font-medium text-slate-700">Scenario</label>
-                            <select id="scenario" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm rounded-md shadow-sm">
+                            <select id="scenario" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-md shadow-sm">
                                 <option value="training">Training / Fine-Tuning</option>
                                 <option value="inference">Inference</option>
                             </select>
                         </div>
                         <div>
                             <label for="model" class="block text-sm font-medium text-slate-700">Model Size</label>
-                            <select id="model" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm rounded-md shadow-sm">
+                            <select id="model" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-md shadow-sm">
                                 <option value="3B" selected>Paligemma 3B</option>
                                 <option value="10B">Paligemma 10B</option>
                                 <option value="28B">Paligemma 28B</option>
@@ -127,7 +124,7 @@
                         </div>
                         <div>
                             <label for="precision" class="block text-sm font-medium text-slate-700">Precision</label>
-                            <select id="precision" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm rounded-md shadow-sm">
+                            <select id="precision" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-md shadow-sm">
                                 <option value="4">FP32 (4 bytes)</option>
                                 <option value="2" selected>BF16/FP16 (2 bytes)</option>
                                 <option value="1">FP8/INT8 (1 byte)</option>
@@ -136,7 +133,7 @@
                         </div>
                         <div id="optimizer-group">
                             <label for="optimizer" class="block text-sm font-medium text-slate-700">Optimizer</label>
-                            <select id="optimizer" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm rounded-md shadow-sm">
+                            <select id="optimizer" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-md shadow-sm">
                                 <option value="8" selected>Adam / AdamW (8 bytes)</option>
                                 <option value="2">AdamW 8-bit (2 bytes)</option>
                                 <option value="4">Adafactor / SGD (4 bytes)</option>
@@ -145,7 +142,7 @@
                         </div>
                         <div>
                             <label for="batchSize" class="block text-sm font-medium text-slate-700">Batch Size</label>
-                             <select id="batchSize" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-amber-500 focus:border-amber-500 sm:text-sm rounded-md shadow-sm">
+                             <select id="batchSize" class="custom-select mt-1 block w-full pl-3 pr-10 py-2 text-base border-slate-300 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-md shadow-sm">
                                 <option value="32" selected>32</option>
                                 <option value="64">64</option>
                                 <option value="128">128</option>
@@ -156,12 +153,12 @@
                             <label for="seqLength" class="block text-sm font-medium text-slate-700">Sequence Length</label>
                             <div class="flex items-center space-x-4 mt-1">
                                 <input type="range" id="seqLength" min="256" max="16384" step="256" value="512" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
-                                <span id="seqLengthValue" class="font-semibold text-amber-600 w-16 text-center">512</span>
+                                <span id="seqLengthValue" class="font-semibold text-accent-strong w-16 text-center">512</span>
                             </div>
                         </div>
                     </div>
                 </aside>
-                <main class="lg:col-span-8 bg-white p-6 rounded-xl shadow-lg">
+                <main class="lg:col-span-8 ui-card">
                     <div id="results-intro" class="mb-6">
                         <h2 class="text-xl font-bold text-slate-900 mb-2">Estimated Memory Usage</h2>
                         <p class="text-sm text-slate-600">This section provides a visual and tabular breakdown of the VRAM required for your selected configuration. The bar chart offers a quick comparison of the memory consumed by each component, while the table details the precise calculations. Interact with the controls on the left to see how each parameter affects the total memory footprint.</p>
@@ -188,14 +185,14 @@
                             </tfoot>
                         </table>
                     </div>
-                    <div id="hardware-guidance" class="mt-6 p-4 bg-amber-50 border-l-4 border-amber-400 rounded-r-lg">
-                        <p class="text-sm text-amber-800"></p>
+                    <div id="hardware-guidance" class="mt-6 ui-callout">
+                        <p class="text-sm"></p>
                     </div>
                 </main>
             </div>
         </div>
 
-        <div id="precisionContent" class="tab-content hidden bg-white p-6 md:p-8 rounded-xl shadow-lg">
+        <div id="precisionContent" class="tab-content hidden ui-card">
              <h2 class="text-2xl font-bold text-slate-900 mb-4">Precision Guide</h2>
              <p class="mb-6 text-slate-600">Numerical precision determines the number of bytes used to store each parameter in the model. Lower precision reduces memory usage and can speed up computation, but may come with a trade-off in accuracy.</p>
              <div class="overflow-x-auto">
@@ -220,7 +217,7 @@
              </div>
         </div>
 
-        <div id="conceptsContent" class="tab-content hidden bg-white p-6 md:p-8 rounded-xl shadow-lg">
+        <div id="conceptsContent" class="tab-content hidden ui-card">
             <h2 class="text-2xl font-bold text-slate-900 mb-6">Core Memory Concepts</h2>
 
             <div class="bg-slate-50 rounded-lg p-6 mb-8 border border-slate-200">
@@ -229,12 +226,12 @@
                     <div>
                         <h4 class="font-semibold text-slate-700">Training Memory</h4>
                         <p class="text-sm text-slate-600 mt-1">Memory = Weights + Gradients + Optimizer + Activations</p>
-                        <code class="block text-xs text-amber-800 bg-amber-50 p-2 rounded-md mt-2 break-all">(P * B_w) + (P_t * B_g) + (P_t * B_o) + (L*B*S*H_d*K*B_a)</code>
+                        <code class="block text-xs text-accent-strong bg-accent-soft p-2 rounded-md mt-2 break-all">(P * B_w) + (P_t * B_g) + (P_t * B_o) + (L*B*S*H_d*K*B_a)</code>
                     </div>
                      <div>
                         <h4 class="font-semibold text-slate-700">Inference Memory</h4>
                         <p class="text-sm text-slate-600 mt-1">Memory = Weights + KV Cache</p>
-                        <code class="block text-xs text-amber-800 bg-amber-50 p-2 rounded-md mt-2 break-all">(P * B_w) + (B*S*L*H_d*2*B_kv)</code>
+                        <code class="block text-xs text-accent-strong bg-accent-soft p-2 rounded-md mt-2 break-all">(P * B_w) + (B*S*L*H_d*2*B_kv)</code>
                     </div>
                 </div>
                  <div class="mt-4 pt-4 border-t border-slate-200">
@@ -266,7 +263,7 @@
                 <div class="border-t border-slate-200 pt-8">
                     <h3 class="text-xl font-semibold text-slate-800">Optimizer States</h3>
                     <p class="mt-2 mb-4 text-slate-600">This is another <strong class="font-semibold">training-only</strong> component, and often the largest. Modern optimizers are "stateful," meaning they track historical information about gradients to make smarter weight updates. This history, or "state," consumes VRAM for every trainable parameter. The memory cost varies drastically by optimizer:</p>
-                    <div class="space-y-4 ml-4 pl-4 border-l-2 border-amber-500">
+                    <div class="space-y-4 ml-4 pl-4 border-l-2 border-accent">
                         <div>
                             <h4 class="font-semibold text-slate-700">Adam / AdamW (8 bytes/param)</h4>
                             <p class="text-slate-600">The standard for transformers, but memory-heavy. It stores two states for each parameter: a 1st moment (momentum) and a 2nd moment (variance). Both are typically kept in full FP32 (4 bytes each) for stability, resulting in 4 + 4 = 8 bytes per parameter. This is why the optimizer states can consume 2x more memory than the model weights and gradients combined.</p>
@@ -297,18 +294,18 @@
                 
                 <div class="border-t border-slate-200 pt-8">
                     <h3 class="text-xl font-semibold text-slate-800">Sequence Length (Context Window)</h3>
-                    <p class="mt-2 text-slate-600">Sequence Length (denoted as <code class="bg-amber-100 text-amber-800 px-1 rounded-sm">S</code>) represents the number of tokens the model processes at once. It's also known as the "context window." This is a critical parameter that directly controls the <strong class="font-semibold">dynamic memory footprint</strong> of the model.</p>
+                    <p class="mt-2 text-slate-600">Sequence Length (denoted as <code class="bg-accent-soft text-accent-strong px-1 rounded-sm">S</code>) represents the number of tokens the model processes at once. It's also known as the "context window." This is a critical parameter that directly controls the <strong class="font-semibold">dynamic memory footprint</strong> of the model.</p>
                     <ul class="mt-2 list-disc list-inside space-y-2 text-slate-600">
                         <li>Its impact is linear: doubling the sequence length roughly doubles the memory required for activations and the KV Cache.</li>
                         <li><strong class="font-semibold">In training,</strong> a longer sequence length increases the size of the activation tensors that must be stored for the backward pass, directly increasing memory usage.</li>
-                        <li><strong class="font-semibold">In inference,</strong> it determines the maximum size of the KV Cache. Handling long contexts (large <code class="bg-amber-100 text-amber-800 px-1 rounded-sm">S</code>) is often limited by the VRAM available to store this cache.</li>
+                        <li><strong class="font-semibold">In inference,</strong> it determines the maximum size of the KV Cache. Handling long contexts (large <code class="bg-accent-soft text-accent-strong px-1 rounded-sm">S</code>) is often limited by the VRAM available to store this cache.</li>
                     </ul>
-                    <p class="mt-2 text-slate-600">As shown in the dynamic memory formulas, <code class="bg-amber-100 text-amber-800 px-1 rounded-sm">S</code> is a direct multiplier. Therefore, adjusting the sequence length is one of the most effective ways to manage memory when dealing with "Out of Memory" errors, especially in long-context scenarios.</p>
+                    <p class="mt-2 text-slate-600">As shown in the dynamic memory formulas, <code class="bg-accent-soft text-accent-strong px-1 rounded-sm">S</code> is a direct multiplier. Therefore, adjusting the sequence length is one of the most effective ways to manage memory when dealing with "Out of Memory" errors, especially in long-context scenarios.</p>
                 </div>
             </div>
         </div>
         
-        <div id="codeContent" class="tab-content hidden bg-white p-6 md:p-8 rounded-xl shadow-lg">
+        <div id="codeContent" class="tab-content hidden ui-card">
             <h2 class="text-2xl font-bold text-slate-900 mb-2">Example Training Script</h2>
             <p class="mb-6 text-slate-600">This script demonstrates a more realistic training setup for Paligemma using PyTorch, `transformers`, and the `datasets` library. The comments highlight key parameters you can change to manage performance and memory, directly relating to the concepts explained in this calculator.</p>
             <pre class="code-block"><code><span class="keyword">import</span> torch
@@ -465,10 +462,13 @@ trainer.train()
         const tabButtons = document.querySelectorAll('.tab-btn');
         const tabContents = document.querySelectorAll('.tab-content');
 
+        Chart.defaults.color = '#6E6E73';
+        Chart.defaults.borderColor = '#E5E5EA';
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
         const ctx = document.getElementById('memoryChart').getContext('2d');
         const memoryChart = new Chart(ctx, {
             type: 'bar',
-            data: { labels: ['Model Weights', 'Gradients', 'Optimizer States', 'Activations/KV Cache'], datasets: [{ label: 'Memory (GB)', data: [0, 0, 0, 0], backgroundColor: ['rgba(59, 130, 246, 0.7)', 'rgba(239, 68, 68, 0.7)', 'rgba(245, 158, 11, 0.7)', 'rgba(16, 185, 129, 0.7)'], borderColor: ['rgba(59, 130, 246, 1)', 'rgba(239, 68, 68, 1)', 'rgba(245, 158, 11, 1)', 'rgba(16, 185, 129, 1)'], borderWidth: 1 }] },
+            data: { labels: ['Model Weights', 'Gradients', 'Optimizer States', 'Activations/KV Cache'], datasets: [{ label: 'Memory (GB)', data: [0, 0, 0, 0], backgroundColor: ['rgba(0, 122, 255, 0.75)', 'rgba(255, 59, 48, 0.75)', 'rgba(255, 149, 0, 0.75)', 'rgba(52, 199, 89, 0.75)'], borderColor: ['#007AFF', '#FF3B30', '#FF9500', '#34C759'], borderWidth: 1 }] },
             options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: function(context) { return `${context.label}: ${context.raw.toFixed(2)} GB`; } } } }, scales: { x: { beginAtZero: true, title: { display: true, text: 'Memory (GB)' } } } }
         });
         

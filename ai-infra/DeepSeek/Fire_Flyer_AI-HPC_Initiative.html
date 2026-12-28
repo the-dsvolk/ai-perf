@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="infra">
 <head>
-    <meta charset="UTF-ARAMCO-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fire-Flyer AI-HPC Interactive Explorer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="../../assets/mermaid-config.js"></script>
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script src="../../assets/site.js" defer></script>
     <!-- Visualization & Content Choices:
         - Overview: HTML/CSS block diagram (Goal: Inform, Interaction: Hover tooltips).
         - System Diagram: Mermaid.js graph with enhanced font size (Goal: Inform, Interaction: Visual structure, Justification: Standard for complex system overview).
@@ -18,21 +20,22 @@
         - Performance Charts (Cost, Energy, GPU Perf, HFReduce, 3FS Throughput, LLM Speedup): Chart.js bar/line charts (Goal: Compare/Show Change, Interaction: Hover for values, Justification: Standard, clear data viz for quantitative results).
         - All text from report. NO SVG graphics manually created. -->
     <style>
-        body { font-family: 'Inter', sans-serif; }
         .sticky-nav { position: sticky; top: 0; z-index: 50; }
         .nav-link { transition: all 0.3s ease; }
-        .nav-link.active { color: #0284c7; border-bottom-color: #0284c7; font-weight: 600; }
-        .nav-link:hover { color: #0369a1; }
+        .nav-link.active { color: var(--accent-strong); border-bottom-color: var(--accent); font-weight: 600; }
+        .nav-link:hover { color: var(--accent-strong); }
         .content-section { min-height: 80vh; }
         .diagram-component { border: 2px solid transparent; transition: all 0.3s ease; cursor: pointer; }
-        .diagram-component:hover { border-color: #38bdf8; }
-        .diagram-component.selected { border-color: #0ea5e9; background-color: #e0f2fe; }
+        .diagram-component:hover { border-color: var(--accent); }
+        .diagram-component.selected { border-color: var(--accent); background-color: var(--accent-soft); }
         .chart-container { position: relative; width: 100%; max-width: 700px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
         @media (min-width: 768px) { .chart-container { height: 400px; } }
         .tooltip {
             position: absolute;
-            background-color: rgba(0,0,0,0.8);
-            color: white;
+            background-color: #FFFFFF;
+            color: var(--text);
+            border: 1px solid var(--hair);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
             padding: 8px 12px;
             border-radius: 6px;
             font-size: 0.875rem;
@@ -52,7 +55,7 @@
             min-height: 1200px; /* Doubled from 600px */
             max-height: 95vh; /* Increased max-height */
             padding: 1rem;
-            background-color: #f8fafc; /* Slightly off-white background for the container itself */
+            background-color: #FFFFFF; /* White background for the container itself */
             display: flex; /* Kept for centering if content is smaller */
             justify-content: center; /* Kept for centering */
             align-items: center; /* Kept for centering */
@@ -67,26 +70,24 @@
             margin: 0 auto; /* Centers SVG if it's narrower than container */
         }
     </style>
+    <link rel="stylesheet" href="../../assets/tw.css">
 </head>
-<body class="bg-slate-100 text-slate-700">
+<body class="antialiased">
 
-    <header class="bg-white shadow-md sticky-nav">
-        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <div class="flex items-center">
-                    <span class="font-bold text-xl text-sky-600">Fire-Flyer AI-HPC Explorer</span>
-                </div>
+    <header class="sticky-nav bg-white/90 backdrop-blur border-b border-hair">
+        <div class="max-w-6xl mx-auto px-5">
+            <div class="flex items-center justify-between h-12">
                 <nav class="hidden md:flex space-x-2 lg:space-x-4">
-                    <a href="#overview" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Overview</a>
-                    <a href="#system-diagram" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">System Diagram</a>
-                    <a href="#detailed-diagram" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Detailed Diagram</a>
-                    <a href="#hardware" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Hardware</a>
-                    <a href="#software" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Software</a>
-                    <a href="#performance" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Performance</a>
-                    <a href="#conclusion" class="nav-link px-2 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Conclusion</a>
+                    <a href="#overview" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">Overview</a>
+                    <a href="#system-diagram" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">System Diagram</a>
+                    <a href="#detailed-diagram" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">Detailed Diagram</a>
+                    <a href="#hardware" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">Hardware</a>
+                    <a href="#software" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">Software</a>
+                    <a href="#performance" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">Performance</a>
+                    <a href="#conclusion" class="nav-link px-2 py-2 rounded-md text-sm font-medium text-ink border-b-2 border-transparent">Conclusion</a>
                 </nav>
-                <div class="md:hidden">
-                    <button id="mobile-menu-button" class="text-slate-500 hover:text-sky-600 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-sky-500">
+                <div class="md:hidden ml-auto">
+                    <button id="mobile-menu-button" class="text-muted hover:text-accent-strong focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
                         </svg>
@@ -94,7 +95,7 @@
                 </div>
             </div>
         </div>
-        <div id="mobile-menu" class="md:hidden hidden bg-white shadow-lg">
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-hair">
             <a href="#overview" class="block nav-link px-4 py-3 text-base font-medium border-b-2 border-transparent">Overview</a>
             <a href="#system-diagram" class="block nav-link px-4 py-3 text-base font-medium border-b-2 border-transparent">System Diagram</a>
             <a href="#detailed-diagram" class="block nav-link px-4 py-3 text-base font-medium border-b-2 border-transparent">Detailed Diagram</a>
@@ -105,39 +106,44 @@
         </div>
     </header>
 
-    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
-        <section id="overview" class="content-section pt-16 -mt-16 mb-12">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Overview: The Fire-Flyer AI-HPC Initiative</h2>
+    <main class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>Fire-Flyer AI-HPC Explorer</h1>
+            <p class="page-subtitle">Interactive Explorer for the Fire-Flyer AI-HPC Report.</p>
+        </header>
+
+        <section id="overview" class="content-section pt-16 -mt-16 mb-6">
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Overview: The Fire-Flyer AI-HPC Initiative</h2>
                 <p class="mb-4 text-lg">The Fire-Flyer AI-HPC system represents a groundbreaking approach to building cost-effective, high-performance computing infrastructure. Designed specifically for the demanding workloads of Deep Learning (DL) and Large Language Models (LLMs), it achieves remarkable efficiency through a meticulous software-hardware co-design.</p>
                 <p class="mb-4">Key achievements of the Fire-Flyer 2 cluster (10,000 NVIDIA A100 PCIe GPUs) include:</p>
                 <ul class="list-disc list-inside mb-6 space-y-2">
                     <li>Delivering performance comparable to high-end systems like the NVIDIA DGX-A100.</li>
-                    <li>Achieving approximately <strong class="text-sky-600">half the construction cost</strong> of comparable systems.</li>
-                    <li>Realizing a <strong class="text-sky-600">40% reduction in energy consumption</strong>.</li>
+                    <li>Achieving approximately <strong class="text-accent-strong">half the construction cost</strong> of comparable systems.</li>
+                    <li>Realizing a <strong class="text-accent-strong">40% reduction in energy consumption</strong>.</li>
                 </ul>
                 <p class="mb-6">This initiative directly addresses the escalating costs and power demands of modern HPC, offering a blueprint for sustainable and accessible supercomputing. The core philosophy is the synergistic optimization of hardware choices (like PCIe-based GPUs) with sophisticated, custom-built software solutions.</p>
 
-                <h3 class="text-2xl font-semibold text-slate-800 mb-4 mt-8">High-Level System Architecture (Conceptual Blocks)</h3>
+                <h3 class="text-xl font-semibold mb-3 mt-8">High-Level System Architecture (Conceptual Blocks)</h3>
                 <p class="mb-4">The Fire-Flyer system is composed of several interconnected key components, all orchestrated to deliver maximum performance and efficiency. This diagram provides a conceptual view of its major subsystems using styled blocks.</p>
-                <div class="border border-slate-300 rounded-lg p-4 sm:p-6 bg-slate-50">
+                <div class="border border-hair rounded-xl p-4 sm:p-6 bg-[#FAFAFC]">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                        <div class="has-tooltip bg-sky-100 p-4 rounded-md shadow">
+                        <div class="has-tooltip bg-sky-100 p-4 rounded-lg">
                             <h4 class="font-semibold text-sky-700">GPU Compute Clusters</h4>
                             <p class="text-sm text-sky-600">(Zone A & Zone B)</p>
                             <div class="tooltip">Hosts ~1250 nodes with 8 A100 PCIe GPUs each, forming the core computational power.</div>
                         </div>
-                        <div class="has-tooltip bg-teal-100 p-4 rounded-md shadow md:col-span-1">
+                        <div class="has-tooltip bg-teal-100 p-4 rounded-lg md:col-span-1">
                             <h4 class="font-semibold text-teal-700">Two-Zone Network Fabric</h4>
                             <p class="text-sm text-teal-600">(InfiniBand Fat-Tree)</p>
                              <div class="tooltip">High-bandwidth, cost-effective interconnect for compute and storage nodes.</div>
                         </div>
-                        <div class="has-tooltip bg-emerald-100 p-4 rounded-md shadow">
+                        <div class="has-tooltip bg-emerald-100 p-4 rounded-lg">
                             <h4 class="font-semibold text-emerald-700">3FS Distributed Storage</h4>
                             <p class="text-sm text-emerald-600">(~200 Storage Nodes)</p>
                             <div class="tooltip">High-performance, scalable NVMe-based storage system accessible by all compute nodes.</div>
                         </div>
-                        <div class="has-tooltip bg-amber-100 p-4 rounded-md shadow md:col-span-3">
+                        <div class="has-tooltip bg-amber-100 p-4 rounded-lg md:col-span-3">
                             <h4 class="font-semibold text-amber-700">HAI Platform & Software Stack</h4>
                             <p class="text-sm text-amber-600">(Management & Optimization)</p>
                             <div class="tooltip">Orchestrates cluster resources, manages jobs, and includes custom libraries (HFReduce, HaiScale) to maximize hardware utilization.</div>
@@ -151,13 +157,13 @@
             </div>
         </section>
 
-        <section id="system-diagram" class="content-section pt-16 -mt-16 mb-12">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Global System Architecture Diagram</h2>
+        <section id="system-diagram" class="content-section pt-16 -mt-16 mb-6">
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Global System Architecture Diagram</h2>
                 <p class="mb-4 text-lg">This diagram provides a high-level overview of the Fire-Flyer 2 AI-HPC architecture, illustrating the major subsystems and their interconnectivity. It is based on the global infrastructure view described in the research paper and rendered using Mermaid.js.</p>
-                <div class="mermaid-container p-4 border border-slate-300 rounded-lg">
+                <div class="mermaid-container p-4 border border-hair rounded-xl">
                     <pre class="mermaid">
-%%{init: { "theme": "base", "fontFamily": "Inter, sans-serif", "fontSize": "44px", "themeVariables": { "primaryColor": "#cce5ff", "primaryTextColor": "#1e3a8a", "primaryBorderColor": "#3b82f6", "lineColor": "#60a5fa", "secondaryColor": "#d1fae5", "secondaryTextColor": "#065f46", "secondaryBorderColor": "#10b981", "tertiaryColor": "#fef3c7", "tertiaryTextColor": "#92400e", "tertiaryBorderColor": "#f59e0b", "mainBkg": "#ffffff", "textColor": "#334155", "nodeBorder": "#6b7280", "labelTextColor": "#4b5563" } } }%%
+%%{init: { "theme": "base", "fontSize": "44px" } }%%
 graph TD
     subgraph Fire_Flyer_2_AI_HPC ["Fire-Flyer 2 AI-HPC"]
         subgraph Management_Orchestration["Management & Orchestration"]
@@ -204,10 +210,10 @@ graph TD
         HAI_Platform -.-> Network_Fabric
     end
 
-    classDef compute fill:#cce5ff,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a;
-    classDef storage fill:#d1fae5,stroke:#10b981,stroke-width:2px,color:#065f46;
-    classDef network fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,color:#92400e;
-    classDef management fill:#fee2e2,stroke:#ef4444,stroke-width:2px,color:#991b1b;
+    classDef compute fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:2px;
+    classDef storage fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px;
+    classDef network fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px;
+    classDef management fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:2px;
 
     class Compute_Nodes_A,Compute_Nodes_B compute;
     class Storage_Nodes storage;
@@ -219,13 +225,13 @@ graph TD
             </div>
         </section>
 
-        <section id="detailed-diagram" class="content-section pt-16 -mt-16 mb-12">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Detailed Infrastructure View</h2>
+        <section id="detailed-diagram" class="content-section pt-16 -mt-16 mb-6">
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Detailed Infrastructure View</h2>
                 <p class="mb-4 text-lg">This diagram offers a more granular look at the Fire-Flyer 2 architecture, detailing representative GPU Compute Nodes, 3FS Storage Nodes, and their connections within the two-zone network fabric. Use scrollbars if needed to view the entire diagram.</p>
-                <div class="mermaid-container p-4 border border-slate-300 rounded-lg">
+                <div class="mermaid-container p-4 border border-hair rounded-xl">
                     <pre class="mermaid">
-%%{init: { "theme": "base", "fontFamily": "Inter, sans-serif", "fontSize": "44px", "themeVariables": { "primaryColor": "#cce5ff", "primaryTextColor": "#1e3a8a", "primaryBorderColor": "#3b82f6", "lineColor": "#60a5fa", "secondaryColor": "#d1fae5", "secondaryTextColor": "#065f46", "secondaryBorderColor": "#10b981", "tertiaryColor": "#fef3c7", "tertiaryTextColor": "#92400e", "tertiaryBorderColor": "#f59e0b", "mainBkg": "#ffffff", "textColor": "#334155", "nodeBorder": "#6b7280", "labelTextColor": "#4b5563" } } }%%
+%%{init: { "theme": "base", "fontSize": "44px" } }%%
 graph TD
     subgraph Fire_Flyer_2_Detailed_Infrastructure ["Fire-Flyer 2 Detailed Infrastructure"]
         %% Management
@@ -336,13 +342,13 @@ graph TD
     end
 
     %% Class Definitions for styling
-    classDef computeNode fill:#cce5ff,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a;
-    classDef storageNode fill:#d1fae5,stroke:#10b981,stroke-width:2px,color:#065f46;
-    classDef networkSwitch fill:#fef3c7,stroke:#f59e0b,stroke-width:2px,color:#92400e;
-    classDef managementPlatform fill:#fee2e2,stroke:#ef4444,stroke-width:2px,color:#991b1b;
-    classDef componentInternal fill:#e0e7ff,stroke:#6366f1,stroke-width:1px,color:#3730a3,font-size:10px;
-    classDef gpuInternal fill:#ccfbf1,stroke:#0d9488,stroke-width:1px,color:#115e59,font-size:10px;
-    classDef nvlinkInternal fill:#fef9c3,stroke:#eab308,stroke-width:1px,color:#854d0e,font-size:10px;
+    classDef computeNode fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:2px;
+    classDef storageNode fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px;
+    classDef networkSwitch fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px;
+    classDef managementPlatform fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:2px;
+    classDef componentInternal fill:#EEEEFC,stroke:#5856D6,color:#1C1C1E,stroke-width:1px,font-size:10px;
+    classDef gpuInternal fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:1px,font-size:10px;
+    classDef nvlinkInternal fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:1px,font-size:10px;
 
     class CN_A1,CN_A2,CN_Adots,CN_A_N,CN_B1,CN_Bdots,CN_B_N computeNode;
     class FS_Node1,FS_Node2,FS_Nodedots,FS_Node_M storageNode;
@@ -358,16 +364,16 @@ graph TD
             </div>
         </section>
 
-        <section id="hardware" class="content-section pt-16 -mt-16 mb-12">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Hardware Architecture Deep Dive</h2>
+        <section id="hardware" class="content-section pt-16 -mt-16 mb-6">
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Hardware Architecture Deep Dive</h2>
                 <p class="mb-8 text-lg">The Fire-Flyer's hardware is carefully selected and configured to balance performance, cost, and energy efficiency. This section explores the core components: compute nodes, storage nodes, and the network fabric. Click on diagram components to learn more.</p>
 
                 <div class="mb-12">
-                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">GPU Compute Nodes</h3>
+                    <h3 class="text-xl font-semibold mb-3">GPU Compute Nodes</h3>
                     <p class="mb-4">These nodes are the computational backbone, housing eight NVIDIA A100 PCIe GPUs each. The design prioritizes direct PCIe connectivity and incorporates NVLink for enhanced inter-GPU communication, crucial for LLMs.</p>
                     <div class="flex flex-col lg:flex-row gap-6 items-start">
-                        <div class="lg:w-2/3 border border-slate-300 rounded-lg p-4 bg-slate-50">
+                        <div class="lg:w-2/3 border border-hair rounded-xl p-4 bg-[#FAFAFC]">
                             <p class="text-center font-medium mb-2 text-slate-700">Fire-Flyer 2 Compute Node (Conceptual Diagram)</p>
                             <div class="grid grid-cols-2 gap-2">
                                 <div class="border border-dashed border-slate-400 p-2 rounded">
@@ -406,10 +412,10 @@ graph TD
                 </div>
 
                 <div class="mb-12">
-                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">Storage Nodes (3FS)</h3>
+                    <h3 class="text-xl font-semibold mb-3">Storage Nodes (3FS)</h3>
                     <p class="mb-4">Around 180-200 dedicated storage nodes form the backbone of the 3FS distributed file system. Each node is optimized for high I/O with dense NVMe SSDs and dual network connectivity for redundancy and shared access across network zones.</p>
                      <div class="flex flex-col lg:flex-row gap-6 items-start">
-                        <div class="lg:w-2/3 border border-slate-300 rounded-lg p-4 bg-slate-50">
+                        <div class="lg:w-2/3 border border-hair rounded-xl p-4 bg-[#FAFAFC]">
                             <p class="text-center font-medium mb-2 text-slate-700">3FS Storage Node (Conceptual Diagram)</p>
                             <div class="flex flex-col items-center">
                                 <div id="stor-cpu" class="diagram-component bg-amber-200 p-2 rounded mb-2 text-center text-sm font-medium text-amber-800 w-1/2">CPU (AMD EPYC 64-core)</div>
@@ -435,10 +441,10 @@ graph TD
                 </div>
 
                 <div>
-                    <h3 class="text-2xl font-semibold text-slate-800 mb-4">Network Fabric</h3>
+                    <h3 class="text-xl font-semibold mb-3">Network Fabric</h3>
                     <p class="mb-4">A cost-effective two-zone, two-layer InfiniBand Fat-Tree topology connects all compute and storage nodes. Each zone supports ~800 access ports, with limited links interconnecting the zones. This design significantly reduces switch count and cost compared to a monolithic three-layer Fat-Tree.</p>
                     <div class="flex flex-col lg:flex-row gap-6 items-start">
-                        <div class="lg:w-2/3 border border-slate-300 rounded-lg p-4 bg-slate-50">
+                        <div class="lg:w-2/3 border border-hair rounded-xl p-4 bg-[#FAFAFC]">
                              <p class="text-center font-medium mb-2 text-slate-700">Two-Zone Fat-Tree Network (Conceptual)</p>
                              <div class="flex justify-around items-start">
                                 <div class="w-2/5 border border-dashed border-blue-400 p-3 rounded bg-blue-50">
@@ -473,14 +479,14 @@ graph TD
             </div>
         </section>
 
-        <section id="software" class="content-section pt-16 -mt-16 mb-12">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Software Co-Design Ecosystem</h2>
+        <section id="software" class="content-section pt-16 -mt-16 mb-6">
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Software Co-Design Ecosystem</h2>
                 <p class="mb-8 text-lg">The Fire-Flyer's performance and cost-effectiveness are critically dependent on its sophisticated software stack. Custom-developed solutions work in tandem with the hardware to overcome limitations and maximize efficiency. This section highlights the key software components.</p>
 
                 <div class="grid md:grid-cols-2 gap-8">
-                    <div class="bg-slate-50 p-6 rounded-lg shadow">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">🤖 HAI-Platform</h3>
+                    <div class="bg-canvas p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3">🤖 HAI-Platform</h3>
                         <p class="mb-3">The overarching cluster management and job scheduling system. Key roles include:</p>
                         <ul class="list-disc list-inside space-y-1 text-sm mb-3">
                             <li>Time-sharing scheduling for multiple users/tasks.</li>
@@ -494,8 +500,8 @@ graph TD
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 p-6 rounded-lg shadow">
-                        <h3 class="text-xl font-semibold text-emerald-700 mb-3">🚀 HFReduce</h3>
+                    <div class="bg-canvas p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3">🚀 HFReduce</h3>
                         <p class="mb-3">A custom allreduce communication library optimized for Fire-Flyer's PCIe A100 GPU architecture. It addresses PCIe P2P bottlenecks on EPYC Rome CPUs by:</p>
                         <ul class="list-disc list-inside space-y-1 text-sm mb-3">
                             <li>Employing a CPU-centric reduction strategy.</li>
@@ -513,8 +519,8 @@ graph TD
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 p-6 rounded-lg shadow">
-                        <h3 class="text-xl font-semibold text-indigo-700 mb-3">⚖️ HaiScale</h3>
+                    <div class="bg-canvas p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3">⚖️ HaiScale</h3>
                         <p class="mb-3">A distributed training optimization framework providing various parallelism strategies tailored for Fire-Flyer:</p>
                         <ul class="list-disc list-inside space-y-1 text-sm mb-3">
                             <li><strong>Data Parallelism (DP):</strong> Uses HFReduce as the backend.</li>
@@ -527,8 +533,8 @@ graph TD
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 p-6 rounded-lg shadow">
-                        <h3 class="text-xl font-semibold text-amber-700 mb-3">🗄️ 3FS (File System)</h3>
+                    <div class="bg-canvas p-6 rounded-xl">
+                        <h3 class="text-xl font-semibold mb-3">🗄️ 3FS (File System)</h3>
                         <p class="mb-3">An in-house high-performance distributed file system built on the dedicated storage nodes. Key features:</p>
                         <ul class="list-disc list-inside space-y-1 text-sm mb-3">
                             <li>Clients run on compute nodes, accessing data over the IB network.</li>
@@ -548,50 +554,50 @@ graph TD
             </div>
         </section>
 
-        <section id="performance" class="content-section pt-16 -mt-16 mb-12">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Performance Insights & Comparisons</h2>
+        <section id="performance" class="content-section pt-16 -mt-16 mb-6">
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Performance Insights & Comparisons</h2>
                 <p class="mb-8 text-lg">The Fire-Flyer AI-HPC demonstrates compelling performance, especially considering its cost and energy advantages. This section visualizes key metrics and comparisons based on the report's findings.</p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                        <h3 class="text-xl font-semibold text-slate-800 mb-3 text-center">Cost Efficiency</h3>
+                        <h3 class="text-xl font-semibold mb-3 text-center">Cost Efficiency</h3>
                         <p class="text-sm text-center mb-3 text-slate-600">Relative construction cost compared to NVIDIA DGX-A100 baseline.</p>
-                        <div class="chart-container bg-slate-50 p-4 rounded-lg shadow">
+                        <div class="chart-container bg-white border border-hair p-4 rounded-xl">
                             <canvas id="costChart"></canvas>
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-xl font-semibold text-slate-800 mb-3 text-center">Energy Efficiency</h3>
+                        <h3 class="text-xl font-semibold mb-3 text-center">Energy Efficiency</h3>
                         <p class="text-sm text-center mb-3 text-slate-600">Relative energy consumption compared to NVIDIA DGX-A100 baseline.</p>
-                        <div class="chart-container bg-slate-50 p-4 rounded-lg shadow">
+                        <div class="chart-container bg-white border border-hair p-4 rounded-xl">
                             <canvas id="energyChart"></canvas>
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-xl font-semibold text-slate-800 mb-3 text-center">GPU Compute Performance</h3>
+                        <h3 class="text-xl font-semibold mb-3 text-center">GPU Compute Performance</h3>
                         <p class="text-sm text-center mb-3 text-slate-600">A100 PCIe (Fire-Flyer) vs. A100 SXM (DGX) TF32/FP16 GEMM.</p>
-                        <div class="chart-container bg-slate-50 p-4 rounded-lg shadow">
+                        <div class="chart-container bg-white border border-hair p-4 rounded-xl">
                             <canvas id="gpuPerfChart"></canvas>
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-xl font-semibold text-slate-800 mb-3 text-center">HFReduce Allreduce Speedup</h3>
+                        <h3 class="text-xl font-semibold mb-3 text-center">HFReduce Allreduce Speedup</h3>
                         <p class="text-sm text-center mb-3 text-slate-600">Relative speedup of HFReduce over NCCL for GPT-3 13B (representative).</p>
-                        <div class="chart-container bg-slate-50 p-4 rounded-lg shadow">
+                        <div class="chart-container bg-white border border-hair p-4 rounded-xl">
                             <canvas id="hfReduceChart"></canvas>
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-xl font-semibold text-slate-800 mb-3 text-center">3FS I/O Throughput</h3>
+                        <h3 class="text-xl font-semibold mb-3 text-center">3FS I/O Throughput</h3>
                          <p class="text-sm text-center mb-3 text-slate-600">Aggregate read/write throughput (representative block size).</p>
-                        <div class="chart-container bg-slate-50 p-4 rounded-lg shadow">
+                        <div class="chart-container bg-white border border-hair p-4 rounded-xl">
                             <canvas id="storagePerfChart"></canvas>
                         </div>
                     </div>
                     <div>
-                        <h3 class="text-xl font-semibold text-slate-800 mb-3 text-center">LLM Training Performance</h3>
+                        <h3 class="text-xl font-semibold mb-3 text-center">LLM Training Performance</h3>
                         <p class="text-sm text-center mb-3 text-slate-600">Relative training throughput for GPT-3 175B (Fire-Flyer vs. DGX-A100).</p>
-                        <div class="chart-container bg-slate-50 p-4 rounded-lg shadow">
+                        <div class="chart-container bg-white border border-hair p-4 rounded-xl">
                             <canvas id="llmTrainChart"></canvas>
                         </div>
                     </div>
@@ -600,32 +606,28 @@ graph TD
         </section>
 
         <section id="conclusion" class="content-section pt-16 -mt-16">
-            <div class="bg-white p-6 sm:p-8 rounded-lg shadow-lg">
-                <h2 class="text-3xl font-bold text-slate-900 mb-6">Design Principles & Conclusion</h2>
+            <div class="ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Design Principles & Conclusion</h2>
                 <p class="mb-4 text-lg">The Fire-Flyer AI-HPC project compellingly demonstrates that high-performance AI supercomputing can be achieved with significantly reduced costs and energy consumption through intelligent design choices and deep software-hardware co-optimization.</p>
-                <h3 class="text-xl font-semibold text-slate-800 mb-3">Key Design Principles Recapped:</h3>
+                <h3 class="text-xl font-semibold mb-3">Key Design Principles Recapped:</h3>
                 <ul class="list-disc list-inside mb-4 space-y-2">
-                    <li><strong class="text-sky-600">Cost-Effectiveness:</strong> Prioritizing hardware like PCIe A100 GPUs and a two-zone network to lower capital expenditure.</li>
-                    <li><strong class="text-sky-600">Software-Hardware Co-Design:</strong> Developing custom software (HFReduce, HaiScale, 3FS, HAI-Platform) to maximize performance from chosen hardware and mitigate its limitations.</li>
-                    <li><strong class="text-sky-600">Energy Efficiency:</strong> Achieving lower power consumption through hardware selection and optimized software.</li>
-                    <li><strong class="text-sky-600">Scalability and Adaptability:</strong> Designing a system capable of handling large-scale LLMs and adapting to evolving needs (e.g., adding NVLink).</li>
+                    <li><strong class="text-accent-strong">Cost-Effectiveness:</strong> Prioritizing hardware like PCIe A100 GPUs and a two-zone network to lower capital expenditure.</li>
+                    <li><strong class="text-accent-strong">Software-Hardware Co-Design:</strong> Developing custom software (HFReduce, HaiScale, 3FS, HAI-Platform) to maximize performance from chosen hardware and mitigate its limitations.</li>
+                    <li><strong class="text-accent-strong">Energy Efficiency:</strong> Achieving lower power consumption through hardware selection and optimized software.</li>
+                    <li><strong class="text-accent-strong">Scalability and Adaptability:</strong> Designing a system capable of handling large-scale LLMs and adapting to evolving needs (e.g., adding NVLink).</li>
                 </ul>
-                <h3 class="text-xl font-semibold text-slate-800 mb-3">Primary Trade-offs:</h3>
+                <h3 class="text-xl font-semibold mb-3">Primary Trade-offs:</h3>
                 <p class="mb-4">The main trade-off is the significant investment in specialized software development and optimization to compensate for less expensive hardware choices. While this yields a highly cost-performant system, its peak performance is closely tied to this custom software stack.</p>
-                <h3 class="text-xl font-semibold text-slate-800 mb-3">Implications and Future Directions:</h3>
+                <h3 class="text-xl font-semibold mb-3">Implications and Future Directions:</h3>
                 <p class="mb-4">Fire-Flyer provides a valuable blueprint for organizations seeking large-scale AI capabilities under budget or power constraints. It highlights the power of innovative software engineering. The paper also points towards future needs, such as multi-NIC compute nodes and multi-plane networks for next-generation MoE LLMs, suggesting an ongoing evolution in cost-effective AI-HPC design.</p>
                 <p class="mt-6 text-sm text-slate-500">For full details, please refer to the research paper: "Fire-Flyer AI-HPC: A Cost-Effective Software-Hardware Co-Design for Deep Learning" (arXiv:2408.14158).</p>
             </div>
         </section>
     </main>
 
-    <footer class="text-center p-6 text-sm text-slate-500">
-        Interactive Explorer for the Fire-Flyer AI-HPC Report.
-    </footer>
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        mermaid.initialize({ 
+        mermaid.initialize({ ...siteMermaid,
             startOnLoad: false // We call run() manually after DOM is ready
             // Global theme/font settings are now best handled by %%init%% in each diagram block
             // to ensure they are applied correctly, especially for font sizes.
@@ -815,12 +817,16 @@ graph TD
             });
         }
 
+        Chart.defaults.color = '#6E6E73';
+        Chart.defaults.borderColor = '#E5E5EA';
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
         const commonChartOptions = {
             responsive: true,
             maintainAspectRatio: false,
             scales: {
-                y: { beginAtZero: true, ticks: { color: '#475569' }, grid: { color: '#e2e8f0'} },
-                x: { ticks: { color: '#475569', maxRotation: 45, minRotation: 0, 
+                y: { beginAtZero: true, ticks: { color: '#6E6E73' }, grid: { color: '#E5E5EA'} },
+                x: { ticks: { color: '#6E6E73', maxRotation: 45, minRotation: 0, 
                     callback: function(value, index, values) {
                         const label = this.getLabelForValue(value);
                         if (label.length > 16) {
@@ -834,7 +840,11 @@ graph TD
                 legend: { display: false },
                 tooltip: {
                     enabled: true,
-                    backgroundColor: 'rgba(0,0,0,0.7)',
+                    backgroundColor: '#FFFFFF',
+                    titleColor: '#1C1C1E',
+                    bodyColor: '#1C1C1E',
+                    borderColor: '#E5E5EA',
+                    borderWidth: 1,
                     titleFont: { weight: 'bold' },
                     bodyFont: { size: 12 },
                     padding: 10,
@@ -856,12 +866,12 @@ graph TD
         };
         
         const chartColors = {
-            sky: 'rgb(56, 189, 248)',
-            emerald: 'rgb(52, 211, 153)',
-            indigo: 'rgb(129, 140, 248)',
-            slate: 'rgb(100, 116, 139)',
-            skyLight: 'rgba(56, 189, 248, 0.5)',
-            emeraldLight: 'rgba(52, 211, 153, 0.5)',
+            sky: 'rgb(0, 122, 255)',
+            emerald: 'rgb(52, 199, 89)',
+            indigo: 'rgb(88, 86, 214)',
+            slate: 'rgb(142, 142, 147)',
+            skyLight: 'rgba(0, 122, 255, 0.5)',
+            emeraldLight: 'rgba(52, 199, 89, 0.5)',
         };
 
         new Chart(document.getElementById('costChart'), {
@@ -877,7 +887,7 @@ graph TD
                     unit: '%'
                 }]
             },
-            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#475569'}}}}
+            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#6E6E73'}}}}
         });
 
         new Chart(document.getElementById('energyChart'), {
@@ -893,7 +903,7 @@ graph TD
                     unit: '%'
                 }]
             },
-             options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#475569'}}}}
+             options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#6E6E73'}}}}
         });
 
         new Chart(document.getElementById('gpuPerfChart'), {
@@ -909,7 +919,7 @@ graph TD
                     unit: '%'
                 }]
             },
-            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#475569'}}}}
+            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#6E6E73'}}}}
         });
         
         new Chart(document.getElementById('hfReduceChart'), {
@@ -925,7 +935,7 @@ graph TD
                     unit: '%'
                 }]
             },
-            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#475569'}}}}
+            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#6E6E73'}}}}
         });
 
         new Chart(document.getElementById('storagePerfChart'), {
@@ -941,7 +951,7 @@ graph TD
                     unit: ' TB/s'
                 }]
             },
-            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#475569'}}}}
+            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#6E6E73'}}}}
         });
 
         new Chart(document.getElementById('llmTrainChart'), {
@@ -957,7 +967,7 @@ graph TD
                     unit: '%'
                 }]
             },
-            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#475569'}}}}
+            options: {...commonChartOptions, plugins: {...commonChartOptions.plugins, legend: {display: true, labels: {color: '#6E6E73'}}}}
         });
     });
 </script>

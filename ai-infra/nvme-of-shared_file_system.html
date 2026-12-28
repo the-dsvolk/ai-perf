@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="infra">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Infographic: Architecting Shared File Systems for H100 GPU Clusters with NVMe-oF</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <!--
     Infographic Plan: "Architecting High-Performance Shared File Systems for NVIDIA H100 GPU Clusters with NVMe Over Fabrics"
 
@@ -58,45 +58,44 @@
     - Future Trends (Evolution of NVMe-oF, Deeper PFS Integration, CXL, AIOps from Sec 6): Change/Inform -> Timeline Style List -> Present future outlook. Method: HTML/CSS. NO SVG.
     -->
     <style>
-        body { font-family: 'Inter', sans-serif; background-color: #f0f4f8; color: #212529; }
-        .card { background-color: white; border-radius: 0.75rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); margin-bottom: 2rem; padding: 2rem; }
+        .card { background-color: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 2rem; padding: 2rem; }
         .chart-container { position: relative; width: 100%; max-width: 700px; margin-left: auto; margin-right: auto; height: 380px; max-height: 480px; }
         @media (min-width: 768px) { .chart-container { height: 420px; } }
         @media (min-width: 1024px) { .chart-container { max-width: 800px; height: 450px; } }
-        h1, h2, h3 { color: #0056B3; }
-        .stat-value { color: #007BFF; font-weight: 700; }
-        .accent-teal { color: #17A2B8; } .bg-accent-teal-light { background-color: #d4f0f3; }
-        .accent-green { color: #28A745; } .bg-accent-green-light { background-color: #d9f1de; }
-        .accent-yellow { color: #FFC107; } .bg-accent-yellow-light { background-color: #fff8e1; }
-        .bg-primary-light { background-color: #E9F5FF; }
-        .flow-diagram-box { border: 2px solid #007BFF; background-color: #E9F5FF; color: #0056B3; border-radius: 0.5rem; padding: 0.75rem; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-top: 0.5rem; margin-bottom: 0.5rem; }
-        .flow-arrow { font-size: 1.8rem; color: #007BFF; margin: 0.25rem 0.5rem; align-self: center; line-height: 1; }
-        .timeline-item { position: relative; padding-left: 2.5rem; padding-bottom: 1.5rem; border-left: 3px solid #17A2B8; }
-        .timeline-dot { position: absolute; left: -0.6rem; top: 0.25rem; height: 1rem; width: 1rem; background-color: #007BFF; border-radius: 50%; border: 2px solid white; }
-        .sticky-nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 50; background-color: rgba(255, 255, 255, 0.97); backdrop-filter: blur(8px); padding: 0.75rem 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow-x: auto; white-space: nowrap; }
-        .sticky-nav a { color: #0056B3; padding: 0.5rem 1rem; margin: 0 0.25rem; border-radius: 0.375rem; font-weight: 600; transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; text-decoration: none; }
-        .sticky-nav a:hover, .sticky-nav a.active { background-color: #007BFF; color: white; }
+        .stat-value { color: var(--accent-strong); font-weight: 700; }
+        .accent-teal { color: #30B0C7; } .bg-accent-teal-light { background-color: #E5F5F8; }
+        .accent-green { color: #34C759; } .bg-accent-green-light { background-color: #E8F8EC; }
+        .accent-yellow { color: #FF9500; } .bg-accent-yellow-light { background-color: #FFF3E0; }
+        .bg-primary-light { background-color: var(--accent-soft); }
+        .flow-diagram-box { border: 2px solid var(--accent); background-color: var(--accent-soft); color: var(--text); border-radius: 0.5rem; padding: 0.75rem; text-align: center; box-shadow: var(--shadow); margin-top: 0.5rem; margin-bottom: 0.5rem; }
+        .flow-arrow { font-size: 1.8rem; color: var(--accent); margin: 0.25rem 0.5rem; align-self: center; line-height: 1; }
+        .timeline-item { position: relative; padding-left: 2.5rem; padding-bottom: 1.5rem; border-left: 3px solid var(--accent); }
+        .timeline-dot { position: absolute; left: -0.6rem; top: 0.25rem; height: 1rem; width: 1rem; background-color: var(--accent-strong); border-radius: 50%; border: 2px solid white; }
+        .sticky-nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 50; background-color: rgba(255, 255, 255, 0.97); backdrop-filter: blur(8px); padding: 0.75rem 0; border-bottom: 1px solid var(--hair); overflow-x: auto; white-space: nowrap; }
+        .sticky-nav a { color: var(--accent-strong); padding: 0.5rem 1rem; margin: 0 0.25rem; border-radius: 0.375rem; font-weight: 600; transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; text-decoration: none; }
+        .sticky-nav a:hover, .sticky-nav a.active { background-color: var(--accent-strong); color: white; }
         .table-container { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1rem; }
-        th, td { border: 1px solid #dee2e6; padding: 0.75rem; text-align: left; font-size: 0.875rem; }
-        th { background-color: #e9f5ff; color: #0056B3; font-weight: 600; }
-        tr:nth-child(even) { background-color: #f8f9fa; }
+        th, td { border: 1px solid var(--hair); padding: 0.75rem; text-align: left; font-size: 0.875rem; }
+        th { background-color: #F5F5F7; color: var(--text); font-weight: 600; }
+        tr:nth-child(even) { background-color: #FAFAFC; }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
 <body class="antialiased">
 
-    <header class="bg-primary-light py-10 text-center">
-        <div class="container mx-auto px-4">
-            <h1 class="text-4xl md:text-5xl font-bold mb-3">Architecting High-Performance Shared File Systems</h1>
-            <p class="text-xl md:text-2xl text-gray-700">For NVIDIA H100 GPU Clusters with NVMe Over Fabrics</p>
-            <p class="mt-4 text-gray-600 max-w-3xl mx-auto text-sm md:text-base">
+    <div class="max-w-6xl mx-auto px-5 pt-6">
+        <header class="page-hero">
+            <h1>Architecting High-Performance Shared File Systems</h1>
+            <p class="page-subtitle">For NVIDIA H100 GPU Clusters with NVMe Over Fabrics</p>
+            <p class="page-subtitle mt-3 text-sm md:text-base">
                 This infographic synthesizes key findings from the technical report on designing and optimizing NVMe-oF based shared file systems to meet the extreme I/O demands of NVIDIA H100 GPU clusters in HPC and AI environments.
             </p>
-        </div>
-    </header>
+        </header>
+    </div>
 
     <nav class="sticky-nav mb-8">
-        <div class="container mx-auto px-4 flex justify-center">
+        <div class="max-w-6xl mx-auto px-5 flex justify-center">
             <a href="#challenge">Challenge</a>
             <a href="#foundations">Foundations</a>
             <a href="#blueprint">Blueprint</a>
@@ -106,7 +105,7 @@
         </div>
     </nav>
 
-    <main class="container mx-auto px-4">
+    <main class="max-w-6xl mx-auto px-5">
 
         <section id="challenge" class="card">
             <h2 class="text-3xl font-semibold mb-6 text-center">The I/O Gauntlet: NVIDIA H100's Demand for Data</h2>
@@ -222,7 +221,7 @@
             <p class="text-gray-700 mb-8 text-center max-w-3xl mx-auto">Building an NVMe-oF shared file system involves configuring the network, setting up NVMe-oF targets and initiators, and deploying the PFS (Report Sec 4).</p>
             <div class="space-y-10">
                 <div>
-                    <h3 class="text-2xl font-semibold mb-4 flex items-center"><span class="text-3xl mr-3 text-primary-blue">1.</span>Network Fabric Configuration</h3>
+                    <h3 class="text-2xl font-semibold mb-4 flex items-center"><span class="text-3xl mr-3 text-accent-strong">1.</span>Network Fabric Configuration</h3>
                     <p class="text-gray-700 mb-4">Configuration is highly dependent on the chosen NVMe-oF transport (Report Sec 4.1):</p>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div class="p-4 bg-accent-yellow-light rounded-lg border border-yellow-400 shadow">
@@ -253,11 +252,11 @@
                 </div>
 
                 <div>
-                    <h3 class="text-2xl font-semibold mb-4 flex items-center"><span class="text-3xl mr-3 text-primary-blue">2.</span>NVMe-oF Target & Initiator Setup</h3>
+                    <h3 class="text-2xl font-semibold mb-4 flex items-center"><span class="text-3xl mr-3 text-accent-strong">2.</span>NVMe-oF Target & Initiator Setup</h3>
                     <p class="text-gray-700 mb-4">Targets expose storage; H100 initiators connect to it (Report Sec 4.2, 4.3).</p>
                     <div class="flex flex-col md:flex-row justify-around items-center space-y-4 md:space-y-0 md:space-x-2 p-4 bg-gray-50 rounded-lg border shadow-sm">
                         <div class="flow-diagram-box md:w-auto flex-1 p-3 text-sm"><strong class="block text-base">H100 Node (Initiator)</strong>Load modules, `nvme-cli`</div>
-                        <div class="flex flex-col items-center text-primary-blue font-semibold text-xs md:text-sm">
+                        <div class="flex flex-col items-center text-accent-strong font-semibold text-xs md:text-sm">
                             <span>`nvme discover`</span>
                             <span class="flow-arrow transform md:rotate-0 rotate-90">↔</span>
                             <span>`nvme connect`</span>
@@ -270,7 +269,7 @@
                 </div>
 
                 <div>
-                    <h3 class="text-2xl font-semibold mb-4 flex items-center"><span class="text-3xl mr-3 text-primary-blue">3.</span>Parallel File System Deployment</h3>
+                    <h3 class="text-2xl font-semibold mb-4 flex items-center"><span class="text-3xl mr-3 text-accent-strong">3.</span>Parallel File System Deployment</h3>
                     <p class="text-gray-700 mb-4">Layer the chosen PFS atop the NVMe-oF infrastructure (Report Sec 4.4):</p>
                     <ol class="list-decimal list-inside space-y-2 text-gray-700 pl-4">
                         <li>Install PFS server software (MDS, OSS/Storage Servers).</li>
@@ -288,7 +287,7 @@
             <p class="text-gray-700 mb-8 text-center max-w-3xl mx-auto">Achieving optimal performance requires tuning at multiple levels, from PFS clients to system configurations for GDS, and robust monitoring (Report Sec 5).</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-10">
                 <div>
-                    <h3 class="text-xl font-semibold mb-3 text-primary-blue">PFS Client Tuning (H100 Nodes)</h3>
+                    <h3 class="text-xl font-semibold mb-3">PFS Client Tuning (H100 Nodes)</h3>
                     <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
                         <li>Adjust I/O request sizes, read-ahead, concurrency.</li>
                         <li>Ensure NUMA-awareness (pin I/O threads & buffers locally).</li>
@@ -297,7 +296,7 @@
                     </ul>
                 </div>
                 <div>
-                    <h3 class="text-xl font-semibold mb-3 text-primary-blue">Leveraging Local NVMe (H100 Nodes)</h3>
+                    <h3 class="text-xl font-semibold mb-3">Leveraging Local NVMe (H100 Nodes)</h3>
                      <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
                         <li>Use as cache for frequently read data (e.g., DDN Hot Nodes).</li>
                         <li>Act as burst buffer for temporary I/O.</li>
@@ -305,14 +304,14 @@
                     </ul>
                 </div>
                 <div>
-                    <h3 class="text-xl font-semibold mb-3 text-primary-blue">NUMA Affinity & I/O Path</h3>
+                    <h3 class="text-xl font-semibold mb-3">NUMA Affinity & I/O Path</h3>
                      <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
                         <li>Pin apps, GPU contexts, NIC interrupts, memory to same NUMA node.</li>
                         <li>Ensure GPU & NVMe-oF NIC are on same CPU socket/PCIe root for GDS. (Sec 5.3)</li>
                     </ul>
                 </div>
                 <div>
-                    <h3 class="text-xl font-semibold mb-3 text-primary-blue">GPUDirect Storage (GDS) Best Practices</h3>
+                    <h3 class="text-xl font-semibold mb-3">GPUDirect Storage (GDS) Best Practices</h3>
                      <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
                         <li>Verify stack compatibility (PFS, drivers, hardware).</li>
                         <li>Disable PCIe ACS on relevant bridges; check IOMMU settings.</li>
@@ -321,7 +320,7 @@
                     </ul>
                 </div>
                 <div class="md:col-span-2">
-                    <h3 class="text-xl font-semibold mb-3 text-primary-blue">Monitoring & Troubleshooting Key Metrics</h3>
+                    <h3 class="text-xl font-semibold mb-3">Monitoring & Troubleshooting Key Metrics</h3>
                     <p class="text-gray-700 text-sm mb-2">Monitor across layers (Sec 5.5):</p>
                     <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm columns-1 sm:columns-2 lg:columns-3">
                         <li>NVMe-oF: Latency, IOPS, Throughput, Queue Depths.</li>
@@ -341,22 +340,22 @@
             <div class="space-y-6">
                 <div class="timeline-item">
                     <div class="timeline-dot"></div>
-                    <h4 class="text-lg font-semibold text-primary-blue">NVMe-oF Transport Evolution</h4>
+                    <h4 class="text-lg font-semibold text-accent-strong">NVMe-oF Transport Evolution</h4>
                     <p class="text-sm text-gray-600">NVMe/TCP performance improvements, simplified RoCE, next-gen InfiniBand.</p>
                 </div>
                 <div class="timeline-item">
                     <div class="timeline-dot"></div>
-                    <h4 class="text-lg font-semibold text-primary-blue">Deeper PFS & GDS Integration</h4>
+                    <h4 class="text-lg font-semibold text-accent-strong">Deeper PFS & GDS Integration</h4>
                     <p class="text-sm text-gray-600">Streamlined configurations, intelligent data placement aware of GPU/fabric topology.</p>
                 </div>
                 <div class="timeline-item">
                     <div class="timeline-dot"></div>
-                    <h4 class="text-lg font-semibold text-primary-blue">Compute Express Link (CXL)</h4>
+                    <h4 class="text-lg font-semibold text-accent-strong">Compute Express Link (CXL)</h4>
                     <p class="text-sm text-gray-600">Cache-coherent memory sharing, new paradigms for fabric-attached memory/storage tiers.</p>
                 </div>
                 <div class="timeline-item" style="border-left-color: transparent;">
                     <div class="timeline-dot"></div>
-                    <h4 class="text-lg font-semibold text-primary-blue">AI for Storage Management (AIOps)</h4>
+                    <h4 class="text-lg font-semibold text-accent-strong">AI for Storage Management (AIOps)</h4>
                     <p class="text-sm text-gray-600">AI/ML for performance optimization, predictive maintenance, automated troubleshooting.</p>
                 </div>
             </div>
@@ -365,14 +364,17 @@
             </p>
         </section>
 
+        <section class="ui-card mb-8 text-sm text-muted">
+            <h2 class="text-base font-semibold text-ink mb-2">Sources</h2>
+            <p>Infographic based on the report: "Architecting High-Performance Shared File Systems for NVIDIA H100 GPU Clusters with NVMe Over Fabrics." (ID: 85851888-568a-44ad-af21-2c143c294a4b)</p>
+            <p class="mt-1">All data and concepts derived from the referenced report. Visualizations are for illustrative purposes and chart data is mapped from qualitative descriptions in the report.</p>
+        </section>
     </main>
 
-    <footer class="text-center py-8 mt-8 bg-gray-800 text-gray-300">
-        <p class="text-sm">Infographic based on the report: "Architecting High-Performance Shared File Systems for NVIDIA H100 GPU Clusters with NVMe Over Fabrics." (ID: 85851888-568a-44ad-af21-2c143c294a4b)</p>
-        <p class="text-xs mt-1">All data and concepts derived from the referenced report. Visualizations are for illustrative purposes and chart data is mapped from qualitative descriptions in the report.</p>
-    </footer>
-
     <script>
+        Chart.defaults.color = '#6E6E73';
+        Chart.defaults.borderColor = '#E5E5EA';
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
         function wrapLabel(str, maxWidth) {
             if (typeof str !== 'string' || str.length <= maxWidth) {
                 return str;
@@ -415,11 +417,11 @@
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    labels: { font: { family: 'Inter', size: 11 }, color: '#212529', boxWidth: 15, padding: 15 }
+                    labels: { font: { family: Chart.defaults.font.family, size: 11 }, color: '#1C1C1E', boxWidth: 15, padding: 15 }
                 },
                 tooltip: {
-                    bodyFont: { family: 'Inter' }, titleFont: { family: 'Inter' },
-                    backgroundColor: 'rgba(0,0,0,0.8)', titleColor: '#ffffff', bodyColor: '#ffffff',
+                    bodyFont: { family: Chart.defaults.font.family }, titleFont: { family: Chart.defaults.font.family },
+                    backgroundColor: 'rgba(28,28,30,0.85)', titleColor: '#ffffff', bodyColor: '#ffffff',
                     callbacks: {
                         title: function(tooltipItems) {
                             const item = tooltipItems[0];
@@ -432,7 +434,7 @@
             },
             scales: {
                 x: {
-                    ticks: { font: { family: 'Inter', size: 10 }, color: '#6C757D',
+                    ticks: { font: { family: Chart.defaults.font.family, size: 10 }, color: '#6E6E73',
                         callback: function(value) {
                             const label = this.getLabelForValue(value);
                             return wrapLabel(label, 12);
@@ -441,8 +443,8 @@
                     grid: { display: false }
                 },
                 y: {
-                    ticks: { font: { family: 'Inter', size: 10 }, color: '#6C757D', beginAtZero: true },
-                    grid: { color: '#e0e0e0', borderDash: [2,3] }
+                    ticks: { font: { family: Chart.defaults.font.family, size: 10 }, color: '#6E6E73', beginAtZero: true },
+                    grid: { color: '#E5E5EA', borderDash: [2,3] }
                 }
             }
         };
@@ -451,18 +453,18 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'top', labels: { font: { family: 'Inter', size: 11 }, color: '#212529', boxWidth: 15, padding: 15 } },
-                tooltip: { bodyFont: { family: 'Inter' }, titleFont: { family: 'Inter' }, backgroundColor: 'rgba(0,0,0,0.8)', titleColor: '#ffffff', bodyColor: '#ffffff'}
+                legend: { position: 'top', labels: { font: { family: Chart.defaults.font.family, size: 11 }, color: '#1C1C1E', boxWidth: 15, padding: 15 } },
+                tooltip: { bodyFont: { family: Chart.defaults.font.family }, titleFont: { family: Chart.defaults.font.family }, backgroundColor: 'rgba(28,28,30,0.85)', titleColor: '#ffffff', bodyColor: '#ffffff'}
             },
             scales: {
                 r: {
-                    angleLines: { display: true, color: '#d1d5db' },
-                    grid: { color: '#e5e7eb'},
+                    angleLines: { display: true, color: '#E5E5EA' },
+                    grid: { color: '#E5E5EA'},
                     pointLabels: {
-                        font: { family: 'Inter', size: 11, weight: '600' }, color: '#0056B3',
+                        font: { family: Chart.defaults.font.family, size: 11, weight: '600' }, color: '#1C1C1E',
                         callback: function(label) { return wrapLabel(label, 15); }
                     },
-                    ticks: { backdropColor: 'transparent', color: '#6C757D', font: { size: 9 }, stepSize: 1, max: 5, min: 0 }
+                    ticks: { backdropColor: 'transparent', color: '#6E6E73', font: { size: 9 }, stepSize: 1, max: 5, min: 0 }
                 }
             },
             elements: { line: { borderWidth: 2.5 }, point: { radius: 3.5, hoverRadius: 5 } }
@@ -471,34 +473,34 @@
         const nvmeofTransportData = {
             labels: ['NVMe/TCP', 'NVMe/RoCEv2', 'NVMe/InfiniBand'],
             datasets: [
-                { label: 'Latency Score (Lower is Better)', data: [3, 2, 1], backgroundColor: '#007BFF', borderColor: '#0056B3', borderWidth: 1 },
-                { label: 'Max Throughput Score (Higher is Better)', data: [3, 4, 5], backgroundColor: '#17A2B8', borderColor: '#0F7888', borderWidth: 1 },
-                { label: 'CPU Overhead Score (Lower is Better)', data: [4, 2, 1], backgroundColor: '#28A745', borderColor: '#1F7D36', borderWidth: 1 },
-                { label: 'Config. Complexity Score (Lower is Better)', data: [1, 4, 3], backgroundColor: '#FFC107', borderColor: '#D39E00', borderWidth: 1 },
-                { label: 'Cost Implication Score (Lower is Better)', data: [1, 3, 4], backgroundColor: '#6f42c1', borderColor: '#593699', borderWidth: 1 }
+                { label: 'Latency Score (Lower is Better)', data: [3, 2, 1], backgroundColor: '#007AFF', borderColor: '#0040DD', borderWidth: 1 },
+                { label: 'Max Throughput Score (Higher is Better)', data: [3, 4, 5], backgroundColor: '#30B0C7', borderColor: '#0071A4', borderWidth: 1 },
+                { label: 'CPU Overhead Score (Lower is Better)', data: [4, 2, 1], backgroundColor: '#34C759', borderColor: '#248A3D', borderWidth: 1 },
+                { label: 'Config. Complexity Score (Lower is Better)', data: [1, 4, 3], backgroundColor: '#FF9500', borderColor: '#C93400', borderWidth: 1 },
+                { label: 'Cost Implication Score (Lower is Better)', data: [1, 3, 4], backgroundColor: '#AF52DE', borderColor: '#8944AB', borderWidth: 1 }
             ]
         };
         new Chart(document.getElementById('nvmeofTransportChart'), {
             type: 'bar', data: nvmeofTransportData,
             options: { ...commonChartOptions, indexAxis: 'x',
-                scales: { ...commonChartOptions.scales, y: { ...commonChartOptions.scales.y, suggestedMax: 5, title: { display: true, text: 'Relative Score (1-5)', font: {family: 'Inter', size: 12, weight: '600'}, color: '#0056B3'} } },
-                plugins: { ...commonChartOptions.plugins, title: { display: true, text: 'NVMe-oF Transport Protocol Comparison (Report Table 1)', font: {size: 16, family: 'Inter', weight: 'bold'}, color: '#0056B3', padding: { bottom: 20} } }
+                scales: { ...commonChartOptions.scales, y: { ...commonChartOptions.scales.y, suggestedMax: 5, title: { display: true, text: 'Relative Score (1-5)', font: {family: Chart.defaults.font.family, size: 12, weight: '600'}, color: '#1C1C1E'} } },
+                plugins: { ...commonChartOptions.plugins, title: { display: true, text: 'NVMe-oF Transport Protocol Comparison (Report Table 1)', font: {size: 16, family: Chart.defaults.font.family, weight: 'bold'}, color: '#1C1C1E', padding: { bottom: 20} } }
              }
         });
 
         const pfsData = {
             labels: [ 'Scalability', 'Metadata Performance', 'GDS Support', 'Ease of Deploy/Mgmt', 'Cost-Effectiveness (OS focus)' ],
             datasets: [
-                { label: 'Lustre', data: [5, 4, 5, 2, 5], backgroundColor: 'rgba(0, 123, 255, 0.3)', borderColor: '#007BFF', pointBackgroundColor: '#007BFF' },
-                { label: 'BeeGFS', data: [4, 5, 5, 4, 4], backgroundColor: 'rgba(23, 162, 184, 0.3)', borderColor: '#17A2B8', pointBackgroundColor: '#17A2B8' },
-                { label: 'IBM Spectrum Scale', data: [5, 5, 5, 2, 2], backgroundColor: 'rgba(40, 167, 69, 0.3)', borderColor: '#28A745', pointBackgroundColor: '#28A745' },
-                { label: 'Ceph (RBD/FS)', data: [4.5, 3, 3, 2, 5], backgroundColor: 'rgba(255, 193, 7, 0.3)', borderColor: '#FFC107', pointBackgroundColor: '#FFC107' }
+                { label: 'Lustre', data: [5, 4, 5, 2, 5], backgroundColor: 'rgba(0, 122, 255, 0.2)', borderColor: '#007AFF', pointBackgroundColor: '#007AFF' },
+                { label: 'BeeGFS', data: [4, 5, 5, 4, 4], backgroundColor: 'rgba(48, 176, 199, 0.2)', borderColor: '#30B0C7', pointBackgroundColor: '#30B0C7' },
+                { label: 'IBM Spectrum Scale', data: [5, 5, 5, 2, 2], backgroundColor: 'rgba(52, 199, 89, 0.2)', borderColor: '#34C759', pointBackgroundColor: '#34C759' },
+                { label: 'Ceph (RBD/FS)', data: [4.5, 3, 3, 2, 5], backgroundColor: 'rgba(255, 149, 0, 0.2)', borderColor: '#FF9500', pointBackgroundColor: '#FF9500' }
             ]
         };
         new Chart(document.getElementById('pfsComparisonChart'), {
             type: 'radar', data: pfsData,
             options: { ...commonRadarOptions,
-                 plugins: { ...commonRadarOptions.plugins, title: { display: true, text: 'Parallel File System Comparison (Report Table 2)', font: {size: 16, family: 'Inter', weight: 'bold'}, color: '#0056B3', padding: { bottom: 20} } }
+                 plugins: { ...commonRadarOptions.plugins, title: { display: true, text: 'Parallel File System Comparison (Report Table 2)', font: {size: 16, family: Chart.defaults.font.family, weight: 'bold'}, color: '#1C1C1E', padding: { bottom: 20} } }
             }
         });
 

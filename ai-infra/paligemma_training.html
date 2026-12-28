@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="scroll-smooth" data-section="training">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,33 +17,26 @@
     -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #FDFBF7;
-            color: #3C3633;
-        }
         .nav-link {
             transition: all 0.2s ease-in-out;
         }
         .nav-link.active, .nav-link:hover {
-            color: #E0A75E;
-            background-color: rgba(224, 167, 94, 0.1);
+            color: var(--accent-strong);
+            background-color: var(--accent-soft);
             transform: translateX(4px);
         }
         .content-card {
-            background-color: #FFFFFF;
-            border: 1px solid #EAE6E1;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            background-color: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             transition: box-shadow 0.3s ease;
         }
         .content-card:hover {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
         }
         .chart-container {
             position: relative;
@@ -65,47 +58,50 @@
             transition: max-height 0.5s ease-in-out;
         }
         .flow-arrow {
-            color: #76885B;
+            color: var(--muted);
             font-size: 2rem;
             line-height: 1;
         }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
 <body class="antialiased">
 
-    <div class="relative min-h-screen md:flex">
+    <div class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>PaliGemma Training</h1>
+            <p class="page-subtitle">An Interactive Guide</p>
+        </header>
+
+        <div class="grid lg:grid-cols-4 gap-8">
         <!-- Sidebar Navigation -->
-        <aside class="bg-white/80 backdrop-blur-sm md:border-r border-gray-200/50 w-full md:w-64 flex-shrink-0">
-            <div class="p-6">
-                <h1 class="text-xl font-bold text-[#3C3633]">PaliGemma Training</h1>
-                <p class="text-sm text-[#76885B] mt-1">An Interactive Guide</p>
-            </div>
-            <nav class="flex-grow md:block px-4 pb-4 md:pb-0 md:overflow-y-auto">
-                <a href="#overview" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Overview</a>
-                <a href="#setup" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Environment Setup</a>
-                <a href="#propagation" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Forward & Backward Propagation</a>
-                <a href="#strategies" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Training Strategies</a>
-                <a href="#dataflow" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Data Flow & Sharding</a>
-                <a href="#optimization" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Optimization & Checkpoints</a>
-                <a href="#implementation" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Implementation</a>
-                <a href="#conclusion" class="nav-link block px-4 py-2 mt-2 text-sm font-semibold rounded-lg">Conclusion & Tips</a>
+        <aside class="lg:col-span-1">
+            <nav class="sticky top-6 ui-toc">
+                <a href="#overview" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Overview</a>
+                <a href="#setup" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Environment Setup</a>
+                <a href="#propagation" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Forward & Backward Propagation</a>
+                <a href="#strategies" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Training Strategies</a>
+                <a href="#dataflow" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Data Flow & Sharding</a>
+                <a href="#optimization" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Optimization & Checkpoints</a>
+                <a href="#implementation" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Implementation</a>
+                <a href="#conclusion" class="nav-link block px-4 py-2 mt-1 text-sm font-semibold rounded-lg">Conclusion & Tips</a>
             </nav>
         </aside>
 
         <!-- Main Content -->
-        <main class="flex-1 p-6 md:p-10">
+        <main class="lg:col-span-3 min-w-0">
             
             <!-- Section: Overview -->
             <section id="overview" class="mb-16">
-                <div class="content-card p-8 rounded-xl">
-                    <h2 class="text-3xl font-bold mb-4 text-[#E0A75E]">Scalable Training of PaliGemma</h2>
+                <div class="content-card p-8">
+                    <h2 class="text-3xl font-bold mb-4">Scalable Training of PaliGemma</h2>
                     <p class="text-lg mb-6">This guide provides an interactive overview for training PaliGemma, a powerful family of vision-language models (VLMs) from Google. Training large models like PaliGemma requires significant resources, making distributed training across multiple machines and GPUs essential. This application breaks down the complex process, covering everything from model selection to advanced optimization techniques using PyTorch Lightning.</p>
                     <div class="grid md:grid-cols-2 gap-6 text-center">
-                        <div class="bg-[#FDFBF7] p-6 rounded-lg border border-gray-200/80">
+                        <div class="bg-slate-50 p-6 rounded-lg border border-hair">
                             <h3 class="font-bold text-lg">PaliGemma Variants</h3>
                             <p class="mt-2 text-sm">Understand the difference between pre-trained (`pt`) checkpoints for fine-tuning and `mix` checkpoints for general inference. For custom training, `pt` variants are your starting point.</p>
                         </div>
-                        <div class="bg-[#FDFBF7] p-6 rounded-lg border border-gray-200/80">
+                        <div class="bg-slate-50 p-6 rounded-lg border border-hair">
                              <h3 class="font-bold text-lg">PyTorch Lightning</h3>
                             <p class="mt-2 text-sm">Discover how this high-level wrapper simplifies the complexities of distributed training, hardware acceleration, and code organization, letting you focus on the model and data logic.</p>
                         </div>
@@ -116,15 +112,15 @@
             <!-- Section: Environment Setup -->
             <section id="setup" class="mb-16">
                 <h2 class="text-3xl font-bold mb-6">Environment Setup</h2>
-                <div class="content-card p-8 rounded-xl">
+                <div class="content-card p-8">
                     <p class="mb-8">Setting up a multi-node training environment is the foundational step. It requires careful configuration of hardware, networking, and software across all machines in your cluster. This section visualizes the key components and how they interact to form a cohesive training fabric. A consistent and correctly configured environment is paramount for a successful distributed run.</p>
-                    <div class="w-full bg-[#FDFBF7] p-6 rounded-lg border border-gray-200/80">
+                    <div class="w-full bg-slate-50 p-6 rounded-lg border border-hair">
                         <h3 class="font-semibold text-center mb-4 text-xl">Multi-Node Architecture</h3>
                         <div class="flex flex-col md:flex-row gap-8 items-center justify-center text-center">
                             <!-- Node 0 -->
-                            <div class="border-2 border-dashed border-[#E0A75E] p-4 rounded-lg w-full md:w-1/3">
+                            <div class="border-2 border-dashed border-accent p-4 rounded-lg w-full md:w-1/3">
                                 <p class="font-bold text-lg">Node 0 (Master)</p>
-                                <p class="text-sm text-gray-600">MASTER_ADDR</p>
+                                <p class="text-sm text-slate-600">MASTER_ADDR</p>
                                 <div class="mt-4 bg-white p-4 rounded-md shadow-inner space-y-3">
                                     <div class="flex items-center justify-center gap-2"><span class="font-mono text-sm bg-green-100 text-green-800 px-2 py-1 rounded">GPU 0</span><span class="font-mono text-sm bg-green-100 text-green-800 px-2 py-1 rounded">GPU 1</span></div>
                                     <p class="text-xs">Identical Software Stack</p>
@@ -132,12 +128,12 @@
                             </div>
                             
                             <!-- Arrow -->
-                            <div class="text-3xl text-[#76885B]">↔</div>
+                            <div class="text-3xl text-muted">↔</div>
 
                             <!-- Node 1 -->
-                            <div class="border-2 border-dashed border-gray-400 p-4 rounded-lg w-full md:w-1/3">
+                            <div class="border-2 border-dashed border-slate-400 p-4 rounded-lg w-full md:w-1/3">
                                 <p class="font-bold text-lg">Node 1 (Worker)</p>
-                                <p class="text-sm text-gray-600">NODE_RANK=1</p>
+                                <p class="text-sm text-slate-600">NODE_RANK=1</p>
                                 <div class="mt-4 bg-white p-4 rounded-md shadow-inner space-y-3">
                                     <div class="flex items-center justify-center gap-2"><span class="font-mono text-sm bg-green-100 text-green-800 px-2 py-1 rounded">GPU 0</span><span class="font-mono text-sm bg-green-100 text-green-800 px-2 py-1 rounded">GPU 1</span></div>
                                     <p class="text-xs">Identical Software Stack</p>
@@ -145,7 +141,7 @@
                             </div>
                         </div>
                         <div class="text-center mt-6">
-                            <p class="font-semibold text-[#76885B]">Shared Filesystem (NFS) or Cloud Storage (S3/GCS)</p>
+                            <p class="font-semibold text-accent-strong">Shared Filesystem (NFS) or Cloud Storage (S3/GCS)</p>
                             <p class="text-sm">Accessible by all nodes for code, data, and checkpoints.</p>
                         </div>
                     </div>
@@ -155,35 +151,35 @@
             <!-- Section: Forward & Backward Propagation -->
             <section id="propagation" class="mb-16">
                 <h2 class="text-3xl font-bold mb-6">The Learning Cycle: Forward & Backward Propagation</h2>
-                <div class="content-card p-8 rounded-xl">
+                <div class="content-card p-8">
                     <p class="mb-4">At its core, a neural network learns in a two-step cycle: it makes a guess (forward pass) and then learns from its mistake (backward pass). This section visually breaks down that fundamental process, which repeats thousands of times to train a model like PaliGemma.</p>
-                    <div class="w-full bg-[#FDFBF7] p-6 rounded-lg border border-gray-200/80 mt-6">
+                    <div class="w-full bg-slate-50 p-6 rounded-lg border border-hair mt-6">
                         <div class="flex flex-col items-center text-center">
                             <!-- Step 1 -->
                             <div class="bg-white p-4 rounded-lg shadow w-full md:w-3/4">
-                                <h3 class="font-bold text-lg text-[#3C3633]">1. Forward Propagation (The Guess)</h3>
+                                <h3 class="font-bold text-lg">1. Forward Propagation (The Guess)</h3>
                                 <p class="text-sm mt-1">Input data (image + text) flows forward through the network layers. Each layer performs a calculation, until the final layer produces a prediction.</p>
                             </div>
                             <div class="flow-arrow my-2">↓</div>
                             <!-- Step 2 -->
                             <div class="bg-white p-4 rounded-lg shadow w-full md:w-3/4">
-                                <h3 class="font-bold text-lg text-[#3C3633]">2. Calculate Loss (The Mistake)</h3>
+                                <h3 class="font-bold text-lg">2. Calculate Loss (The Mistake)</h3>
                                 <p class="text-sm mt-1">The model's prediction is compared to the correct answer (the label). The difference is quantified as a single number called the "loss" or "error."</p>
                             </div>
                             <div class="flow-arrow my-2">↓</div>
                              <!-- Step 3 -->
                             <div class="bg-white p-4 rounded-lg shadow w-full md:w-3/4">
-                                <h3 class="font-bold text-lg text-[#3C3633]">3. Backward Propagation (The Learning)</h3>
+                                <h3 class="font-bold text-lg">3. Backward Propagation (The Learning)</h3>
                                 <p class="text-sm mt-1">The loss is sent backward through the network. Calculus (backpropagation) is used to calculate the gradient for each parameter, determining its contribution to the error.</p>
                             </div>
                             <div class="flow-arrow my-2">↓</div>
                             <!-- Step 4 -->
                             <div class="bg-white p-4 rounded-lg shadow w-full md:w-3/4">
-                                <h3 class="font-bold text-lg text-[#3C3633]">4. Update Weights (The Adjustment)</h3>
+                                <h3 class="font-bold text-lg">4. Update Weights (The Adjustment)</h3>
                                 <p class="text-sm mt-1">An optimizer uses the gradients to make small adjustments to all the model's weights, nudging it to make a better prediction next time.</p>
                             </div>
                             <div class="flow-arrow my-2 text-xl transform rotate-90">↻</div>
-                             <p class="text-sm font-semibold text-gray-600">This Cycle Repeats Thousands of Times</p>
+                             <p class="text-sm font-semibold text-slate-600">This Cycle Repeats Thousands of Times</p>
                         </div>
                     </div>
                 </div>
@@ -192,7 +188,7 @@
             <!-- Section: Training Strategies -->
             <section id="strategies" class="mb-16">
                 <h2 class="text-3xl font-bold mb-6">Training Strategies: DDP vs. FSDP</h2>
-                <div class="content-card p-8 rounded-xl">
+                <div class="content-card p-8">
                     <p class="mb-8">PyTorch Lightning offers powerful strategies for distributing your training workload. The two primary choices for multi-node training are DistributedDataParallel (DDP) and Fully Sharded Data Parallel (FSDP). DDP is a robust, general-purpose strategy, while FSDP is designed for training extremely large models that won't fit in a single GPU's memory. The chart below highlights their key trade-offs to help you choose the right one for your needs.</p>
                      <div class="chart-container">
                         <canvas id="strategyChart"></canvas>
@@ -203,30 +199,30 @@
             <!-- Section: Data Flow & Sharding -->
             <section id="dataflow" class="mb-16">
                 <h2 class="text-3xl font-bold mb-6">Data Flow & Sharding</h2>
-                <div class="content-card p-8 rounded-xl">
+                <div class="content-card p-8">
                     <p class="mb-8">In a distributed setup, it's crucial that each GPU processes a unique slice of the dataset to avoid redundant work. PyTorch Lightning automates this by using a `DistributedSampler`. This sampler divides the dataset indices among all participating processes (GPUs). The `DataLoader` on each GPU then fetches only the data corresponding to its assigned indices, ensuring an efficient and correct training epoch.</p>
-                    <div class="w-full bg-[#FDFBF7] p-6 rounded-lg border border-gray-200/80">
+                    <div class="w-full bg-slate-50 p-6 rounded-lg border border-hair">
                          <h3 class="font-semibold text-center mb-6 text-xl">How Data is Sharded Across GPUs</h3>
                          <div class="flex flex-col items-center gap-4">
                             <!-- Main Dataset -->
-                            <div class="p-4 rounded-lg bg-gray-200 text-gray-800 font-bold">Full Dataset (e.g., 1000 samples)</div>
-                            <div class="text-3xl text-[#76885B] transform rotate-90 md:rotate-0">↓</div>
+                            <div class="p-4 rounded-lg bg-slate-200 font-bold">Full Dataset (e.g., 1000 samples)</div>
+                            <div class="text-3xl text-muted transform rotate-90 md:rotate-0">↓</div>
                             <!-- Nodes -->
                             <div class="w-full flex flex-col md:flex-row gap-4 justify-center">
                                 <!-- Node 0 -->
-                                <div class="w-full border border-dashed border-gray-400 p-4 rounded-lg">
+                                <div class="w-full border border-dashed border-slate-400 p-4 rounded-lg">
                                     <p class="text-center font-semibold">Node 0</p>
                                     <div class="mt-2 flex flex-col sm:flex-row gap-4 justify-around">
-                                        <div class="bg-[#E0A75E]/20 p-3 rounded text-center"><p class="font-bold">GPU 0</p><p class="text-sm">Shard 1 (Samples 1-250)</p></div>
-                                        <div class="bg-[#E0A75E]/20 p-3 rounded text-center"><p class="font-bold">GPU 1</p><p class="text-sm">Shard 2 (Samples 251-500)</p></div>
+                                        <div class="bg-accent/20 p-3 rounded text-center"><p class="font-bold">GPU 0</p><p class="text-sm">Shard 1 (Samples 1-250)</p></div>
+                                        <div class="bg-accent/20 p-3 rounded text-center"><p class="font-bold">GPU 1</p><p class="text-sm">Shard 2 (Samples 251-500)</p></div>
                                     </div>
                                 </div>
                                 <!-- Node 1 -->
-                                <div class="w-full border border-dashed border-gray-400 p-4 rounded-lg">
+                                <div class="w-full border border-dashed border-slate-400 p-4 rounded-lg">
                                     <p class="text-center font-semibold">Node 1</p>
                                     <div class="mt-2 flex flex-col sm:flex-row gap-4 justify-around">
-                                        <div class="bg-[#76885B]/20 p-3 rounded text-center"><p class="font-bold">GPU 2</p><p class="text-sm">Shard 3 (Samples 501-750)</p></div>
-                                        <div class="bg-[#76885B]/20 p-3 rounded text-center"><p class="font-bold">GPU 3</p><p class="text-sm">Shard 4 (Samples 751-1000)</p></div>
+                                        <div class="bg-[#007AFF]/15 p-3 rounded text-center"><p class="font-bold">GPU 2</p><p class="text-sm">Shard 3 (Samples 501-750)</p></div>
+                                        <div class="bg-[#007AFF]/15 p-3 rounded text-center"><p class="font-bold">GPU 3</p><p class="text-sm">Shard 4 (Samples 751-1000)</p></div>
                                     </div>
                                 </div>
                             </div>
@@ -238,23 +234,23 @@
             <!-- Section: Optimization & Checkpoints -->
             <section id="optimization" class="mb-16">
                  <h2 class="text-3xl font-bold mb-6">Optimization & Checkpointing</h2>
-                 <div class="content-card p-8 rounded-xl">
+                 <div class="content-card p-8">
                     <p class="mb-8">Training large models efficiently requires a suite of optimization techniques to manage GPU memory. Furthermore, robust checkpointing is essential for saving progress and ensuring fault tolerance in long-running jobs. Explore the most common techniques and storage strategies below.</p>
                     
-                    <h3 class="font-semibold text-xl mb-4 text-[#E0A75E]">GPU Memory Optimization Techniques</h3>
+                    <h3 class="font-semibold text-xl mb-4">GPU Memory Optimization Techniques</h3>
                     <div id="accordion-container" class="space-y-3 mb-8">
                         <!-- Accordion Items will be injected here by JS -->
                     </div>
 
-                    <h3 class="font-semibold text-xl mb-4 text-[#E0A75E]">Checkpoint Storage Options</h3>
+                    <h3 class="font-semibold text-xl mb-4">Checkpoint Storage Options</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr>
-                                    <th class="p-3 font-semibold bg-gray-100 border-b">Storage</th>
-                                    <th class="p-3 font-semibold bg-gray-100 border-b">Pros</th>
-                                    <th class="p-3 font-semibold bg-gray-100 border-b">Cons</th>
-                                    <th class="p-3 font-semibold bg-gray-100 border-b">Scalability</th>
+                                    <th class="p-3 font-semibold bg-[#F5F5F7] border-b border-hair">Storage</th>
+                                    <th class="p-3 font-semibold bg-[#F5F5F7] border-b border-hair">Pros</th>
+                                    <th class="p-3 font-semibold bg-[#F5F5F7] border-b border-hair">Cons</th>
+                                    <th class="p-3 font-semibold bg-[#F5F5F7] border-b border-hair">Scalability</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white">
@@ -270,18 +266,18 @@
             <!-- Section: Implementation -->
             <section id="implementation" class="mb-16">
                  <h2 class="text-3xl font-bold mb-6">Implementation Skeletons</h2>
-                 <div class="content-card rounded-xl">
+                 <div class="content-card">
                      <div class="p-8">
                         <p class="mb-6">This section provides the practical code for implementing a multi-node training job with PyTorch Lightning. The code is organized into logical parts: the `LightningModule` which contains the core model logic, the `Trainer` script which configures the run, and the `torchrun` command used to launch it across all machines. Use the tabs to navigate between the different code snippets.</p>
                      </div>
                     <div class="px-8">
-                        <div class="border-b border-gray-200">
+                        <div class="border-b border-hair">
                             <nav id="code-tabs" class="-mb-px flex space-x-6" aria-label="Tabs">
                                 <!-- Tab buttons will be injected by JS -->
                             </nav>
                         </div>
                     </div>
-                    <div id="code-content-container" class="relative p-2 md:p-4 bg-gray-800 rounded-b-xl text-white">
+                    <div id="code-content-container" class="relative p-2 md:p-4 bg-white rounded-b-card">
                         <!-- Code content will be injected by JS -->
                     </div>
                 </div>
@@ -290,20 +286,21 @@
             <!-- Section: Conclusion -->
             <section id="conclusion" class="mb-16">
                 <h2 class="text-3xl font-bold mb-6">Conclusion & Debugging Tips</h2>
-                <div class="content-card p-8 rounded-xl">
+                <div class="content-card p-8">
                     <p class="mb-6">Successfully training PaliGemma at scale is an iterative process blending model understanding, framework knowledge, and infrastructure management. PyTorch Lightning abstracts much of the complexity, but effective debugging remains a critical skill. Start simple, scale incrementally, and use verbose logging to diagnose issues.</p>
                     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <div class="bg-[#FDFBF7] p-4 rounded-lg border border-gray-200/80"><h4 class="font-semibold">Incremental Scaling</h4><p class="text-sm mt-1">Start with 1 GPU, then multi-GPU on one node, then multi-node.</p></div>
-                        <div class="bg-[#FDFBF7] p-4 rounded-lg border border-gray-200/80"><h4 class="font-semibold">Verbose Logging</h4><p class="text-sm mt-1">Use `NCCL_DEBUG=INFO` to see communication details between GPUs.</p></div>
-                        <div class="bg-[#FDFBF7] p-4 rounded-lg border border-gray-200/80"><h4 class="font-semibold">Environment Consistency</h4><p class="text-sm mt-1">Ensure library versions (PyTorch, Lightning, etc.) are identical on all nodes.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg border border-hair"><h4 class="font-semibold">Incremental Scaling</h4><p class="text-sm mt-1">Start with 1 GPU, then multi-GPU on one node, then multi-node.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg border border-hair"><h4 class="font-semibold">Verbose Logging</h4><p class="text-sm mt-1">Use `NCCL_DEBUG=INFO` to see communication details between GPUs.</p></div>
+                        <div class="bg-slate-50 p-4 rounded-lg border border-hair"><h4 class="font-semibold">Environment Consistency</h4><p class="text-sm mt-1">Ensure library versions (PyTorch, Lightning, etc.) are identical on all nodes.</p></div>
                     </div>
                 </div>
             </section>
 
         </main>
+        </div>
     </div>
     
-    <button id="back-to-top" class="fixed bottom-5 right-5 bg-[#E0A75E] text-white p-3 rounded-full shadow-lg hidden hover:bg-[#c8924a] transition-all">
+    <button id="back-to-top" class="fixed bottom-5 right-5 bg-accent-strong text-white p-3 rounded-full shadow-lg hidden hover:bg-accent-strong/90 transition-all">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
     </button>
 
@@ -411,14 +408,14 @@ torchrun \\
     const accordionContainer = document.getElementById('accordion-container');
     optimizationData.forEach((item, index) => {
         const div = document.createElement('div');
-        div.className = 'border border-gray-200 rounded-lg';
+        div.className = 'border border-hair rounded-lg';
         div.innerHTML = `
-            <button class="accordion-button w-full text-left p-4 font-semibold flex justify-between items-center hover:bg-gray-50">
+            <button class="accordion-button w-full text-left p-4 font-semibold flex justify-between items-center hover:bg-slate-50">
                 <span>${item.title}</span>
                 <svg class="w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
             </button>
             <div class="accordion-content">
-                <p class="p-4 pt-0 text-gray-700">${item.content}</p>
+                <p class="p-4 pt-0 text-slate-700">${item.content}</p>
             </div>
         `;
         accordionContainer.appendChild(div);
@@ -441,6 +438,9 @@ torchrun \\
     });
 
     // --- Chart.js for Strategy Comparison ---
+    Chart.defaults.color = '#6E6E73';
+    Chart.defaults.borderColor = '#E5E5EA';
+    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
     const ctx = document.getElementById('strategyChart').getContext('2d');
     new Chart(ctx, {
         type: 'bar',
@@ -450,15 +450,15 @@ torchrun \\
                 {
                     label: 'DDP',
                     data: [8, 6, 3, 5],
-                    backgroundColor: 'rgba(224, 167, 94, 0.6)',
-                    borderColor: 'rgba(224, 167, 94, 1)',
+                    backgroundColor: 'rgba(52, 199, 89, 0.6)',
+                    borderColor: 'rgba(52, 199, 89, 1)',
                     borderWidth: 1
                 },
                 {
                     label: 'FSDP',
                     data: [3, 8, 7, 10],
-                    backgroundColor: 'rgba(118, 136, 91, 0.6)',
-                    borderColor: 'rgba(118, 136, 91, 1)',
+                    backgroundColor: 'rgba(0, 122, 255, 0.6)',
+                    borderColor: 'rgba(0, 122, 255, 1)',
                     borderWidth: 1
                 }
             ]
@@ -513,10 +513,10 @@ torchrun \\
         tabButton.dataset.target = key;
 
         if (firstTab) {
-            tabButton.classList.add('border-[#E0A75E]', 'text-[#E0A75E]');
+            tabButton.classList.add('border-accent', 'text-accent-strong');
             firstTab = false;
         } else {
-            tabButton.classList.add('border-transparent', 'text-gray-400', 'hover:text-gray-200', 'hover:border-gray-300');
+            tabButton.classList.add('border-transparent', 'text-muted', 'hover:text-ink', 'hover:border-slate-300');
         }
         
         tabsContainer.appendChild(tabButton);
@@ -525,7 +525,7 @@ torchrun \\
         contentDiv.id = key;
         contentDiv.className = 'code-content';
         contentDiv.innerHTML = `
-            <button class="copy-btn absolute top-4 right-4 bg-gray-700 hover:bg-gray-600 text-white font-bold py-1 px-3 text-xs rounded transition">Copy</button>
+            <button class="copy-btn absolute top-4 right-4 bg-white border border-hair hover:bg-slate-50 text-ink font-bold py-1 px-3 text-xs rounded transition">Copy</button>
             <pre><code class="language-${value.lang}">${value.code.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>
         `;
         if (key !== 'LightningModule') contentDiv.classList.add('hidden');
@@ -537,12 +537,12 @@ torchrun \\
             const targetId = e.target.dataset.target;
             
             tabsContainer.querySelectorAll('.code-tab-button').forEach(btn => {
-                btn.classList.remove('border-[#E0A75E]', 'text-[#E0A75E]');
-                btn.classList.add('border-transparent', 'text-gray-400', 'hover:text-gray-200', 'hover:border-gray-300');
+                btn.classList.remove('border-accent', 'text-accent-strong');
+                btn.classList.add('border-transparent', 'text-muted', 'hover:text-ink', 'hover:border-slate-300');
             });
             
-            e.target.classList.add('border-[#E0A75E]', 'text-[#E0A75E]');
-            e.target.classList.remove('border-transparent', 'text-gray-400');
+            e.target.classList.add('border-accent', 'text-accent-strong');
+            e.target.classList.remove('border-transparent', 'text-muted');
             
             contentContainer.querySelectorAll('.code-content').forEach(content => {
                 content.classList.add('hidden');

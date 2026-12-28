@@ -1,25 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="perf">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generational Performance Trajectory</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <!-- Chosen Palette: Tech Neutral -->
     <!-- Application Structure Plan: The SPA is designed as an interactive dashboard. The top section features a master control panel to select a performance metric, which dynamically updates a large line chart showing the trend over time. This provides an immediate, high-level comparative view. Below, a clickable timeline allows users to perform a "deep dive" into each specific GPU generation, revealing detailed specs and qualitative insights. This dual structure serves two user journeys: the quick overview and the detailed exploration, making the complex report data highly consumable and user-driven rather than a static, linear read. -->
     <!-- Visualization & Content Choices: Report Info -> Performance metrics over time. Goal -> Show change/trends. Viz -> Interactive Line Chart (Chart.js Canvas). Interaction -> Buttons to switch the displayed metric. Justification -> A line chart is the best way to visualize temporal data. Making it interactive prevents UI clutter. | Report Info -> Detailed specs per GPU. Goal -> Organize/Inform. Viz -> HTML/Tailwind-styled content blocks. Interaction -> Clickable timeline navigation to show/hide relevant content block. Justification -> This "tabbed" view is an intuitive UI pattern for exploring detailed information without overwhelming the user on a single page. -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc; /* Tailwind gray-50 */
-            color: #1f2937; /* Tailwind gray-800 */
-        }
         .chart-container {
             position: relative;
             width: 100%;
@@ -37,14 +30,13 @@
             border-color: transparent;
         }
         .timeline-btn.active {
-            border-color: #f59e0b; /* amber-500 */
-            color: #f59e0b;
+            border-color: var(--accent);
+            color: var(--accent-strong);
         }
         .kpi-card {
-             background: white;
-             border-radius: 0.75rem;
-             box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-             border: 1px solid #e5e7eb;
+             background: var(--card);
+             border-radius: var(--radius);
+             box-shadow: var(--shadow);
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(10px); }
@@ -54,16 +46,17 @@
             animation: fadeIn 0.5s ease-out forwards;
         }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
 <body class="antialiased">
 
-    <main class="container mx-auto px-4 py-8 md:py-12">
-        <header class="text-center mb-10 md:mb-16">
-            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-gray-900 mb-2">Generational Performance Trajectory</h1>
-            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">A side-by-side comparison of key performance metrics across NVIDIA's Datacenter GPU architectures.</p>
+    <main class="max-w-6xl mx-auto px-4 md:px-5 py-6">
+        <header class="page-hero">
+            <h1>Generational Performance Trajectory</h1>
+            <p class="page-subtitle">A side-by-side comparison of key performance metrics across NVIDIA's Datacenter GPU architectures.</p>
         </header>
 
-        <section id="dashboard" class="mb-12 md:mb-20 p-6 bg-white rounded-2xl shadow-lg border border-gray-200">
+        <section id="dashboard" class="ui-card mb-6">
              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-x-6">
                 
                 <div>
@@ -94,7 +87,7 @@
             </div>
         </section>
 
-        <section id="deep-dive" class="bg-gray-50/50 rounded-2xl p-6 md:p-8">
+        <section id="deep-dive" class="ui-card mb-6">
             <div class="text-center mb-8 md:mb-12">
                 <h2 class="text-3xl font-bold text-gray-800">Architectural Deep Dive</h2>
                 <p class="text-md text-gray-500 mt-1">Click on an architecture to explore its groundbreaking innovations and key specifications.</p>
@@ -113,14 +106,14 @@
             </div>
         </section>
 
-        <footer class="text-center mt-12 md:mt-20">
-            <p class="text-sm text-gray-500">Data sourced from the provided performance report.</p>
-        </footer>
     </main>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             Chart.register(ChartDataLabels);
+            Chart.defaults.color = '#6E6E73';
+            Chart.defaults.borderColor = '#E5E5EA';
+            Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
             const gpuData = {
                 volta: {
@@ -233,12 +226,12 @@
             
             function createGenerationDetailHTML(gen) {
                 return `
-                    <div id="gen-${gen.name.split(' ')[0].toLowerCase()}" class="generation-content bg-white p-6 md:p-8 rounded-xl shadow-md border border-gray-200 animate-fade-in">
+                    <div id="gen-${gen.name.split(' ')[0].toLowerCase()}" class="generation-content p-6 md:p-8 rounded-xl border border-hair animate-fade-in">
                         <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
                             <div class="lg:col-span-3">
                                 <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-3">${gen.title}</h3>
                                 <p class="text-gray-600 mb-4">${gen.summary}</p>
-                                <div class="bg-amber-50 border-l-4 border-amber-400 text-amber-800 p-4 rounded-r-lg">
+                                <div class="ui-callout p-4">
                                     <p class="font-semibold">Key Innovation:</p>
                                     <p>${gen.innovation}</p>
                                 </div>
@@ -278,8 +271,8 @@
                 });
                 
                 const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-                gradient.addColorStop(0, 'rgba(252, 211, 77, 0.4)');
-                gradient.addColorStop(1, 'rgba(252, 211, 77, 0)');
+                gradient.addColorStop(0, 'rgba(0, 122, 255, 0.25)');
+                gradient.addColorStop(1, 'rgba(0, 122, 255, 0)');
 
                 new Chart(ctx, {
                     type: 'line',
@@ -289,12 +282,12 @@
                             label: metricConfig.label,
                             data: metricConfig.data,
                             backgroundColor: gradient,
-                            borderColor: 'rgb(245, 158, 11)',
+                            borderColor: '#007AFF',
                             borderWidth: 3,
-                            pointBackgroundColor: 'rgb(245, 158, 11)',
+                            pointBackgroundColor: '#007AFF',
                             pointBorderColor: '#fff',
                             pointHoverBackgroundColor: '#fff',
-                            pointHoverBorderColor: 'rgb(245, 158, 11)',
+                            pointHoverBorderColor: '#007AFF',
                             pointRadius: 6,
                             pointHoverRadius: 9,
                             tension: 0.1,
@@ -314,7 +307,7 @@
                                 beginAtZero: true,
                                 type: 'linear',
                                 title: { display: false },
-                                grid: { color: '#e5e7eb' },
+                                grid: { color: '#E5E5EA' },
                                 ticks: { font: { size: 14 } }
                             },
                              x: {
@@ -326,7 +319,7 @@
                             legend: { display: false },
                             tooltip: {
                                 enabled: true,
-                                backgroundColor: '#1f2937',
+                                backgroundColor: '#1C1C1E',
                                 titleFont: { size: 16, weight: 'bold' },
                                 bodyFont: { size: 14 },
                                 padding: 12,
@@ -362,7 +355,7 @@
                                      if (value < 100) return value.toFixed(1);
                                      return Math.round(value);
                                 },
-                                color: '#374151' // tailwind gray-700
+                                color: '#1C1C1E'
                             }
                         }
                     }

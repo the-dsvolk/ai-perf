@@ -1,42 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="cuda">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GPU Memory Hierarchy - Interactive Guide</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../assets/mermaid-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #e2e8f0;
-        }
-        .nv-green { color: #76B900; }
-        .bg-nv-green { background-color: #76B900; }
-        .border-nv-green { border-color: #76B900; }
+        .nv-green { color: var(--accent-strong); }
+        .bg-nv-green { background-color: var(--accent); }
+        .border-nv-green { border-color: var(--accent); }
         
         .card {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            border-radius: 0.75rem;
+            background-color: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             padding: 1.5rem;
             margin-bottom: 1.5rem;
         }
         
         .code-block {
-            background-color: #0f172a;
-            color: #e2e8f0;
+            background-color: var(--code-bg);
+            color: var(--text);
             padding: 1rem;
             border-radius: 0.5rem;
-            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-family: var(--mono);
             font-size: 0.875rem;
             line-height: 1.6;
             overflow-x: auto;
-            border: 1px solid #334155;
+            border: 1px solid var(--hair);
         }
         
         .hierarchy-level {
@@ -45,7 +39,7 @@
         }
         .hierarchy-level:hover {
             transform: scale(1.02);
-            box-shadow: 0 0 20px rgba(118, 185, 0, 0.3);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
         }
         
         .cache-line {
@@ -63,16 +57,16 @@
             transition: all 0.2s ease;
         }
         .cache-float.used {
-            background-color: #76B900;
-            color: #000;
+            background-color: var(--accent);
+            color: var(--text);
         }
         .cache-float.wasted {
-            background-color: #334155;
-            color: #64748b;
+            background-color: var(--hair);
+            color: var(--muted);
         }
         .cache-float.highlight {
-            background-color: #f59e0b;
-            color: #000;
+            background-color: #FF9500;
+            color: var(--text);
         }
         
         .stride-demo {
@@ -91,22 +85,22 @@
         .tab-btn {
             padding: 0.75rem 1.5rem;
             border-radius: 0.5rem 0.5rem 0 0;
-            background-color: #1e293b;
-            border: 1px solid #334155;
+            background-color: #ffffff;
+            border: 1px solid var(--hair);
             border-bottom: none;
-            color: #94a3b8;
+            color: var(--muted);
             cursor: pointer;
             transition: all 0.2s ease;
         }
         .tab-btn.active {
-            background-color: #334155;
-            color: #76B900;
-            border-color: #76B900;
+            background-color: #F5F5F7;
+            color: var(--accent-strong);
+            border-color: var(--accent);
         }
         .tab-content {
             display: none;
-            background-color: #334155;
-            border: 1px solid #334155;
+            background-color: #F5F5F7;
+            border: 1px solid var(--hair);
             border-radius: 0 0.5rem 0.5rem 0.5rem;
             padding: 1.5rem;
         }
@@ -129,36 +123,36 @@
             bottom: 100%;
             left: 50%;
             transform: translateX(-50%);
-            background: #1e293b;
-            color: #e2e8f0;
+            background: #ffffff;
+            color: var(--text);
             padding: 0.5rem 1rem;
             border-radius: 0.5rem;
             font-size: 0.875rem;
             white-space: nowrap;
-            border: 1px solid #334155;
+            border: 1px solid var(--hair);
             z-index: 10;
         }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
 <body class="min-h-screen">
-    <div class="max-w-6xl mx-auto px-6 py-12">
+    <div class="max-w-6xl mx-auto px-5 py-6">
         <!-- Header -->
-        <header class="mb-12">
-            <h1 class="text-4xl font-bold mb-4">
-                <span class="nv-green">GPU</span> Memory Hierarchy
-            </h1>
-            <p class="text-xl text-slate-400">
+        <header class="page-hero">
+            <h1>GPU Memory Hierarchy</h1>
+            <p class="page-subtitle">
                 Understanding cache levels, access patterns, and bandwidth optimization for CUDA programming
             </p>
-            <div class="mt-4 text-sm text-slate-500">
-                Related: <a href="cuda_programming_model.html" class="text-blue-400 hover:underline">CUDA Programming Model</a>
+            <div class="page-related">
+                Related: <a href="cuda_programming_model.html" class="text-accent-strong hover:underline">CUDA Programming Model</a> |
+                <a href="cuda_performance_samples.html" class="text-accent-strong hover:underline">CUDA Performance Samples</a>
             </div>
         </header>
 
         <!-- Section 1: Memory Hierarchy Overview -->
         <section class="card">
-            <h2 class="text-2xl font-semibold mb-6 nv-green">1. GPU Memory Hierarchy</h2>
-            <p class="text-slate-400 mb-6">
+            <h2 class="text-2xl font-semibold mb-6">1. GPU Memory Hierarchy</h2>
+            <p class="text-slate-600 mb-6">
                 Modern NVIDIA GPUs have a multi-level memory hierarchy. Each level trades off capacity for speed.
                 Understanding this hierarchy is critical for writing high-performance CUDA code.
             </p>
@@ -181,10 +175,10 @@ flowchart TB
     L1 --> L2
     L2 --> HBM
     
-    style REG fill:#76B900,stroke:#76B900,color:#000
-    style L1 fill:#22c55e,stroke:#22c55e,color:#000
-    style L2 fill:#3b82f6,stroke:#3b82f6,color:#fff
-    style HBM fill:#6366f1,stroke:#6366f1,color:#fff
+    style REG fill:#E8F8EC,stroke:#34C759,color:#1C1C1E
+    style L1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E
+    style L2 fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E
+    style HBM fill:#EEEEFC,stroke:#5856D6,color:#1C1C1E
             </div>
             
             <!-- Bandwidth Comparison -->
@@ -193,44 +187,44 @@ flowchart TB
                 <div class="space-y-3">
                     <div class="flex items-center gap-4">
                         <span class="w-32 text-sm">Registers</span>
-                        <div class="flex-1 bg-slate-700 rounded overflow-hidden">
-                            <div class="bandwidth-bar bg-[#76B900]" style="width: 100%"></div>
+                        <div class="flex-1 bg-slate-100 rounded overflow-hidden">
+                            <div class="bandwidth-bar bg-accent" style="width: 100%"></div>
                         </div>
                         <span class="w-24 text-right text-sm nv-green">~20 TB/s</span>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="w-32 text-sm">L1/Shared</span>
-                        <div class="flex-1 bg-slate-700 rounded overflow-hidden">
+                        <div class="flex-1 bg-slate-100 rounded overflow-hidden">
                             <div class="bandwidth-bar bg-green-500" style="width: 75%"></div>
                         </div>
-                        <span class="w-24 text-right text-sm text-green-400">~15 TB/s</span>
+                        <span class="w-24 text-right text-sm text-green-700">~15 TB/s</span>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="w-32 text-sm">L2 Cache</span>
-                        <div class="flex-1 bg-slate-700 rounded overflow-hidden">
+                        <div class="flex-1 bg-slate-100 rounded overflow-hidden">
                             <div class="bandwidth-bar bg-blue-500" style="width: 35%"></div>
                         </div>
-                        <span class="w-24 text-right text-sm text-blue-400">~7 TB/s</span>
+                        <span class="w-24 text-right text-sm text-blue-700">~7 TB/s</span>
                     </div>
                     <div class="flex items-center gap-4">
                         <span class="w-32 text-sm">HBM</span>
-                        <div class="flex-1 bg-slate-700 rounded overflow-hidden">
+                        <div class="flex-1 bg-slate-100 rounded overflow-hidden">
                             <div class="bandwidth-bar bg-indigo-500" style="width: 17%"></div>
                         </div>
-                        <span class="w-24 text-right text-sm text-indigo-400">~3.35 TB/s</span>
+                        <span class="w-24 text-right text-sm text-indigo-700">~3.35 TB/s</span>
                     </div>
                 </div>
             </div>
 
             <!-- Data path: VRAM → L2 → SMs (cache hit/miss, bank conflict vs parallel access) -->
-            <div class="mt-8 pt-8 border-t border-slate-600">
+            <div class="mt-8 pt-8 border-t border-slate-200">
                 <h3 class="text-lg font-semibold mb-3">Data Path: Global Memory → L2 → Streaming Multiprocessors</h3>
-                <p class="text-slate-400 text-sm mb-4">
-                    Data flows from VRAM (global memory) through the L2 cache to the SMs. A <strong class="text-slate-300">cache miss</strong> causes a high-latency fetch from VRAM into a 128-byte L2 cache line; a <strong class="text-slate-300">cache hit</strong> keeps access low latency. A warp (32 threads) typically fetches 128 bytes at a time. Inside each SM, L1/shared memory is organized in <strong class="text-slate-300">32 banks</strong>—<strong class="text-amber-400">bank conflict</strong> serializes accesses when threads hit the same bank; <strong class="nv-green">parallel access</strong> occurs when threads use different banks.
+                <p class="text-slate-600 text-sm mb-4">
+                    Data flows from VRAM (global memory) through the L2 cache to the SMs. A <strong class="text-slate-700">cache miss</strong> causes a high-latency fetch from VRAM into a 128-byte L2 cache line; a <strong class="text-slate-700">cache hit</strong> keeps access low latency. A warp (32 threads) typically fetches 128 bytes at a time. Inside each SM, L1/shared memory is organized in <strong class="text-slate-700">32 banks</strong>—<strong class="text-amber-700">bank conflict</strong> serializes accesses when threads hit the same bank; <strong class="nv-green">parallel access</strong> occurs when threads use different banks.
                 </p>
-                <figure class="rounded-lg overflow-hidden border border-slate-600 bg-slate-800/50">
+                <figure class="rounded-lg overflow-hidden border border-slate-200 bg-white">
                     <img src="assets/gpu-memory-hierarchy.png" alt="GPU memory hierarchy: VRAM, L2 cache with 128-byte lines and fill/evict, streaming multiprocessors with L1/shared memory (32 banks), warp scheduler, SIMT execution; cache hit vs miss; bank conflict vs parallel access." class="w-full max-w-5xl mx-auto block" loading="lazy" />
-                    <figcaption class="text-center text-sm text-slate-500 py-3 px-4 border-t border-slate-600">
+                    <figcaption class="text-center text-sm text-slate-500 py-3 px-4 border-t border-slate-200">
                         VRAM → L2 (128-byte cache lines, cache miss/fill/evict) → SMs. Each SM: L1/Shared Memory (32 banks), instruction unit, warp scheduler, SIMT execution. Bank conflict vs parallel access in shared memory.
                     </figcaption>
                 </figure>
@@ -239,30 +233,30 @@ flowchart TB
 
         <!-- Section 2: Cache Line Architecture -->
         <section class="card">
-            <h2 class="text-2xl font-semibold mb-6 nv-green">2. Cache Line Architecture</h2>
+            <h2 class="text-2xl font-semibold mb-6">2. Cache Line Architecture</h2>
             
             <div class="grid md:grid-cols-2 gap-6">
                 <div>
                     <h3 class="text-lg font-semibold mb-4">L2 Cache Organization</h3>
                     <table class="w-full text-sm">
-                        <tr class="border-b border-slate-600">
-                            <td class="py-2 text-slate-400">Total Size</td>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-2 text-slate-600">Total Size</td>
                             <td class="py-2 text-right">50-96 MB</td>
                         </tr>
-                        <tr class="border-b border-slate-600">
-                            <td class="py-2 text-slate-400">Cache Line Size</td>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-2 text-slate-600">Cache Line Size</td>
                             <td class="py-2 text-right nv-green font-semibold">128 bytes</td>
                         </tr>
-                        <tr class="border-b border-slate-600">
-                            <td class="py-2 text-slate-400">Floats per Line</td>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-2 text-slate-600">Floats per Line</td>
                             <td class="py-2 text-right">32 floats (4B each)</td>
                         </tr>
-                        <tr class="border-b border-slate-600">
-                            <td class="py-2 text-slate-400">Associativity</td>
+                        <tr class="border-b border-slate-200">
+                            <td class="py-2 text-slate-600">Associativity</td>
                             <td class="py-2 text-right">16-32 way set-associative</td>
                         </tr>
                         <tr>
-                            <td class="py-2 text-slate-400">Sectors per Line</td>
+                            <td class="py-2 text-slate-600">Sectors per Line</td>
                             <td class="py-2 text-right">4 × 32B sectors</td>
                         </tr>
                     </table>
@@ -280,10 +274,10 @@ flowchart LR
         S4["Sector 3<br/>32B"]
     end
     
-    style S1 fill:#76B900,stroke:#76B900,color:#000
-    style S2 fill:#22c55e,stroke:#22c55e,color:#000
-    style S3 fill:#3b82f6,stroke:#3b82f6,color:#fff
-    style S4 fill:#6366f1,stroke:#6366f1,color:#fff
+    style S1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E
+    style S2 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E
+    style S3 fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E
+    style S4 fill:#EEEEFC,stroke:#5856D6,color:#1C1C1E
                     </div>
                 </div>
             </div>
@@ -293,7 +287,7 @@ flowchart LR
                 <h3 class="text-lg font-semibold mb-4">Memory Layout: Cache Lines with Floats</h3>
                 <div class="space-y-3">
                     <div>
-                        <div class="text-sm text-slate-400 mb-2">Cache Line 0 (bytes 0-127): 32 floats</div>
+                        <div class="text-sm text-slate-600 mb-2">Cache Line 0 (bytes 0-127): 32 floats</div>
                         <div class="cache-line">
                             <div class="cache-float used">f0</div>
                             <div class="cache-float used">f1</div>
@@ -311,7 +305,7 @@ flowchart LR
                         </div>
                     </div>
                     <div>
-                        <div class="text-sm text-slate-400 mb-2">Cache Line 1 (bytes 128-255): 32 floats</div>
+                        <div class="text-sm text-slate-600 mb-2">Cache Line 1 (bytes 128-255): 32 floats</div>
                         <div class="cache-line">
                             <div class="cache-float used">f32</div>
                             <div class="cache-float used">f33</div>
@@ -329,7 +323,7 @@ flowchart LR
                         </div>
                     </div>
                     <div>
-                        <div class="text-sm text-slate-400 mb-2">Cache Line 2 (bytes 256-383): 32 floats</div>
+                        <div class="text-sm text-slate-600 mb-2">Cache Line 2 (bytes 256-383): 32 floats</div>
                         <div class="cache-line">
                             <div class="cache-float used">f64</div>
                             <div class="cache-float used">f65</div>
@@ -352,7 +346,7 @@ flowchart LR
 
         <!-- Section 3: Access Patterns & Cache Efficiency -->
         <section class="card">
-            <h2 class="text-2xl font-semibold mb-6 nv-green">3. Access Patterns & Cache Efficiency</h2>
+            <h2 class="text-2xl font-semibold mb-6">3. Access Patterns & Cache Efficiency</h2>
             
             <!-- Tabs -->
             <div class="flex gap-2 mb-0">
@@ -363,25 +357,25 @@ flowchart LR
             
             <!-- Tab Content: Stride 1 -->
             <div id="stride1" class="tab-content active">
-                <h3 class="text-lg font-semibold mb-4 text-green-400">Sequential Access (stride=1) - Best Case</h3>
+                <h3 class="text-lg font-semibold mb-4 text-green-700">Sequential Access (stride=1) - Best Case</h3>
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
-                        <p class="text-slate-400 mb-4">
+                        <p class="text-slate-600 mb-4">
                             Every element in the cache line is used. Maximum cache efficiency!
                         </p>
                         <div class="code-block">
-<span style="color:#64748b;">// Access pattern: f0, f1, f2, f3, ...</span>
-<span style="color:#f59e0b;">for</span> (<span style="color:#3b82f6;">int</span> i = <span style="color:#22c55e;">0</span>; i < N; i++) {
-    sum += data[i];  <span style="color:#64748b;">// stride = 1</span>
+<span style="color:#6E7781;">// Access pattern: f0, f1, f2, f3, ...</span>
+<span style="color:#CF222E;">for</span> (<span style="color:#8250DF;">int</span> i = <span style="color:#0550AE;">0</span>; i < N; i++) {
+    sum += data[i];  <span style="color:#6E7781;">// stride = 1</span>
 }
                         </div>
-                        <div class="mt-4 p-4 bg-green-900/30 rounded-lg border border-green-700">
-                            <div class="text-green-400 font-semibold">Cache Efficiency: ~100%</div>
-                            <div class="text-sm text-slate-400">All 32 floats per cache line are used</div>
+                        <div class="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                            <div class="text-green-700 font-semibold">Cache Efficiency: ~100%</div>
+                            <div class="text-sm text-slate-600">All 32 floats per cache line are used</div>
                         </div>
                     </div>
                     <div>
-                        <div class="text-sm text-slate-400 mb-2">Cache Line 0: All floats used ✓</div>
+                        <div class="text-sm text-slate-600 mb-2">Cache Line 0: All floats used ✓</div>
                         <div class="cache-line flex-wrap">
                             <div class="cache-float used">f0</div>
                             <div class="cache-float used">f1</div>
@@ -420,7 +414,7 @@ flowchart LR
                         </div>
                         <div class="mt-4 text-sm">
                             <span class="nv-green font-semibold">Measured BW: ~2500 GB/s</span>
-                            <span class="text-slate-400"> (L2 cache serving most requests)</span>
+                            <span class="text-slate-600"> (L2 cache serving most requests)</span>
                         </div>
                     </div>
                 </div>
@@ -428,25 +422,25 @@ flowchart LR
             
             <!-- Tab Content: Stride 32 -->
             <div id="stride32" class="tab-content">
-                <h3 class="text-lg font-semibold mb-4 text-yellow-400">Strided Access (stride=32) - 1 Float per Line</h3>
+                <h3 class="text-lg font-semibold mb-4 text-yellow-700">Strided Access (stride=32) - 1 Float per Line</h3>
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
-                        <p class="text-slate-400 mb-4">
+                        <p class="text-slate-600 mb-4">
                             Only 1 float used per cache line. Fetching 128 bytes to use 4 bytes!
                         </p>
                         <div class="code-block">
-<span style="color:#64748b;">// Access pattern: f0, f32, f64, f96, ...</span>
-<span style="color:#f59e0b;">for</span> (<span style="color:#3b82f6;">int</span> i = <span style="color:#22c55e;">0</span>; i < N; i += <span style="color:#22c55e;">32</span>) {
-    sum += data[i];  <span style="color:#64748b;">// stride = 32</span>
+<span style="color:#6E7781;">// Access pattern: f0, f32, f64, f96, ...</span>
+<span style="color:#CF222E;">for</span> (<span style="color:#8250DF;">int</span> i = <span style="color:#0550AE;">0</span>; i < N; i += <span style="color:#0550AE;">32</span>) {
+    sum += data[i];  <span style="color:#6E7781;">// stride = 32</span>
 }
                         </div>
-                        <div class="mt-4 p-4 bg-yellow-900/30 rounded-lg border border-yellow-700">
-                            <div class="text-yellow-400 font-semibold">Cache Efficiency: 3.125%</div>
-                            <div class="text-sm text-slate-400">1 of 32 floats used per cache line</div>
+                        <div class="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                            <div class="text-yellow-700 font-semibold">Cache Efficiency: 3.125%</div>
+                            <div class="text-sm text-slate-600">1 of 32 floats used per cache line</div>
                         </div>
                     </div>
                     <div>
-                        <div class="text-sm text-slate-400 mb-2">Cache Line 0: Only f0 used, f1-f31 wasted!</div>
+                        <div class="text-sm text-slate-600 mb-2">Cache Line 0: Only f0 used, f1-f31 wasted!</div>
                         <div class="cache-line flex-wrap">
                             <div class="cache-float highlight">f0</div>
                             <div class="cache-float wasted">f1</div>
@@ -483,7 +477,7 @@ flowchart LR
                             <div class="cache-float wasted">f30</div>
                             <div class="cache-float wasted">f31</div>
                         </div>
-                        <div class="mt-2 text-sm text-slate-400 mb-2">Cache Line 1: Only f32 used...</div>
+                        <div class="mt-2 text-sm text-slate-600 mb-2">Cache Line 1: Only f32 used...</div>
                         <div class="cache-line flex-wrap">
                             <div class="cache-float highlight">f32</div>
                             <div class="cache-float wasted">f33</div>
@@ -491,8 +485,8 @@ flowchart LR
                             <div class="cache-float wasted">...</div>
                         </div>
                         <div class="mt-4 text-sm">
-                            <span class="text-yellow-400 font-semibold">Measured BW: ~1800 GB/s</span>
-                            <span class="text-slate-400"> (some L2 misses)</span>
+                            <span class="text-yellow-700 font-semibold">Measured BW: ~1800 GB/s</span>
+                            <span class="text-slate-600"> (some L2 misses)</span>
                         </div>
                     </div>
                 </div>
@@ -500,23 +494,23 @@ flowchart LR
             
             <!-- Tab Content: Stride 1024 -->
             <div id="stride1024" class="tab-content">
-                <h3 class="text-lg font-semibold mb-4 text-red-400">Large Stride (stride=1024) - Pure HBM</h3>
+                <h3 class="text-lg font-semibold mb-4 text-red-700">Large Stride (stride=1024) - Pure HBM</h3>
                 <div class="grid md:grid-cols-2 gap-6">
                     <div>
-                        <p class="text-slate-400 mb-4">
+                        <p class="text-slate-600 mb-4">
                             Stride of 1024 floats = 4KB between accesses. Cache lines are evicted before reuse.
-                            This measures <strong class="text-white">raw HBM bandwidth</strong>.
+                            This measures <strong class="text-ink">raw HBM bandwidth</strong>.
                         </p>
                         <div class="code-block">
-<span style="color:#64748b;">// Access pattern: f0, f1024, f2048, ...</span>
-<span style="color:#64748b;">// Each access is 4KB apart!</span>
-<span style="color:#f59e0b;">for</span> (<span style="color:#3b82f6;">int</span> i = <span style="color:#22c55e;">0</span>; i < N; i += <span style="color:#22c55e;">1024</span>) {
-    sum += data[i];  <span style="color:#64748b;">// stride = 1024</span>
+<span style="color:#6E7781;">// Access pattern: f0, f1024, f2048, ...</span>
+<span style="color:#6E7781;">// Each access is 4KB apart!</span>
+<span style="color:#CF222E;">for</span> (<span style="color:#8250DF;">int</span> i = <span style="color:#0550AE;">0</span>; i < N; i += <span style="color:#0550AE;">1024</span>) {
+    sum += data[i];  <span style="color:#6E7781;">// stride = 1024</span>
 }
                         </div>
-                        <div class="mt-4 p-4 bg-red-900/30 rounded-lg border border-red-700">
-                            <div class="text-red-400 font-semibold">Cache Efficiency: ~0%</div>
-                            <div class="text-sm text-slate-400">Every access = L2 miss → HBM fetch</div>
+                        <div class="mt-4 p-4 bg-red-50 rounded-lg border border-red-200">
+                            <div class="text-red-700 font-semibold">Cache Efficiency: ~0%</div>
+                            <div class="text-sm text-slate-600">Every access = L2 miss → HBM fetch</div>
                         </div>
                     </div>
                     <div>
@@ -530,21 +524,21 @@ flowchart TD
     
     G["Cache Line 0 evicted<br/>before f32 is ever read!"]
     
-    style A fill:#ef4444,stroke:#ef4444,color:#fff
-    style C fill:#ef4444,stroke:#ef4444,color:#fff
-    style E fill:#ef4444,stroke:#ef4444,color:#fff
-    style G fill:#1e293b,stroke:#64748b,color:#94a3b8
+    style A fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E
+    style C fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E
+    style E fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E
+    style G fill:#F2F2F7,stroke:#AEAEB2,color:#1C1C1E
                         </div>
                         <div class="mt-4 text-sm">
-                            <span class="text-red-400 font-semibold">Measured BW: ~800 GB/s</span>
-                            <span class="text-slate-400"> (true HBM bandwidth)</span>
+                            <span class="text-red-700 font-semibold">Measured BW: ~800 GB/s</span>
+                            <span class="text-slate-600"> (true HBM bandwidth)</span>
                         </div>
                     </div>
                 </div>
                 
-                <div class="mt-6 p-4 bg-slate-800 rounded-lg">
+                <div class="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
                     <h4 class="font-semibold mb-2">Why L2 Can't Help</h4>
-                    <ul class="text-sm text-slate-400 space-y-2">
+                    <ul class="text-sm text-slate-600 space-y-2">
                         <li>• <strong>L2 Size:</strong> 96 MB, but tensor is 256 MB</li>
                         <li>• <strong>Access Gap:</strong> 4KB between accesses = 32 cache lines skipped</li>
                         <li>• <strong>Result:</strong> By the time loop returns to reuse data, it's been evicted</li>
@@ -556,11 +550,11 @@ flowchart TD
 
         <!-- Section 4: Summary Table -->
         <section class="card">
-            <h2 class="text-2xl font-semibold mb-6 nv-green">4. Stride vs Bandwidth Summary</h2>
+            <h2 class="text-2xl font-semibold mb-6">4. Stride vs Bandwidth Summary</h2>
             
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="border-b border-slate-600">
+                    <tr class="bg-slate-50 border-b border-slate-200">
                         <th class="py-3 text-left">Stride</th>
                         <th class="py-3 text-left">Bytes Skipped</th>
                         <th class="py-3 text-left">Cache Efficiency</th>
@@ -569,40 +563,40 @@ flowchart TD
                     </tr>
                 </thead>
                 <tbody>
-                    <tr class="border-b border-slate-700">
+                    <tr class="border-b border-slate-200">
                         <td class="py-3 nv-green font-semibold">1</td>
                         <td class="py-3">4 bytes</td>
-                        <td class="py-3 text-green-400">~100%</td>
+                        <td class="py-3 text-green-700">~100%</td>
                         <td class="py-3">~2500 GB/s</td>
-                        <td class="py-3 text-slate-400">L2 cache serves most requests</td>
+                        <td class="py-3 text-slate-600">L2 cache serves most requests</td>
                     </tr>
-                    <tr class="border-b border-slate-700">
-                        <td class="py-3 text-yellow-400 font-semibold">32</td>
+                    <tr class="border-b border-slate-200">
+                        <td class="py-3 text-yellow-700 font-semibold">32</td>
                         <td class="py-3">128 bytes</td>
-                        <td class="py-3 text-yellow-400">3.125%</td>
+                        <td class="py-3 text-yellow-700">3.125%</td>
                         <td class="py-3">~1800 GB/s</td>
-                        <td class="py-3 text-slate-400">1 float per cache line used</td>
+                        <td class="py-3 text-slate-600">1 float per cache line used</td>
                     </tr>
-                    <tr class="border-b border-slate-700">
-                        <td class="py-3 text-orange-400 font-semibold">128</td>
+                    <tr class="border-b border-slate-200">
+                        <td class="py-3 text-orange-700 font-semibold">128</td>
                         <td class="py-3">512 bytes</td>
-                        <td class="py-3 text-orange-400">~1%</td>
+                        <td class="py-3 text-orange-700">~1%</td>
                         <td class="py-3">~1200 GB/s</td>
-                        <td class="py-3 text-slate-400">L2 thrashing begins</td>
+                        <td class="py-3 text-slate-600">L2 thrashing begins</td>
                     </tr>
-                    <tr class="border-b border-slate-700">
-                        <td class="py-3 text-red-400 font-semibold">512</td>
+                    <tr class="border-b border-slate-200">
+                        <td class="py-3 text-red-700 font-semibold">512</td>
                         <td class="py-3">2 KB</td>
-                        <td class="py-3 text-red-400">~0%</td>
+                        <td class="py-3 text-red-700">~0%</td>
                         <td class="py-3">~900 GB/s</td>
-                        <td class="py-3 text-slate-400">Mostly HBM</td>
+                        <td class="py-3 text-slate-600">Mostly HBM</td>
                     </tr>
                     <tr>
                         <td class="py-3 text-red-500 font-semibold">1024+</td>
                         <td class="py-3">4 KB+</td>
                         <td class="py-3 text-red-500">0%</td>
                         <td class="py-3">~800 GB/s</td>
-                        <td class="py-3 text-slate-400">Pure HBM (no cache benefit)</td>
+                        <td class="py-3 text-slate-600">Pure HBM (no cache benefit)</td>
                     </tr>
                 </tbody>
             </table>
@@ -610,12 +604,12 @@ flowchart TD
 
         <!-- Section 5: Practical Implications -->
         <section class="card">
-            <h2 class="text-2xl font-semibold mb-6 nv-green">5. Practical Implications</h2>
+            <h2 class="text-2xl font-semibold mb-6">5. Practical Implications</h2>
             
             <div class="grid md:grid-cols-2 gap-6">
-                <div class="p-4 bg-green-900/20 rounded-lg border border-green-700">
-                    <h3 class="text-lg font-semibold text-green-400 mb-3">✓ When Cache Helps</h3>
-                    <ul class="text-sm text-slate-300 space-y-2">
+                <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h3 class="text-lg font-semibold text-green-700 mb-3">✓ When Cache Helps</h3>
+                    <ul class="text-sm text-slate-700 space-y-2">
                         <li>• <strong>Sequential/coalesced access</strong> - stride=1</li>
                         <li>• <strong>Dense matrix operations</strong> - GEMM, convolutions</li>
                         <li>• <strong>Working set fits in L2</strong> - &lt;96 MB on H100</li>
@@ -623,9 +617,9 @@ flowchart TD
                     </ul>
                 </div>
                 
-                <div class="p-4 bg-red-900/20 rounded-lg border border-red-700">
-                    <h3 class="text-lg font-semibold text-red-400 mb-3">✗ When Cache Can't Help</h3>
-                    <ul class="text-sm text-slate-300 space-y-2">
+                <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                    <h3 class="text-lg font-semibold text-red-700 mb-3">✗ When Cache Can't Help</h3>
+                    <ul class="text-sm text-slate-700 space-y-2">
                         <li>• <strong>Sparse matrix operations</strong> - random access</li>
                         <li>• <strong>Embedding lookups</strong> - scattered indices</li>
                         <li>• <strong>Large stride patterns</strong> - stride &gt;128</li>
@@ -634,58 +628,29 @@ flowchart TD
                 </div>
             </div>
             
-            <div class="mt-6 p-4 bg-slate-800 rounded-lg">
+            <div class="mt-6 p-4 bg-slate-50 rounded-lg border border-slate-200">
                 <h3 class="text-lg font-semibold mb-3">Optimization Strategies</h3>
                 <div class="grid md:grid-cols-3 gap-4 text-sm">
                     <div>
                         <div class="nv-green font-semibold mb-2">Memory Coalescing</div>
-                        <p class="text-slate-400">Ensure threads access adjacent memory locations for maximum cache line utilization.</p>
+                        <p class="text-slate-600">Ensure threads access adjacent memory locations for maximum cache line utilization.</p>
                     </div>
                     <div>
                         <div class="nv-green font-semibold mb-2">Tiling / Blocking</div>
-                        <p class="text-slate-400">Process data in chunks that fit in L2/shared memory to maximize reuse.</p>
+                        <p class="text-slate-600">Process data in chunks that fit in L2/shared memory to maximize reuse.</p>
                     </div>
                     <div>
                         <div class="nv-green font-semibold mb-2">Prefetching</div>
-                        <p class="text-slate-400">Use async copies (<a href="TMA.html" class="text-blue-400 hover:underline">TMA</a>, cp.async) to hide memory latency.</p>
+                        <p class="text-slate-600">Use async copies (<a href="TMA.html" class="text-accent-strong hover:underline">TMA</a>, cp.async) to hide memory latency.</p>
                     </div>
                 </div>
             </div>
         </section>
-
-        <!-- Footer -->
-        <footer class="mt-12 pt-8 border-t border-slate-700 text-center text-sm text-slate-500">
-            <p>Part of the <a href="../index.html" class="text-blue-400 hover:underline">AI Performance Design Guide</a></p>
-            <p class="mt-2">Related: 
-                <a href="cuda_programming_model.html" class="text-blue-400 hover:underline">CUDA Programming Model</a> |
-                <a href="cuda_performance_samples.html" class="text-blue-400 hover:underline">CUDA Performance Samples</a>
-            </p>
-        </footer>
     </div>
 
     <script>
-        // Initialize Mermaid with dark theme
-        mermaid.initialize({
-            startOnLoad: true,
-            theme: 'dark',
-            themeVariables: {
-                primaryColor: '#76B900',
-                primaryTextColor: '#fff',
-                primaryBorderColor: '#76B900',
-                lineColor: '#94a3b8',
-                secondaryColor: '#1e293b',
-                tertiaryColor: '#334155',
-                background: '#0f172a',
-                mainBkg: '#1e293b',
-                nodeBorder: '#334155',
-                clusterBkg: '#1e293b',
-                clusterBorder: '#334155',
-                defaultLinkColor: '#94a3b8',
-                titleColor: '#e2e8f0',
-                edgeLabelBackground: '#1e293b',
-                nodeTextColor: '#e2e8f0'
-            }
-        });
+        // Initialize Mermaid with the shared site theme
+        mermaid.initialize(siteMermaid);
 
         // Tab switching
         function showTab(tabId) {

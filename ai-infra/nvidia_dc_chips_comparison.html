@@ -1,63 +1,54 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="infra">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comparison of NVIDIA Data Center Chips</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f7f4;
-            color: #4a4a4a;
-        }
-        .nv-green { color: #76B900; }
         .table-header {
-            background-color: #1e293b;
-            color: #e2e8f0;
+            background-color: #F5F5F7;
+            color: var(--text);
             font-weight: 600;
         }
         .table-header th {
             padding: 0.75rem 1rem;
             text-align: left;
-            border: 1px solid #334155;
+            border: 1px solid var(--hair);
         }
         .row-header {
-            background-color: #f1f5f9;
+            background-color: #F5F5F7;
             font-weight: 600;
-            color: #334155;
-        }
-        .row-header td {
-            border: 1px solid #e2e8f0;
+            color: var(--text);
+            border: 1px solid var(--hair);
             padding: 0.75rem 1rem;
         }
         .cell {
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--hair);
             padding: 0.75rem 1rem;
             background-color: #fff;
         }
         .cell-highlight {
-            background-color: #f0fdf4;
+            background-color: var(--accent-soft);
         }
         .footnote {
             font-size: 0.875rem;
-            color: #64748b;
+            color: var(--muted);
             margin-top: 1rem;
         }
     </style>
+    <link rel="stylesheet" href="../assets/tw.css">
 </head>
 <body class="antialiased">
-    <div class="container mx-auto p-4 md:p-8 max-w-6xl">
-        <header class="text-center mb-10">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-800">Comparison of NVIDIA Data Center Chips</h1>
-            <p class="text-lg text-gray-600 mt-2">H100, H200, GH200, B200, and GB200 at a glance</p>
+    <div class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>Comparison of NVIDIA Data Center Chips</h1>
+            <p class="page-subtitle">H100, H200, GH200, B200, and GB200 at a glance</p>
         </header>
 
         <main class="space-y-8">
-            <section class="bg-white p-6 rounded-2xl shadow-lg overflow-x-auto">
+            <section class="ui-card overflow-x-auto">
                 <table class="min-w-full text-sm">
                     <thead>
                         <tr class="table-header">
@@ -96,9 +87,9 @@
                         </tr>
                         <tr>
                             <td class="row-header">FP4 Tensor Core (Sparse)²</td>
-                            <td class="cell" style="color:#94a3b8;">—</td>
-                            <td class="cell" style="color:#94a3b8;">—</td>
-                            <td class="cell" style="color:#94a3b8;">—</td>
+                            <td class="cell" style="color:#8E8E93;">—</td>
+                            <td class="cell" style="color:#8E8E93;">—</td>
+                            <td class="cell" style="color:#8E8E93;">—</td>
                             <td class="cell cell-highlight">9,000 TFlops</td>
                             <td class="cell cell-highlight">18,000 TFlops (Total)¹</td>
                         </tr>
@@ -138,13 +129,9 @@
                 </table>
                 <p class="footnote">¹ GB200 combines two B200 GPUs with a Grace CPU; "Total" figures are the combined throughput for the dual-GPU superchip.</p>
                 <p class="footnote">² FP4 (4-bit floating point) is introduced with the Blackwell architecture. Hopper-based chips (H100, H200, GH200) do not have native FP4 Tensor Core support. FP8 was introduced with Hopper and is supported by all chips in this table.</p>
+                <p class="footnote">Specifications may vary by SKU and configuration.</p>
             </section>
         </main>
-
-        <footer class="text-center mt-12 pt-8 border-t border-gray-200 text-sm text-gray-500">
-            <p>Part of the <a href="../index.html" class="nv-green hover:underline font-medium">AI Performance Design Guide</a></p>
-            <p class="mt-2">© 2025. For educational purposes. Specifications may vary by SKU and configuration.</p>
-        </footer>
     </div>
 </body>
 </html>
