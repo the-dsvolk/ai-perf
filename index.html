@@ -4,469 +4,552 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Performance Design Guide</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007AFF'/%3E%3Cpath d='M7 22l6-7 5 4 7-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <style>
+        :root {
+            --bg: #F2F2F7;
+            --card: #FFFFFF;
+            --text: #1C1C1E;
+            --muted: #6E6E73;
+            --hair: #E5E5EA;
+            --blue: #007AFF;
+            --green: #34C759;
+            --orange: #FF9500;
+            --purple: #AF52DE;
+            --teal: #30B0C7;
+            --red: #FF3B30;
+            --indigo: #5856D6;
+        }
+        * { box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            line-height: 1.6;
-            max-width: 1000px;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap {
+            max-width: 1200px;
             margin: 0 auto;
-            padding: 20px;
-            background-color: #f8f9fa;
+            padding: 32px 20px 48px;
         }
-        .container {
-            background: white;
-            padding: 2rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+        /* Header */
+        .hero {
+            background: var(--card);
+            border-radius: 18px;
+            border-top: 5px solid var(--blue);
+            padding: 24px 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
         }
-        h1 {
-            color: #2c3e50;
-            border-bottom: 3px solid #3498db;
-            padding-bottom: 15px;
-            margin-bottom: 30px;
-            font-size: 2.5rem;
+        .hero h1 {
+            margin: 0 0 6px;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
         }
-        h2 {
-            color: #34495e;
-            margin-top: 40px;
-            margin-bottom: 20px;
-            font-size: 1.8rem;
-            border-left: 4px solid #3498db;
-            padding-left: 15px;
+        .hero .tagline {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 1.02rem;
         }
-        .chapter {
-            margin-bottom: 40px;
-            padding: 20px;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            background: #fafafa;
+        .profile {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 16px;
+            font-size: 0.88rem;
+            color: var(--muted);
         }
-        ul {
-            list-style: none;
-            padding-left: 0;
-        }
-        li {
-            margin: 12px 0;
-            padding: 10px 15px;
-            background: white;
-            border-radius: 4px;
-            border-left: 3px solid #3498db;
-            transition: all 0.2s ease;
-        }
-        li:hover {
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            transform: translateX(5px);
-        }
-        a {
-            color: #2980b9;
+        .profile strong { color: var(--text); }
+        .profile a {
+            color: var(--blue);
             text-decoration: none;
-            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .profile a:hover { text-decoration: underline; }
+
+        /* Toolbar: search + section chips */
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(242,242,247,0.92);
+            backdrop-filter: saturate(180%) blur(12px);
+            -webkit-backdrop-filter: saturate(180%) blur(12px);
+            padding: 14px 0 10px;
+            margin: 8px 0 0;
+        }
+        .search {
+            width: 100%;
+            font: inherit;
+            font-size: 1rem;
+            padding: 11px 16px;
+            border: 1px solid var(--hair);
+            border-radius: 12px;
+            background: var(--card);
+            outline: none;
+        }
+        .search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,122,255,0.15); }
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--card);
+            border: 1px solid var(--hair);
+            color: var(--text);
+            font-size: 0.82rem;
+            text-decoration: none;
+        }
+        .chip:hover { border-color: var(--accent); }
+        .chip::before {
+            content: "";
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+        .chip .n { color: var(--muted); }
+
+        /* Sections */
+        section { margin-top: 28px; scroll-margin-top: 120px; }
+        section h2 {
             display: flex;
             align-items: center;
+            gap: 10px;
+            margin: 0 0 4px;
+            font-size: 1.35rem;
+            letter-spacing: -0.01em;
         }
-        a:hover {
-            color: #1abc9c;
+        section h2::before {
+            content: "";
+            width: 12px; height: 12px;
+            border-radius: 4px;
+            background: var(--accent);
         }
-        .file-type {
+        section .blurb {
+            margin: 0 0 14px 22px;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        /* Cards */
+        .card {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--card);
+            border-radius: 18px;
+            border-top: 4px solid var(--accent);
+            padding: 16px 18px 14px;
+            color: inherit;
+            text-decoration: none;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .card:hover, .card:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.10);
+            outline: none;
+        }
+        .card h3 {
+            margin: 0;
+            font-size: 1rem;
+            line-height: 1.3;
+            font-weight: 600;
+        }
+        .card p {
+            margin: 0;
+            flex: 1;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+        .tag {
+            align-self: flex-start;
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #F2F2F7;
+            color: var(--muted);
+        }
+        .tag.md { background: #E8F7EC; color: #1E7B34; }
+        .tag.pdf { background: #FDECEA; color: #B3261E; }
+        .tag.ext { background: #EEF0FF; color: #3634A3; }
+
+        .empty {
+            display: none;
+            margin-top: 40px;
+            text-align: center;
+            color: var(--muted);
+        }
+        footer {
+            margin-top: 40px;
+            text-align: center;
             font-size: 0.8rem;
-            background: #ecf0f1;
-            color: #7f8c8d;
-            padding: 2px 6px;
-            border-radius: 3px;
-            margin-left: auto;
-            font-family: monospace;
+            color: var(--muted);
         }
-        .description {
-            font-size: 0.9rem;
-            color: #7f8c8d;
-            margin-top: 5px;
-            font-style: italic;
-        }
-        .chapter-description {
-            color: #7f8c8d;
-            margin-bottom: 15px;
-            font-style: italic;
+
+        .perf     { --accent: var(--blue); }
+        .training { --accent: var(--green); }
+        .optim    { --accent: var(--orange); }
+        .infra    { --accent: var(--purple); }
+        .cuda     { --accent: var(--teal); }
+        .pytorch  { --accent: var(--red); }
+        .profiling{ --accent: var(--indigo); }
+
+        @media (max-width: 600px) {
+            .wrap { padding: 16px 12px 32px; }
+            .hero { padding: 18px; }
+            .hero h1 { font-size: 1.55rem; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
+<div class="wrap">
+
+    <header class="hero">
         <h1>AI Performance Design Guide</h1>
-        
-        <div style="background: #f8f9fa; padding: 8px 12px; border-radius: 4px; margin: 15px 0; border-left: 3px solid #3498db; font-size: 0.85rem; color: #2c3e50;">
-            <div style="margin-bottom: 4px;">
-                <strong>Dmitry Volkov</strong>
-            </div>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px;">
-                <a href="https://github.com/the-dsvolk" target="_blank" style="color: #3498db; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                    </svg>
-                    @the-dsvolk
-                </a>
-                <span>•</span>
-                <a href="mailto:the.dsvolk@aiperf.run" style="color: #3498db; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-                    </svg>
-                    the.dsvolk@aiperf.run
-                </a>
-                <span>•</span>
-                <a href="https://linkedin.com/in/dsvolk" target="_blank" style="color: #3498db; text-decoration: none; display: flex; align-items: center; gap: 4px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-                    </svg>
-                    in/dsvolk
-                </a>
-            </div>
-            <div style="font-size: 0.8rem; color: #7f8c8d;">
-                © 2025
-            </div>
+        <p class="tagline">A comprehensive collection of system design resources, architectural patterns, and implementation guides.</p>
+        <div class="profile">
+            <strong>Dmitry Volkov</strong>
+            <a href="https://github.com/the-dsvolk" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                @the-dsvolk
+            </a>
+            <a href="mailto:the.dsvolk@aiperf.run">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                the.dsvolk@aiperf.run
+            </a>
+            <a href="https://linkedin.com/in/dsvolk" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                in/dsvolk
+            </a>
         </div>
-        
-        <p style="font-size: 1.1rem; color: #7f8c8d; margin-bottom: 40px;">
-            A comprehensive collection of system design resources, architectural patterns, and implementation guides. 
-        </p>
-        
-        <div class="chapter">
-            <h2>Performance</h2>
-            <p class="chapter-description">Performance analysis, optimization techniques, profiling tools, and fundamental performance principles governing distributed systems.</p>
-            <ul>
-                <li>
-                    <a href="ai-infra/perf_numbers.html" target="_blank" rel="noopener noreferrer">
-                        Performance Numbers Every Performance Engineer Need to Know
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Essential performance numbers and benchmarks for system design and optimization</div>
-                </li>
-                <li>
-                    <a href="ai-infra/units.html" target="_blank" rel="noopener noreferrer">
-                        Units Everyone Should Know
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Powers of ten, time units, Gbit/s vs GB/s, GB vs GiB</div>
-                </li>
-                <li>
-                    <a href="ai-infra/NVIDIA perf tools.html" target="_blank" rel="noopener noreferrer">
-                        NVIDIA Performance Tools Explorer
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Interactive guide to NVIDIA's suite of performance analysis tools for GPU workloads</div>
-                </li>
-                <li>
-                    <a href="ai-infra/Tale_of_two_profilers.html" target="_blank" rel="noopener noreferrer">
-                        Tale of Two Profilers: Nsys vs PyTorch Profiler
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Interactive guide to synergy between NVIDIA Nsight Systems and PyTorch Profiler for performance analysis</div>
-                </li>
-                <li>
-                    <a href="performance_laws/matrix_multiplications.html" target="_blank" rel="noopener noreferrer">
-                        Matrix Multiplications Performance Guide
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Performance analysis and optimization techniques for matrix multiplication operations</div>
-                </li>
-                <li>
-                    <a href="performance_laws/pl.html" target="_blank" rel="noopener noreferrer">
-                        Performance Laws Guide
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Comprehensive guide to performance laws including Amdahl's Law, Little's Law, and more</div>
-                </li>
-                <li>
-                    <a href="ai-infra/B200_H100_perf.html" target="_blank" rel="noopener noreferrer">
-                        Performance Trajectory A100->B200
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Analysis of performance trajectory and scaling characteristics</div>
-                </li>
-                <li>
-                    <a href="ai-infra/B200-explorer.html" target="_blank" rel="noopener noreferrer">
-                        B200 System Topology Explorer
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Interactive exploration of B200 system architecture and connectivity matrix</div>
-                </li>
-                <li>
-                    <a href="ai-infra/nccl-perf.html" target="_blank" rel="noopener noreferrer">
-                        NCCL Performance: Protocols, Algorithms &amp; Tuning
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Deep dive into NCCL communication protocols (Simple, LL, LL128), collective algorithms (Ring, Tree, NVLS), and performance tuning</div>
-                </li>
-                <li>
-                    <a href="ai-infra/inkling-vs-qwen38.html" target="_blank" rel="noopener noreferrer">
-                        Inkling-2-Mini vs Qwen3.8-27B on DGX Spark
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">gBench Golden Set capability check and single-user serving latency (TTFT, TPOT, tokens/s) for a MoE vs a dense model on NVIDIA GB10</div>
-                </li>
-            </ul>
-        </div>
+    </header>
 
-        <!-- Model Training and Inference Section -->
-        <div class="chapter">
-            <h2>Model Training and Inference</h2>
-            <p class="chapter-description">Machine learning model training workflows, memory management, and inference optimization techniques.</p>
-            <ul>
-                <li>
-                    <a href="ai-infra/paligemma_memory_calc.html" target="_blank" rel="noopener noreferrer">
-                        Paligemma Memory Calculator
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Memory calculation and optimization tools for Paligemma model training</div>
-                </li>
-                <li>
-                    <a href="ai-infra/paligemma_training.html" target="_blank" rel="noopener noreferrer">
-                        Paligemma Training
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Training workflows and best practices for Paligemma models</div>
-                </li>
-                <li>
-                    <a href="ai-infra/chatgpt_system_design.html" target="_blank" rel="noopener noreferrer">
-                        System Design — ChatGPT
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">End-to-end system architecture for a large-scale AI chat service: GPU fleet sizing, storage tiers, streaming, and fault tolerance</div>
-                </li>
-                <li>
-                    <a href="ai-infra/inference_performance.html" target="_blank" rel="noopener noreferrer">
-                        LLM Inference: Throughput vs Interactivity
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Pareto curves for Llama 3.3 70B on B200 and H100 — throughput per GPU vs per-user interactivity, calibrated to NVIDIA benchmarks</div>
-                </li>
-            </ul>
-        </div>
-        <!-- End Model Training and Inference Section -->
-
-        <!-- Model Optimization Section -->
-        <div class="chapter">
-            <h2>Model Optimization</h2>
-            <p class="chapter-description">Quantization, sparsity, and optimization techniques for accelerating LLM and diffusion model inference with NVIDIA TensorRT-LLM.</p>
-            <ul>
-                <li>
-                    <a href="ai-infra/model_optimization.html" target="_blank" rel="noopener noreferrer">
-                        Model Optimization Techniques Guide
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Comprehensive guide to PTQ (FP8, INT4 AWQ), QAT, and sparsity with real-world performance benchmarks from NVIDIA Model Optimizer</div>
-                </li>
-            </ul>
-        </div>
-        <!-- End Model Optimization Section -->
-        
-        <div class="chapter">
-            <h2>AI Infrastructure</h2>
-            <p class="chapter-description">High-performance computing, GPU architectures, and ML system infrastructure.</p>
-            <ul>
-                <li>
-                    <a href="ai-infra/nvidia_dc_chips_comparison.html" target="_blank" rel="noopener noreferrer">
-                        Comparison of NVIDIA Data Center Chips
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Feature comparison: H100, H200, GH200, B200, GB200 — architecture, FP16 TFLOPS, VRAM, CPU, CPU memory, CPU-to-GPU link</div>
-                </li>
-                <li>
-                    <a href="ai-infra/h100_nvlink_architecture.md" target="_blank" rel="noopener noreferrer">
-                        NVIDIA H100 NVLink Architecture
-                        <span class="file-type">MD</span>
-                    </a>
-                    <div class="description">Complete H100 system architecture with NVLink topology and specifications</div>
-                </li>
-                <li>
-                    <a href="ai-infra/h100_nvlink_topology.md" target="_blank" rel="noopener noreferrer">
-                        H100 NVLink Topology
-                        <span class="file-type">MD</span>
-                    </a>
-                    <div class="description">Detailed NVLink connection topology for H100 GPU clusters</div>
-                </li>
-                <li>
-                    <a href="ai-infra/h100_sm_architecture.md" target="_blank" rel="noopener noreferrer">
-                        H100 Streaming Multiprocessor Architecture
-                        <span class="file-type">MD</span>
-                    </a>
-                    <div class="description">Internal architecture of H100 streaming multiprocessors</div>
-                </li>
-                <li>
-                    <a href="ai-infra/cpu-vs-gpu.html" target="_blank" rel="noopener noreferrer">
-                        CPU vs GPU Architecture
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Comparative analysis of CPU and GPU architectures for ML workloads</div>
-                </li>
-                <li>
-                    <a href="ai-infra/high-speed-interconnect.html" target="_blank" rel="noopener noreferrer">
-                        High-Speed Interconnects
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">InfiniBand, NVLink, and other high-speed interconnect technologies</div>
-                </li>
-                <li>
-                    <a href="ai-infra/inifniband-explorer.html" target="_blank" rel="noopener noreferrer">
-                        InfiniBand Protocol Explorer
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Interactive guide to InfiniBand queue pairs and packet transmission</div>
-                </li>
-                <li>
-                    <a href="ai-infra/nikel.html" target="_blank" rel="noopener noreferrer">
-                        Nikel Network Analysis
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Network infrastructure and performance analysis tools</div>
-                </li>
-                <li>
-                    <a href="ai-infra/nvme-of-shared_file_system.html" target="_blank" rel="noopener noreferrer">
-                        NVMe-oF Shared File Systems
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">NVMe over Fabrics for distributed storage systems</div>
-                </li>
-                <li>
-                    <a href="ai-infra/Blueprint for a Modern High-Performance Machine Learning System.pdf" target="_blank" rel="noopener noreferrer">
-                        Blueprint for Modern ML Systems
-                        <span class="file-type">PDF</span>
-                    </a>
-                    <div class="description">Comprehensive blueprint for designing high-performance machine learning systems</div>
-                </li>
-                <li>
-                    <a href="ai-infra/DeepSeek/DeepSeekV3.pdf" target="_blank" rel="noopener noreferrer">
-                        DeepSeek V3 Technical Paper
-                        <span class="file-type">PDF</span>
-                    </a>
-                    <div class="description">Technical documentation and architecture details for DeepSeek V3 model</div>
-                </li>
-                <li>
-                    <a href="ai-infra/DeepSeek/Fire-Flyer AI-HPC.pdf" target="_blank" rel="noopener noreferrer">
-                        Fire-Flyer AI-HPC Architecture
-                        <span class="file-type">PDF</span>
-                    </a>
-                    <div class="description">High-performance computing architecture for AI workloads</div>
-                </li>
-                <li>
-                    <a href="ai-infra/DeepSeek/Insights into DeepSeek-V3_ Scaling Challenges and Reflections on Hardware for AI Architectures _ alphaXiv.pdf" target="_blank" rel="noopener noreferrer">
-                        DeepSeek V3 Scaling Insights
-                        <span class="file-type">PDF</span>
-                    </a>
-                    <div class="description">Analysis of scaling challenges and hardware considerations for DeepSeek V3</div>
-                </li>
-            </ul>
-        </div>
-
-        <div class="chapter">
-            <h2>CUDA Programming</h2>
-            <p class="chapter-description">CUDA programming concepts, memory hierarchy, execution models, and development resources.</p>
-            <ul>
-                <li>
-                    <a href="ai-infra/cuda_execution_memory_hierarchy.md" target="_blank" rel="noopener noreferrer">
-                        CUDA Execution & Memory Hierarchy
-                        <span class="file-type">MD</span>
-                    </a>
-                    <div class="description">Grid, block, warp, thread hierarchy with register allocation and warp scheduler explained</div>
-                </li>
-                <li>
-                    <a href="ai-infra/cuda_programming_model.html" target="_blank" rel="noopener noreferrer">
-                        Cuda Programming Model
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">CUDA programming concepts, memory hierarchy, and execution model</div>
-                </li>
-                <li>
-                    <a href="ai-infra/memory-hierarchy.html" target="_blank" rel="noopener noreferrer">
-                        GPU Memory Hierarchy
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Interactive guide to GPU cache levels, cache lines, access patterns, and bandwidth optimization</div>
-                </li>
-                <li>
-                    <a href="ai-infra/memory_request_life.html" target="_blank" rel="noopener noreferrer">
-                        Life of a Memory Request: HBM to Register
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">How a load travels through the hierarchy—mermaid diagram with sizes, latencies, throughput (H100-oriented)</div>
-                </li>
-                <li>
-                    <a href="ai-infra/roofline.html" target="_blank" rel="noopener noreferrer">
-                        Roofline Model (Speed of Light Diagram)
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Mermaid roofline: attainable performance vs arithmetic intensity, memory-bound vs compute-bound (H100-style)</div>
-                </li>
-                <li>
-                    <a href="ai-infra/TMA.html" target="_blank" rel="noopener noreferrer">
-                        Tensor Memory Accelerator (TMA)
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Data path with/without TMA, NCU metrics, kernel names, and performance benefits (Hopper+)</div>
-                </li>
-                <li>
-                    <a href="ai-infra/cuda_performance_samples.html" target="_blank" rel="noopener noreferrer">
-                        CUDA Performance Optimization Samples
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Detailed explanations of CUDA performance samples: alignedTypes, transpose, UnifiedMemoryPerf, and cudaGraphsPerfScaling</div>
-                </li>
-                <li>
-                    <a href="https://developer.nvidia.com/blog/cuda-refresher-cuda-programming-model/" target="_blank" rel="noopener noreferrer">
-                        CUDA Programming Model Refresher
-                        <span class="file-type">EXTERNAL</span>
-                    </a>
-                    <div class="description">External blog: Comprehensive guide to CUDA programming fundamentals and best practices</div>
-                </li>
-            </ul>
-        </div>
-
-        <div class="chapter">
-            <h2>PyTorch</h2>
-            <p class="chapter-description">PyTorch framework optimization, memory management, and performance tuning for training and inference.</p>
-            <ul>
-                <li>
-                    <a href="pytorch/memory_optimization.html" target="_blank" rel="noopener noreferrer">
-                        Memory Optimization: Huge Pages & CUDA Allocator
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Linux Huge Pages, jemalloc integration, and PYTORCH_CUDA_ALLOC_CONF configuration for optimal memory performance</div>
-                </li>
-            </ul>
-        </div>
-
-        <div class="chapter">
-            <h2>Profiling</h2>
-            <p class="chapter-description">GPU profiling tools, trace capture techniques, and performance analysis workflows for containerized ML workloads.</p>
-            <ul>
-                <li>
-                    <a href="profiling/nsys-install.html" target="_blank" rel="noopener noreferrer">
-                        Nsight Systems & CUPTI: Installation and Container Mounting
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">How to download, install, and mount custom nsys and CUPTI versions into containers for GPU profiling</div>
-                </li>
-                <li>
-                    <a href="profiling/ncu_metrics.html" target="_blank" rel="noopener noreferrer">
-                        Nsight Compute Metrics Reference Guide
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Complete reference for NCU source-level metrics: instruction execution, warp stall statistics, memory access patterns, and register dependencies</div>
-                </li>
-                <li>
-                    <a href="profiling/gpu_bottlenecks.html" target="_blank" rel="noopener noreferrer">
-                        GPU Performance Bottlenecks: Diagnosis & Remedies
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">Memory bound vs compute bound vs latency bound vs underutilized GPU: profiler indicators and detailed optimization strategies</div>
-                </li>
-                <li>
-                    <a href="profiling/Advanced_technics.html" target="_blank" rel="noopener noreferrer">
-                        Advanced Optimization & Profiling Techniques for LLM Training
-                        <span class="file-type">HTML</span>
-                    </a>
-                    <div class="description">AMP/mixed precision, CPU offloading, ZeRO, CUDA Graphs, KV cache offload, selective profiling (NVIDIA Grace Hopper)</div>
-                </li>
-            </ul>
-        </div>
+    <div class="toolbar">
+        <input id="q" class="search" type="search" placeholder="Search pages — e.g. NCCL, roofline, H100, nsys…" aria-label="Search pages" autocomplete="off">
+        <nav class="chips" id="chips" aria-label="Sections"></nav>
     </div>
+
+    <section id="performance" class="perf">
+        <h2>Performance</h2>
+        <p class="blurb">Performance analysis, optimization techniques, profiling tools, and fundamental performance principles governing distributed systems.</p>
+        <div class="grid">
+            <a class="card" href="ai-infra/perf_numbers.html" target="_blank" rel="noopener noreferrer">
+                <h3>Performance Numbers Every Performance Engineer Need to Know</h3>
+                <p>Essential performance numbers and benchmarks for system design and optimization</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/units.html" target="_blank" rel="noopener noreferrer">
+                <h3>Units Everyone Should Know</h3>
+                <p>Powers of ten, time units, Gbit/s vs GB/s, GB vs GiB</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/NVIDIA perf tools.html" target="_blank" rel="noopener noreferrer">
+                <h3>NVIDIA Performance Tools Explorer</h3>
+                <p>Interactive guide to NVIDIA's suite of performance analysis tools for GPU workloads</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/Tale_of_two_profilers.html" target="_blank" rel="noopener noreferrer">
+                <h3>Tale of Two Profilers: Nsys vs PyTorch Profiler</h3>
+                <p>Interactive guide to synergy between NVIDIA Nsight Systems and PyTorch Profiler for performance analysis</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="performance_laws/matrix_multiplications.html" target="_blank" rel="noopener noreferrer">
+                <h3>Matrix Multiplications Performance Guide</h3>
+                <p>Performance analysis and optimization techniques for matrix multiplication operations</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="performance_laws/pl.html" target="_blank" rel="noopener noreferrer">
+                <h3>Performance Laws Guide</h3>
+                <p>Comprehensive guide to performance laws including Amdahl's Law, Little's Law, and more</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/B200_H100_perf.html" target="_blank" rel="noopener noreferrer">
+                <h3>Performance Trajectory A100-&gt;B200</h3>
+                <p>Analysis of performance trajectory and scaling characteristics</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/B200-explorer.html" target="_blank" rel="noopener noreferrer">
+                <h3>B200 System Topology Explorer</h3>
+                <p>Interactive exploration of B200 system architecture and connectivity matrix</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/nccl-perf.html" target="_blank" rel="noopener noreferrer">
+                <h3>NCCL Performance: Protocols, Algorithms &amp; Tuning</h3>
+                <p>Deep dive into NCCL communication protocols (Simple, LL, LL128), collective algorithms (Ring, Tree, NVLS), and performance tuning</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/inkling-vs-qwen38.html" target="_blank" rel="noopener noreferrer">
+                <h3>Inkling-2-Mini vs Qwen3.8-27B on DGX Spark</h3>
+                <p>gBench Golden Set capability check and single-user serving latency (TTFT, TPOT, tokens/s) for a MoE vs a dense model on NVIDIA GB10</p>
+                <span class="tag">HTML</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="training" class="training">
+        <h2>Model Training and Inference</h2>
+        <p class="blurb">Machine learning model training workflows, memory management, and inference optimization techniques.</p>
+        <div class="grid">
+            <a class="card" href="ai-infra/paligemma_memory_calc.html" target="_blank" rel="noopener noreferrer">
+                <h3>Paligemma Memory Calculator</h3>
+                <p>Memory calculation and optimization tools for Paligemma model training</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/paligemma_training.html" target="_blank" rel="noopener noreferrer">
+                <h3>Paligemma Training</h3>
+                <p>Training workflows and best practices for Paligemma models</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/chatgpt_system_design.html" target="_blank" rel="noopener noreferrer">
+                <h3>System Design — ChatGPT</h3>
+                <p>End-to-end system architecture for a large-scale AI chat service: GPU fleet sizing, storage tiers, streaming, and fault tolerance</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/inference_performance.html" target="_blank" rel="noopener noreferrer">
+                <h3>LLM Inference: Throughput vs Interactivity</h3>
+                <p>Pareto curves for Llama 3.3 70B on B200 and H100 — throughput per GPU vs per-user interactivity, calibrated to NVIDIA benchmarks</p>
+                <span class="tag">HTML</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="optimization" class="optim">
+        <h2>Model Optimization</h2>
+        <p class="blurb">Quantization, sparsity, and optimization techniques for accelerating LLM and diffusion model inference with NVIDIA TensorRT-LLM.</p>
+        <div class="grid">
+            <a class="card" href="ai-infra/model_optimization.html" target="_blank" rel="noopener noreferrer">
+                <h3>Model Optimization Techniques Guide</h3>
+                <p>Comprehensive guide to PTQ (FP8, INT4 AWQ), QAT, and sparsity with real-world performance benchmarks from NVIDIA Model Optimizer</p>
+                <span class="tag">HTML</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="infrastructure" class="infra">
+        <h2>AI Infrastructure</h2>
+        <p class="blurb">High-performance computing, GPU architectures, and ML system infrastructure.</p>
+        <div class="grid">
+            <a class="card" href="ai-infra/nvidia_dc_chips_comparison.html" target="_blank" rel="noopener noreferrer">
+                <h3>Comparison of NVIDIA Data Center Chips</h3>
+                <p>Feature comparison: H100, H200, GH200, B200, GB200 — architecture, FP16 TFLOPS, VRAM, CPU, CPU memory, CPU-to-GPU link</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/h100_nvlink_architecture.md" target="_blank" rel="noopener noreferrer">
+                <h3>NVIDIA H100 NVLink Architecture</h3>
+                <p>Complete H100 system architecture with NVLink topology and specifications</p>
+                <span class="tag md">MD</span>
+            </a>
+            <a class="card" href="ai-infra/h100_nvlink_topology.md" target="_blank" rel="noopener noreferrer">
+                <h3>H100 NVLink Topology</h3>
+                <p>Detailed NVLink connection topology for H100 GPU clusters</p>
+                <span class="tag md">MD</span>
+            </a>
+            <a class="card" href="ai-infra/h100_sm_architecture.md" target="_blank" rel="noopener noreferrer">
+                <h3>H100 Streaming Multiprocessor Architecture</h3>
+                <p>Internal architecture of H100 streaming multiprocessors</p>
+                <span class="tag md">MD</span>
+            </a>
+            <a class="card" href="ai-infra/cpu-vs-gpu.html" target="_blank" rel="noopener noreferrer">
+                <h3>CPU vs GPU Architecture</h3>
+                <p>Comparative analysis of CPU and GPU architectures for ML workloads</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/high-speed-interconnect.html" target="_blank" rel="noopener noreferrer">
+                <h3>High-Speed Interconnects</h3>
+                <p>InfiniBand, NVLink, and other high-speed interconnect technologies</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/inifniband-explorer.html" target="_blank" rel="noopener noreferrer">
+                <h3>InfiniBand Protocol Explorer</h3>
+                <p>Interactive guide to InfiniBand queue pairs and packet transmission</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/nikel.html" target="_blank" rel="noopener noreferrer">
+                <h3>Nikel Network Analysis</h3>
+                <p>Network infrastructure and performance analysis tools</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/nvme-of-shared_file_system.html" target="_blank" rel="noopener noreferrer">
+                <h3>NVMe-oF Shared File Systems</h3>
+                <p>NVMe over Fabrics for distributed storage systems</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/Blueprint for a Modern High-Performance Machine Learning System.pdf" target="_blank" rel="noopener noreferrer">
+                <h3>Blueprint for Modern ML Systems</h3>
+                <p>Comprehensive blueprint for designing high-performance machine learning systems</p>
+                <span class="tag pdf">PDF</span>
+            </a>
+            <a class="card" href="ai-infra/DeepSeek/DeepSeekV3.pdf" target="_blank" rel="noopener noreferrer">
+                <h3>DeepSeek V3 Technical Paper</h3>
+                <p>Technical documentation and architecture details for DeepSeek V3 model</p>
+                <span class="tag pdf">PDF</span>
+            </a>
+            <a class="card" href="ai-infra/DeepSeek/Fire-Flyer AI-HPC.pdf" target="_blank" rel="noopener noreferrer">
+                <h3>Fire-Flyer AI-HPC Architecture</h3>
+                <p>High-performance computing architecture for AI workloads</p>
+                <span class="tag pdf">PDF</span>
+            </a>
+            <a class="card" href="ai-infra/DeepSeek/Insights into DeepSeek-V3_ Scaling Challenges and Reflections on Hardware for AI Architectures _ alphaXiv.pdf" target="_blank" rel="noopener noreferrer">
+                <h3>DeepSeek V3 Scaling Insights</h3>
+                <p>Analysis of scaling challenges and hardware considerations for DeepSeek V3</p>
+                <span class="tag pdf">PDF</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="cuda" class="cuda">
+        <h2>CUDA Programming</h2>
+        <p class="blurb">CUDA programming concepts, memory hierarchy, execution models, and development resources.</p>
+        <div class="grid">
+            <a class="card" href="ai-infra/cuda_execution_memory_hierarchy.md" target="_blank" rel="noopener noreferrer">
+                <h3>CUDA Execution &amp; Memory Hierarchy</h3>
+                <p>Grid, block, warp, thread hierarchy with register allocation and warp scheduler explained</p>
+                <span class="tag md">MD</span>
+            </a>
+            <a class="card" href="ai-infra/cuda_programming_model.html" target="_blank" rel="noopener noreferrer">
+                <h3>Cuda Programming Model</h3>
+                <p>CUDA programming concepts, memory hierarchy, and execution model</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/memory-hierarchy.html" target="_blank" rel="noopener noreferrer">
+                <h3>GPU Memory Hierarchy</h3>
+                <p>Interactive guide to GPU cache levels, cache lines, access patterns, and bandwidth optimization</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/memory_request_life.html" target="_blank" rel="noopener noreferrer">
+                <h3>Life of a Memory Request: HBM to Register</h3>
+                <p>How a load travels through the hierarchy—mermaid diagram with sizes, latencies, throughput (H100-oriented)</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/roofline.html" target="_blank" rel="noopener noreferrer">
+                <h3>Roofline Model (Speed of Light Diagram)</h3>
+                <p>Mermaid roofline: attainable performance vs arithmetic intensity, memory-bound vs compute-bound (H100-style)</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/TMA.html" target="_blank" rel="noopener noreferrer">
+                <h3>Tensor Memory Accelerator (TMA)</h3>
+                <p>Data path with/without TMA, NCU metrics, kernel names, and performance benefits (Hopper+)</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="ai-infra/cuda_performance_samples.html" target="_blank" rel="noopener noreferrer">
+                <h3>CUDA Performance Optimization Samples</h3>
+                <p>Detailed explanations of CUDA performance samples: alignedTypes, transpose, UnifiedMemoryPerf, and cudaGraphsPerfScaling</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="https://developer.nvidia.com/blog/cuda-refresher-cuda-programming-model/" target="_blank" rel="noopener noreferrer">
+                <h3>CUDA Programming Model Refresher</h3>
+                <p>External blog: Comprehensive guide to CUDA programming fundamentals and best practices</p>
+                <span class="tag ext">EXTERNAL ↗</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="pytorch" class="pytorch">
+        <h2>PyTorch</h2>
+        <p class="blurb">PyTorch framework optimization, memory management, and performance tuning for training and inference.</p>
+        <div class="grid">
+            <a class="card" href="pytorch/memory_optimization.html" target="_blank" rel="noopener noreferrer">
+                <h3>Memory Optimization: Huge Pages &amp; CUDA Allocator</h3>
+                <p>Linux Huge Pages, jemalloc integration, and PYTORCH_CUDA_ALLOC_CONF configuration for optimal memory performance</p>
+                <span class="tag">HTML</span>
+            </a>
+        </div>
+    </section>
+
+    <section id="profiling" class="profiling">
+        <h2>Profiling</h2>
+        <p class="blurb">GPU profiling tools, trace capture techniques, and performance analysis workflows for containerized ML workloads.</p>
+        <div class="grid">
+            <a class="card" href="profiling/nsys-install.html" target="_blank" rel="noopener noreferrer">
+                <h3>Nsight Systems &amp; CUPTI: Installation and Container Mounting</h3>
+                <p>How to download, install, and mount custom nsys and CUPTI versions into containers for GPU profiling</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="profiling/ncu_metrics.html" target="_blank" rel="noopener noreferrer">
+                <h3>Nsight Compute Metrics Reference Guide</h3>
+                <p>Complete reference for NCU source-level metrics: instruction execution, warp stall statistics, memory access patterns, and register dependencies</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="profiling/gpu_bottlenecks.html" target="_blank" rel="noopener noreferrer">
+                <h3>GPU Performance Bottlenecks: Diagnosis &amp; Remedies</h3>
+                <p>Memory bound vs compute bound vs latency bound vs underutilized GPU: profiler indicators and detailed optimization strategies</p>
+                <span class="tag">HTML</span>
+            </a>
+            <a class="card" href="profiling/Advanced_technics.html" target="_blank" rel="noopener noreferrer">
+                <h3>Advanced Optimization &amp; Profiling Techniques for LLM Training</h3>
+                <p>AMP/mixed precision, CPU offloading, ZeRO, CUDA Graphs, KV cache offload, selective profiling (NVIDIA Grace Hopper)</p>
+                <span class="tag">HTML</span>
+            </a>
+        </div>
+    </section>
+
+    <p class="empty" id="empty">No pages match your search.</p>
+
+    <footer>© 2025 Dmitry Volkov</footer>
+</div>
+
+<script>
+(function () {
+    var sections = Array.prototype.slice.call(document.querySelectorAll('section'));
+    var chips = document.getElementById('chips');
+    var q = document.getElementById('q');
+    var empty = document.getElementById('empty');
+
+    // Section chips with live counts
+    sections.forEach(function (s) {
+        var a = document.createElement('a');
+        a.className = 'chip ' + s.className;
+        a.href = '#' + s.id;
+        a.innerHTML = s.querySelector('h2').textContent + ' <span class="n"></span>';
+        s._chip = a;
+        chips.appendChild(a);
+    });
+
+    function filter() {
+        var terms = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        var total = 0;
+        sections.forEach(function (s) {
+            var shown = 0;
+            s.querySelectorAll('.card').forEach(function (c) {
+                var text = c.textContent.toLowerCase() + ' ' + c.getAttribute('href').toLowerCase();
+                var ok = terms.every(function (t) { return text.indexOf(t) !== -1; });
+                c.style.display = ok ? '' : 'none';
+                if (ok) shown++;
+            });
+            s.style.display = shown ? '' : 'none';
+            s._chip.style.display = shown ? '' : 'none';
+            s._chip.querySelector('.n').textContent = shown;
+            total += shown;
+        });
+        empty.style.display = total ? 'none' : 'block';
+    }
+
+    q.addEventListener('input', filter);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+        if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; filter(); q.blur(); }
+    });
+    filter();
+})();
+</script>
 </body>
-</html> 
+</html>
