@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-section="infra">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA H100 NVLink Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../assets/tw-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="../assets/mermaid-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+    <style>
+        pre.mermaid { border: 0; padding: 0; text-align: center; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="max-w-4xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>NVIDIA H100 NVLink Architecture</h1>
+            <p class="page-subtitle">This diagram illustrates the NVLink connections between GPUs in an NVIDIA H100 system. The H100 uses NVLink 4.0, which provides high-speed GPU-to-GPU communication.</p>
+        </header>
+
+        <div class="space-y-6">
+        <section class="ui-card">
+<h2 id="complete-h100-system-architecture" class="text-2xl font-semibold mb-4">Complete H100 System Architecture</h2>
+<p class="my-3">The following diagram shows the complete H100 system architecture including CPUs, GPUs, PCIe fabric, NVSwitch, and network connectivity.</p>
+<pre class="mermaid mermaid-wide my-4">
+%%{init: {'theme': 'base', 'themeVariables': { 'fontSize': '22px'}, 'flowchart': {'nodeSpacing': 80, 'rankSpacing': 120}}}%%
+flowchart LR
+    subgraph "H100 System Architecture"
+        %% CPUs on the left
+        subgraph "CPU Layer"
+            direction TB
+            CPU1[Intel Xeon 8480C\n56 cores\n2.0/2.9/3.8 GHz]
+            CPU2[Intel Xeon 8480C\n56 cores\n2.0/2.9/3.8 GHz]
+        end
+
+        %% Memory next to CPUs
+        subgraph "Memory Layer"
+            direction TB
+            MEM1[2TB System Memory]
+        end
+
+        %% Storage next to Memory
+        subgraph "Storage Layer"
+            direction TB
+            subgraph "Storage Subsystem\n(Data Cache)"
+                STORAGE[8x 3.84TB\nNVMe U.2 SED\nRAID 0]
+            end
+        end
+
+        %% PCIe bus next to Storage
+        PCIe[PCIe Gen5 Fabric]
+
+        %% Network adapters
+        subgraph "Network Layer"
+            direction TB
+            subgraph "Communication Network\n(4x OSFP ports)"
+                IB1[ConnectX-7\nInfiniBand 400Gbps]
+                IB2[ConnectX-7\nInfiniBand 400Gbps]
+                IB3[ConnectX-7\nInfiniBand 400Gbps]
+                IB4[ConnectX-7\nInfiniBand 400Gbps]
+            end
+            
+            subgraph "Storage Network\n(2x Dual Port)"
+                ETH1[ConnectX-7\nDual Port\n400GbE]
+                ETH2[ConnectX-7\nDual Port\n400GbE]
+            end
+        end
+
+        %% GPUs at the bottom
+        subgraph "GPU Layer"
+            direction LR
+            GPU1[H100 GPU 1\n80GB HBM3]
+            GPU2[H100 GPU 2\n80GB HBM3]
+            GPU3[H100 GPU 3\n80GB HBM3]
+            GPU4[H100 GPU 4\n80GB HBM3]
+            GPU5[H100 GPU 5\n80GB HBM3]
+            GPU6[H100 GPU 6\n80GB HBM3]
+            GPU7[H100 GPU 7\n80GB HBM3]
+            GPU8[H100 GPU 8\n80GB HBM3]
+
+            %% NVSwitch
+            NVSwitch1[NVSwitch 1\n4th Gen]
+            NVSwitch2[NVSwitch 2\n4th Gen]
+            NVSwitch3[NVSwitch 3\n4th Gen]
+            NVSwitch4[NVSwitch 4\n4th Gen]
+        end
+
+        %% Connections from CPUs to Memory
+        CPU1 &lt;--&gt; MEM1
+        CPU2 &lt;--&gt; MEM1
+
+        %% Connections from Memory to Storage
+        MEM1 --&gt; STORAGE
+
+        %% Connections from Storage to PCIe
+        STORAGE --&gt; PCIe
+
+        %% Connections from Network to PCIe
+        IB1 --&gt; PCIe
+        IB2 --&gt; PCIe
+        IB3 --&gt; PCIe
+        IB4 --&gt; PCIe
+        ETH1 --&gt; PCIe
+        ETH2 --&gt; PCIe
+
+        %% Connections from GPUs to PCIe
+        GPU1 --&gt; PCIe
+        GPU2 --&gt; PCIe
+        GPU3 --&gt; PCIe
+        GPU4 --&gt; PCIe
+        GPU5 --&gt; PCIe
+        GPU6 --&gt; PCIe
+        GPU7 --&gt; PCIe
+        GPU8 --&gt; PCIe
+
+        %% GPU to NVSwitch Connections
+        GPU1 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch1
+        GPU2 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch1
+        GPU3 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch2
+        GPU4 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch2
+        GPU5 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch3
+        GPU6 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch3
+        GPU7 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch4
+        GPU8 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch4
+
+        %% NVSwitch to NVSwitch Connections
+        NVSwitch1 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch2
+        NVSwitch2 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch3
+        NVSwitch3 &lt;--&gt;|"NVLink 4.0\n300 GB/s"| NVSwitch4
+    end
+
+    %% Styling with improved text contrast
+    classDef cpu fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef memory fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef gpu fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef nvswitch fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef infiniband fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef ethernet fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef storage fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:3px,font-weight:bold
+    classDef pcie fill:#F2F2F7,stroke:#AEAEB2,color:#1C1C1E,stroke-width:3px,font-weight:bold
+
+    class CPU1,CPU2 cpu
+    class MEM1 memory
+    class GPU1,GPU2,GPU3,GPU4,GPU5,GPU6,GPU7,GPU8 gpu
+    class NVSwitch1,NVSwitch2,NVSwitch3,NVSwitch4 nvswitch
+    class IB1,IB2,IB3,IB4 infiniband
+    class ETH1,ETH2 ethernet
+    class STORAGE storage
+    class PCIe pcie
+</pre>
+        </section>
+
+        <section class="ui-card">
+<h2 id="key-features" class="text-2xl font-semibold mb-4">Key Features</h2>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>Each H100 GPU has 18 NVLink 4.0 lanes</li>
+<li>Each NVLink 4.0 lane provides 50 GB/s bandwidth</li>
+<li>Each GPU-to-GPU connection uses 6 lanes (300 GB/s)</li>
+<li>Total NVLink bandwidth of up to 900 GB/s per GPU</li>
+<li>Full mesh topology for optimal communication</li>
+<li>Direct GPU-to-GPU communication without CPU intervention</li>
+<li>Support for up to 8 GPUs in a single system</li>
+</ul>
+        </section>
+
+        <section class="ui-card">
+<h2 id="system-architecture-details" class="text-2xl font-semibold mb-4">System Architecture Details</h2>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>CPUs</strong>: 2x Intel Xeon 8480C PCIe Gen5 CPUs
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>56 cores each</li>
+<li>2.0/2.9/3.8 GHz (base/all core turbo/Max turbo)</li>
+</ul>
+</li>
+<li><strong>System Memory</strong>: 2TB total</li>
+<li><strong>GPUs</strong>: 8x NVIDIA H100 GPUs
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>80GB HBM3 memory each</li>
+<li>640GB total GPU memory</li>
+</ul>
+</li>
+<li><strong>NVSwitch</strong>: 4x 4th generation NVSwitches
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>900 GB/s GPU-to-GPU bandwidth</li>
+</ul>
+</li>
+<li><strong>Storage</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>8x 3.84 TB NVMe U.2 SED drives</li>
+<li>Configured in RAID 0 array</li>
+</ul>
+</li>
+<li><strong>Network</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li><strong>Communication Network</strong> (4x OSFP ports):
+<ul class="list-[square] pl-5 space-y-1 mt-1">
+<li>8x NVIDIA ConnectX-7 Single Port InfiniBand Cards</li>
+<li>InfiniBand: Up to 400Gbps</li>
+<li>Ethernet: 400GbE, 200GbE, 100GbE, 50GbE, 40GbE, 25GbE, 10GbE</li>
+</ul>
+</li>
+<li><strong>Storage Network</strong> (2x Dual Port):
+<ul class="list-[square] pl-5 space-y-1 mt-1">
+<li>2x NVIDIA ConnectX-7 Dual Port Ethernet Cards</li>
+<li>Ethernet: 400GbE, 200GbE, 100GbE, 50GbE, 40GbE, 25GbE, 10GbE</li>
+<li>InfiniBand: Up to 400Gbps</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>PCIe Fabric</strong>: Gen5 PCIe providing 64 GB/s per connection</li>
+</ul>
+        </section>
+
+        <section class="ui-card">
+<h2 id="notes" class="text-2xl font-semibold mb-4">Notes</h2>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>The diagram shows the exact number of NVLink lanes between each GPU pair</li>
+<li>Each connection represents 6 NVLink lanes, providing 300 GB/s bandwidth</li>
+<li>The total bandwidth per GPU is distributed across multiple connections</li>
+<li>The actual physical layout may vary depending on the specific H100 system configuration</li>
+<li>NVLink 4.0 provides improved power efficiency and reliability compared to previous generations</li>
+<li>The system supports both direct GPU-to-GPU communication via NVLink and CPU-mediated communication via PCIe</li>
+<li><strong>Communication Network</strong> provides high-speed InfiniBand connectivity for GPU-to-GPU communication across nodes</li>
+<li><strong>Storage Network</strong> provides dedicated high-speed Ethernet connectivity for storage access</li>
+<li>The storage subsystem uses NVMe U.2 SED drives in a RAID 0 configuration for maximum performance</li>
+</ul>
+        </section>
+
+        <section class="ui-card">
+<h2 id="nvlink-topology-details" class="text-2xl font-semibold mb-4">NVLink Topology Details</h2>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>Each H100 GPU has 18 NVLink 4.0 lanes</li>
+<li>Each NVLink 4.0 lane provides 50 GB/s bandwidth</li>
+<li>Each GPU-to-GPU connection uses 6 lanes (300 GB/s)</li>
+<li>Total NVLink bandwidth of up to 900 GB/s per GPU</li>
+<li>Full mesh topology for optimal communication</li>
+<li>Direct GPU-to-GPU communication without CPU intervention</li>
+</ul>
+<h3 id="connection-types" class="text-lg font-semibold mt-6 mb-2">Connection Types</h3>
+<ol class="list-decimal pl-6 space-y-1 my-3" start="2">
+<li><strong>GPU-to-NVSwitch Connections</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>Each GPU pair connects to one NVSwitch</li>
+<li>Each connection provides 300 GB/s bandwidth</li>
+</ul>
+</li>
+<li><strong>NVSwitch-to-NVSwitch Connections</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>NVSwitch1 ↔ NVSwitch2</li>
+<li>NVSwitch2 ↔ NVSwitch3</li>
+<li>NVSwitch3 ↔ NVSwitch4</li>
+<li>Enables communication between all GPUs</li>
+</ul>
+</li>
+</ol>
+        </section>
+
+        <section class="ui-card">
+<h2 id="system-infrastructure-architecture" class="text-2xl font-semibold mb-4">System Infrastructure Architecture</h2>
+<p class="my-3">The following diagram illustrates the system infrastructure components including CPUs, Memory, PCI Bus, and Network connectivity.</p>
+<pre class="mermaid my-4">
+flowchart LR
+    subgraph "System Infrastructure"
+        %% CPUs on the left with caches
+        subgraph "CPU Layer"
+            direction TB
+            subgraph "CPU 1"
+                CPU1[Intel Xeon 8480C\n56 cores\n2.0/2.9/3.8 GHz]
+                L1_1[L1 Cache\n56x 48KB\nper core]
+                L2_1[L2 Cache\n56x 2MB\nper core]
+                L3_1[L3 Cache\n105MB\nshared]
+            end
+            subgraph "CPU 2"
+                CPU2[Intel Xeon 8480C\n56 cores\n2.0/2.9/3.8 GHz]
+                L1_2[L1 Cache\n56x 48KB\nper core]
+                L2_2[L2 Cache\n56x 2MB\nper core]
+                L3_2[L3 Cache\n105MB\nshared]
+            end
+        end
+
+        %% Memory next to CPUs
+        subgraph "Memory Layer"
+            direction TB
+            MEM1[2TB System Memory\n8x DDR5-4800\n307.2 GB/s bandwidth]
+        end
+
+        %% Storage next to Memory
+        subgraph "Storage Layer"
+            direction TB
+            subgraph "Storage Subsystem\n(Data Cache)"
+                STORAGE[8x 3.84TB\nNVMe U.2 SED\nRAID 0\n28 GB/s read\n12 GB/s write]
+            end
+        end
+
+        %% PCIe bus in the middle
+        PCIe[PCIe Gen5 Fabric\n64 GB/s per connection]
+
+        %% Network adapters
+        subgraph "Network Layer"
+            direction TB
+            subgraph "Communication Network\n(4x OSFP ports)"
+                IB1[ConnectX-7\nInfiniBand 400Gbps]
+                IB2[ConnectX-7\nInfiniBand 400Gbps]
+                IB3[ConnectX-7\nInfiniBand 400Gbps]
+                IB4[ConnectX-7\nInfiniBand 400Gbps]
+            end
+            
+            subgraph "Storage Network\n(2x Dual Port)"
+                ETH1[ConnectX-7\nDual Port\n400GbE]
+                ETH2[ConnectX-7\nDual Port\n400GbE]
+            end
+        end
+
+        %% Connections from CPUs to Memory
+        CPU1 &lt;--&gt;|"307.2 GB/s"| MEM1
+        CPU2 &lt;--&gt;|"307.2 GB/s"| MEM1
+
+        %% Connections from Memory to Storage
+        MEM1 --&gt;|"28 GB/s read\n12 GB/s write"| STORAGE
+
+        %% Connections from Storage to PCIe
+        STORAGE --&gt;|"PCIe Gen4 x4\n8 GB/s"| PCIe
+
+        %% Connections from Network to PCIe
+        IB1 --&gt;|"PCIe Gen5 x16\n64 GB/s"| PCIe
+        IB2 --&gt;|"PCIe Gen5 x16\n64 GB/s"| PCIe
+        IB3 --&gt;|"PCIe Gen5 x16\n64 GB/s"| PCIe
+        IB4 --&gt;|"PCIe Gen5 x16\n64 GB/s"| PCIe
+        ETH1 --&gt;|"PCIe Gen5 x16\n64 GB/s"| PCIe
+        ETH2 --&gt;|"PCIe Gen5 x16\n64 GB/s"| PCIe
+    end
+
+    %% Styling
+    classDef cpu fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    classDef cache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    classDef memory fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    classDef infiniband fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:2px
+    classDef ethernet fill:#FFEBEA,stroke:#FF3B30,color:#1C1C1E,stroke-width:2px
+    classDef storage fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    classDef pcie fill:#F2F2F7,stroke:#AEAEB2,color:#1C1C1E,stroke-width:2px
+
+    class CPU1,CPU2 cpu
+    class L1_1,L2_1,L3_1,L1_2,L2_2,L3_2 cache
+    class MEM1 memory
+    class IB1,IB2,IB3,IB4 infiniband
+    class ETH1,ETH2 ethernet
+    class STORAGE storage
+    class PCIe pcie
+</pre>
+        </section>
+
+        <section class="ui-card">
+<h2 id="system-infrastructure-details" class="text-2xl font-semibold mb-4">System Infrastructure Details</h2>
+<h3 id="cpu-configuration" class="text-lg font-semibold mt-2 mb-2">CPU Configuration</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>2x Intel Xeon 8480C PCIe Gen5 CPUs
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>56 cores each</li>
+<li>2.0/2.9/3.8 GHz (base/all core turbo/Max turbo)</li>
+<li>Cache Hierarchy:
+<ul class="list-[square] pl-5 space-y-1 mt-1">
+<li>L1 Cache: 48KB per core (56 cores)</li>
+<li>L2 Cache: 2MB per core (56 cores)</li>
+<li>L3 Cache: 105MB shared</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="memory-configuration" class="text-lg font-semibold mt-6 mb-2">Memory Configuration</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>2TB total system memory</li>
+<li>8x DDR5-4800 DIMMs</li>
+<li>Memory bandwidth: 307.2 GB/s per CPU</li>
+<li>Direct connection to both CPUs</li>
+</ul>
+<h3 id="storage-configuration" class="text-lg font-semibold mt-6 mb-2">Storage Configuration</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>8x 3.84 TB NVMe U.2 SED drives</li>
+<li>Configured in RAID 0 array</li>
+<li>Performance:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>Read bandwidth: 28 GB/s</li>
+<li>Write bandwidth: 12 GB/s</li>
+</ul>
+</li>
+<li>Connected to system memory and PCIe fabric</li>
+<li>PCIe Gen4 x4 interface (8 GB/s per drive)</li>
+</ul>
+<h3 id="network-configuration" class="text-lg font-semibold mt-6 mb-2">Network Configuration</h3>
+<ol class="list-decimal pl-6 space-y-1 my-3">
+<li><strong>Communication Network</strong> (4x OSFP ports):
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>4x NVIDIA ConnectX-7 Single Port InfiniBand Cards</li>
+<li>InfiniBand: Up to 400Gbps</li>
+<li>Ethernet: 400GbE, 200GbE, 100GbE, 50GbE, 40GbE, 25GbE, 10GbE</li>
+<li>PCIe Gen5 x16 interface (64 GB/s)</li>
+</ul>
+</li>
+<li><strong>Storage Network</strong> (2x Dual Port):
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>2x NVIDIA ConnectX-7 Dual Port Ethernet Cards</li>
+<li>Ethernet: 400GbE, 200GbE, 100GbE, 50GbE, 40GbE, 25GbE, 10GbE</li>
+<li>InfiniBand: Up to 400Gbps</li>
+<li>PCIe Gen5 x16 interface (64 GB/s)</li>
+</ul>
+</li>
+</ol>
+<h3 id="pcie-fabric" class="text-lg font-semibold mt-6 mb-2">PCIe Fabric</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>Gen5 PCIe providing 64 GB/s per connection</li>
+<li>Central connection point for all components</li>
+<li>Enables high-speed communication between all system components</li>
+</ul>
+        </section>
+        </div>
+    </div>
+    <script>
+        mermaid.initialize({...siteMermaid, flowchart: {...(siteMermaid.flowchart || {}), useMaxWidth: false}});
+    </script>
+</body>
+</html>

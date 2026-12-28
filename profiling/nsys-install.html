@@ -1,63 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="profiling">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nsight Systems & CUPTI: Installation and Container Mounting Guide</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #e2e8f0;
-        }
-        .nv-green { color: #76B900; }
-        .bg-nv-green { background-color: #76B900; }
-        .border-nv-green { border-color: #76B900; }
+        .nv-green { color: var(--accent-strong); }
+        .bg-nv-green { background-color: var(--accent); }
+        .border-nv-green { border-color: var(--accent); }
         
         .code-block {
-            background-color: #1e293b;
-            border: 1px solid #334155;
-            color: #e2e8f0;
+            background-color: var(--code-bg);
+            border: 1px solid var(--hair);
+            color: var(--text);
             padding: 1rem;
             border-radius: 0.5rem;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--mono);
             white-space: pre-wrap;
             font-size: 0.875rem;
             line-height: 1.7;
             overflow-x: auto;
         }
-        .code-block .comment { color: #64748b; }
-        .code-block .keyword { color: #f472b6; }
-        .code-block .string { color: #a5f3fc; }
-        .code-block .variable { color: #fbbf24; }
-        .code-block .command { color: #34d399; }
-        .code-block .flag { color: #818cf8; }
-        .code-block .path { color: #fb923c; }
+        .code-block .comment { color: #6E7781; }
+        .code-block .keyword { color: #CF222E; }
+        .code-block .string { color: #0A3069; }
+        .code-block .variable { color: #953800; }
+        .code-block .command { color: #116329; }
+        .code-block .flag { color: #8250DF; }
+        .code-block .path { color: #0550AE; }
         
         .info-card {
-            background: linear-gradient(135deg, #1e3a2f 0%, #1e293b 100%);
+            background: var(--accent-soft);
             border-radius: 0.75rem;
-            border-left: 4px solid #76B900;
+            border-left: 4px solid var(--accent);
         }
         .warning-card {
-            background: linear-gradient(135deg, #451a03 0%, #1e293b 100%);
+            background: #FFF3E0;
             border-radius: 0.75rem;
-            border-left: 4px solid #f59e0b;
+            border-left: 4px solid #FF9500;
         }
         .danger-card {
-            background: linear-gradient(135deg, #450a0a 0%, #1e293b 100%);
+            background: #FFEBEA;
             border-radius: 0.75rem;
-            border-left: 4px solid #ef4444;
+            border-left: 4px solid #FF3B30;
         }
         
         .step-number {
             width: 2.5rem;
             height: 2.5rem;
-            background: linear-gradient(135deg, #76B900 0%, #4d7a00 100%);
+            background: var(--accent-strong);
+            color: #fff;
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -66,11 +62,12 @@
             font-size: 1.1rem;
             flex-shrink: 0;
         }
+        .step-number.step-amber { background: #FF9500; color: var(--text); }
         
         .diagram-container {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid #334155;
-            border-radius: 0.75rem;
+            background: var(--card);
+            border: 1px solid var(--hair);
+            border-radius: var(--radius);
         }
         
         .mount-arrow {
@@ -85,15 +82,15 @@
             transition: all 0.2s ease;
         }
         .copy-btn:hover {
-            background-color: #76B900;
-            color: #0f172a;
+            background-color: var(--accent-strong);
+            color: #fff;
         }
         
         nav a {
             transition: all 0.2s ease;
         }
         nav a:hover {
-            color: #76B900;
+            color: var(--accent-strong);
         }
         
         .toc-link {
@@ -101,40 +98,35 @@
             transition: all 0.2s ease;
         }
         .toc-link:hover {
-            border-left-color: #76B900;
-            background: rgba(118, 185, 0, 0.1);
+            border-left-color: var(--accent);
+            background: var(--accent-soft);
         }
     </style>
 </head>
 <body class="antialiased">
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-6xl">
+    <div class="max-w-6xl mx-auto px-5 py-6">
         <!-- Header -->
-        <header class="text-center mb-12">
-            <div class="inline-flex items-center gap-3 mb-4">
-                <svg class="w-10 h-10 nv-green" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                </svg>
-                <h1 class="text-3xl sm:text-4xl font-bold text-white">Nsight Systems & CUPTI</h1>
-            </div>
-            <p class="text-xl text-slate-400">Installation and Container Mounting Guide</p>
-            <p class="mt-2 text-sm text-slate-500">Mounting custom profiler versions into containerized GPU workloads</p>
+        <header class="page-hero">
+            <h1>Nsight Systems & CUPTI</h1>
+            <p class="page-subtitle">Installation and Container Mounting Guide</p>
+            <div class="page-related">Mounting custom profiler versions into containerized GPU workloads</div>
         </header>
 
         <div class="grid lg:grid-cols-4 gap-8">
             <!-- Table of Contents Sidebar -->
             <aside class="lg:col-span-1">
-                <nav class="sticky top-6 bg-slate-800/50 rounded-xl p-4 border border-slate-700">
-                    <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4">Contents</h2>
+                <nav class="sticky top-6 ui-toc">
+                    <h2 class="text-sm font-semibold text-slate-600 uppercase tracking-wider mb-4">Contents</h2>
                     <ul class="space-y-1 text-sm">
-                        <li><a href="#why-mount" class="toc-link block py-1.5 px-3 rounded text-slate-300">Why Mount Custom Versions?</a></li>
-                        <li><a href="#architecture" class="toc-link block py-1.5 px-3 rounded text-slate-300">Architecture Overview</a></li>
-                        <li><a href="#nsys-install" class="toc-link block py-1.5 px-3 rounded text-slate-300">Installing Nsight Systems</a></li>
-                        <li><a href="#cupti-install" class="toc-link block py-1.5 px-3 rounded text-slate-300">Installing CUPTI Library</a></li>
-                        <li><a href="#container-mounting" class="toc-link block py-1.5 px-3 rounded text-slate-300">Container Mounting</a></li>
-                        <li><a href="#enroot" class="toc-link block py-1.5 px-3 rounded text-slate-300">Enroot Configuration</a></li>
-                        <li><a href="#docker" class="toc-link block py-1.5 px-3 rounded text-slate-300">Docker Configuration</a></li>
-                        <li><a href="#verification" class="toc-link block py-1.5 px-3 rounded text-slate-300">Verification</a></li>
-                        <li><a href="#troubleshooting" class="toc-link block py-1.5 px-3 rounded text-slate-300">Troubleshooting</a></li>
+                        <li><a href="#why-mount" class="toc-link block py-1.5 px-3 rounded text-slate-700">Why Mount Custom Versions?</a></li>
+                        <li><a href="#architecture" class="toc-link block py-1.5 px-3 rounded text-slate-700">Architecture Overview</a></li>
+                        <li><a href="#nsys-install" class="toc-link block py-1.5 px-3 rounded text-slate-700">Installing Nsight Systems</a></li>
+                        <li><a href="#cupti-install" class="toc-link block py-1.5 px-3 rounded text-slate-700">Installing CUPTI Library</a></li>
+                        <li><a href="#container-mounting" class="toc-link block py-1.5 px-3 rounded text-slate-700">Container Mounting</a></li>
+                        <li><a href="#enroot" class="toc-link block py-1.5 px-3 rounded text-slate-700">Enroot Configuration</a></li>
+                        <li><a href="#docker" class="toc-link block py-1.5 px-3 rounded text-slate-700">Docker Configuration</a></li>
+                        <li><a href="#verification" class="toc-link block py-1.5 px-3 rounded text-slate-700">Verification</a></li>
+                        <li><a href="#troubleshooting" class="toc-link block py-1.5 px-3 rounded text-slate-700">Troubleshooting</a></li>
                     </ul>
                 </nav>
             </aside>
@@ -144,33 +136,33 @@
                 
                 <!-- Why Mount Custom Versions -->
                 <section id="why-mount" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-nv-green rounded-full"></span>
                         Why Mount Custom Profiler Versions?
                     </h2>
                     
                     <div class="info-card p-6 mb-6">
-                        <h3 class="font-semibold text-white mb-3">The Problem</h3>
-                        <p class="text-slate-300">Container images (like NVIDIA NeMo, PyTorch NGC, etc.) ship with pre-installed versions of <strong class="nv-green">Nsight Systems (nsys)</strong> and <strong class="nv-green">CUPTI</strong> libraries. However, these bundled versions may contain bugs or lack features needed for your specific profiling requirements.</p>
+                        <h3 class="font-semibold text-ink mb-3">The Problem</h3>
+                        <p class="text-slate-700">Container images (like NVIDIA NeMo, PyTorch NGC, etc.) ship with pre-installed versions of <strong class="nv-green">Nsight Systems (nsys)</strong> and <strong class="nv-green">CUPTI</strong> libraries. However, these bundled versions may contain bugs or lack features needed for your specific profiling requirements.</p>
                     </div>
 
                     <div class="grid md:grid-cols-2 gap-4">
-                        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                            <h4 class="font-semibold text-white mb-3 flex items-center gap-2">
-                                <span class="text-red-400">✗</span> Container's Built-in Version
+                        <div class="ui-card">
+                            <h4 class="font-semibold text-ink mb-3 flex items-center gap-2">
+                                <span class="text-red-700">✗</span> Container's Built-in Version
                             </h4>
-                            <ul class="text-sm text-slate-400 space-y-2">
+                            <ul class="text-sm text-slate-600 space-y-2">
                                 <li>• May contain known bugs</li>
                                 <li>• Cannot be updated without rebuilding image</li>
                                 <li>• Version locked to container release</li>
                                 <li>• Missing latest profiling features</li>
                             </ul>
                         </div>
-                        <div class="bg-slate-800 rounded-xl p-5 border border-nv-green/30">
-                            <h4 class="font-semibold text-white mb-3 flex items-center gap-2">
+                        <div class="ui-card border border-accent/30">
+                            <h4 class="font-semibold text-ink mb-3 flex items-center gap-2">
                                 <span class="nv-green">✓</span> Mounted Custom Version
                             </h4>
-                            <ul class="text-sm text-slate-400 space-y-2">
+                            <ul class="text-sm text-slate-600 space-y-2">
                                 <li>• Use any version you need</li>
                                 <li>• Quickly swap versions without rebuilding</li>
                                 <li>• Apply bug fixes immediately</li>
@@ -182,7 +174,7 @@
 
                 <!-- Architecture Overview -->
                 <section id="architecture" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-nv-green rounded-full"></span>
                         Architecture Overview
                     </h2>
@@ -190,16 +182,16 @@
                     <div class="diagram-container p-6">
                         <div class="flex flex-col lg:flex-row gap-8 items-center justify-center">
                             <!-- Host System -->
-                            <div class="bg-slate-700/50 rounded-xl p-6 border border-slate-600 w-full lg:w-64">
-                                <h4 class="text-center font-semibold text-white mb-4">Host System</h4>
+                            <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 w-full lg:w-64">
+                                <h4 class="text-center font-semibold text-ink mb-4">Host System</h4>
                                 <div class="space-y-3">
-                                    <div class="bg-nv-green/20 border border-nv-green/40 rounded-lg p-3 text-center">
-                                        <div class="text-xs text-slate-400 mb-1">Nsight Systems</div>
-                                        <code class="text-xs text-nv-green">/opt/tools/nsys/2025.5.1/</code>
+                                    <div class="bg-accent-soft border border-accent/40 rounded-lg p-3 text-center">
+                                        <div class="text-xs text-slate-600 mb-1">Nsight Systems</div>
+                                        <code class="text-xs text-accent-strong">/opt/tools/nsys/2025.5.1/</code>
                                     </div>
-                                    <div class="bg-amber-500/20 border border-amber-500/40 rounded-lg p-3 text-center">
-                                        <div class="text-xs text-slate-400 mb-1">CUPTI Library</div>
-                                        <code class="text-xs text-amber-400">/opt/tools/cupti/13.0.85/</code>
+                                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-center">
+                                        <div class="text-xs text-slate-600 mb-1">CUPTI Library</div>
+                                        <code class="text-xs text-amber-700">/opt/tools/cupti/13.0.85/</code>
                                     </div>
                                 </div>
                             </div>
@@ -214,16 +206,16 @@
                             </div>
 
                             <!-- Container -->
-                            <div class="bg-slate-700/50 rounded-xl p-6 border border-slate-600 w-full lg:w-64">
-                                <h4 class="text-center font-semibold text-white mb-4">Container</h4>
+                            <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 w-full lg:w-64">
+                                <h4 class="text-center font-semibold text-ink mb-4">Container</h4>
                                 <div class="space-y-3">
-                                    <div class="bg-red-500/20 border border-red-500/40 rounded-lg p-3 text-center">
-                                        <div class="text-xs text-red-300 mb-1">Original (Shadowed)</div>
-                                        <code class="text-xs text-red-400 line-through">/usr/local/.../nsys</code>
+                                    <div class="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
+                                        <div class="text-xs text-red-700 mb-1">Original (Shadowed)</div>
+                                        <code class="text-xs text-red-700 line-through">/usr/local/.../nsys</code>
                                     </div>
-                                    <div class="bg-nv-green/20 border border-nv-green/40 rounded-lg p-3 text-center">
-                                        <div class="text-xs text-slate-400 mb-1">Mounted (Active)</div>
-                                        <code class="text-xs text-nv-green">Host version active!</code>
+                                    <div class="bg-accent-soft border border-accent/40 rounded-lg p-3 text-center">
+                                        <div class="text-xs text-slate-600 mb-1">Mounted (Active)</div>
+                                        <code class="text-xs text-accent-strong">Host version active!</code>
                                     </div>
                                 </div>
                             </div>
@@ -234,7 +226,7 @@
 
                 <!-- Installing Nsight Systems -->
                 <section id="nsys-install" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-nv-green rounded-full"></span>
                         Installing Nsight Systems
                     </h2>
@@ -244,8 +236,8 @@
                         <div class="flex items-start gap-4 mb-4">
                             <div class="step-number">1</div>
                             <div>
-                                <h3 class="text-lg font-semibold text-white">Download the Installer</h3>
-                                <p class="text-slate-400 text-sm mt-1">Download from NVIDIA Developer portal</p>
+                                <h3 class="text-lg font-semibold text-ink">Download the Installer</h3>
+                                <p class="text-slate-600 text-sm mt-1">Download from NVIDIA Developer portal</p>
                             </div>
                         </div>
                         
@@ -275,8 +267,8 @@
                         <div class="flex items-start gap-4 mb-4">
                             <div class="step-number">2</div>
                             <div>
-                                <h3 class="text-lg font-semibold text-white">Run the Installer</h3>
-                                <p class="text-slate-400 text-sm mt-1">Install to a custom directory (non-interactive mode)</p>
+                                <h3 class="text-lg font-semibold text-ink">Run the Installer</h3>
+                                <p class="text-slate-600 text-sm mt-1">Install to a custom directory (non-interactive mode)</p>
                             </div>
                         </div>
                         
@@ -304,8 +296,8 @@
                         <div class="flex items-start gap-4 mb-4">
                             <div class="step-number">3</div>
                             <div>
-                                <h3 class="text-lg font-semibold text-white">Verify Installation</h3>
-                                <p class="text-slate-400 text-sm mt-1">Check that nsys binary exists and works</p>
+                                <h3 class="text-lg font-semibold text-ink">Verify Installation</h3>
+                                <p class="text-slate-600 text-sm mt-1">Check that nsys binary exists and works</p>
                             </div>
                         </div>
                         
@@ -323,8 +315,8 @@
                     </div>
 
                     <!-- Directory Structure -->
-                    <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 ml-14">
-                        <h4 class="font-semibold text-white mb-3">Installation Directory Structure</h4>
+                    <div class="ui-card ml-14">
+                        <h4 class="font-semibold text-ink mb-3">Installation Directory Structure</h4>
                         <div class="code-block text-xs">
 <span class="path">/opt/tools/nsys/2025.5.1.121-3638078/</span>
 ├── <span class="path">bin/</span>
@@ -341,23 +333,23 @@
 
                 <!-- Installing CUPTI -->
                 <section id="cupti-install" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-amber-500 rounded-full"></span>
                         Installing CUPTI Library
                     </h2>
 
                     <div class="warning-card p-5 mb-6">
-                        <h4 class="font-semibold text-amber-400 mb-2">When to Install CUPTI Separately?</h4>
-                        <p class="text-slate-300 text-sm">CUPTI (CUDA Profiling Tools Interface) is included with Nsight Systems. Install it separately only when you need a specific CUPTI version that differs from what's in your nsys installation or container.</p>
+                        <h4 class="font-semibold text-amber-700 mb-2">When to Install CUPTI Separately?</h4>
+                        <p class="text-slate-700 text-sm">CUPTI (CUDA Profiling Tools Interface) is included with Nsight Systems. Install it separately only when you need a specific CUPTI version that differs from what's in your nsys installation or container.</p>
                     </div>
 
                     <!-- Step 1: Download CUPTI -->
                     <div class="mb-8">
                         <div class="flex items-start gap-4 mb-4">
-                            <div class="step-number text-amber-900 bg-gradient-to-br from-amber-400 to-amber-600">1</div>
+                            <div class="step-number step-amber">1</div>
                             <div>
-                                <h3 class="text-lg font-semibold text-white">Download CUPTI Archive</h3>
-                                <p class="text-slate-400 text-sm mt-1">From NVIDIA CUDA redistributables</p>
+                                <h3 class="text-lg font-semibold text-ink">Download CUPTI Archive</h3>
+                                <p class="text-slate-600 text-sm mt-1">From NVIDIA CUDA redistributables</p>
                             </div>
                         </div>
                         
@@ -380,10 +372,10 @@
                     <!-- Step 2: Extract -->
                     <div class="mb-8">
                         <div class="flex items-start gap-4 mb-4">
-                            <div class="step-number text-amber-900 bg-gradient-to-br from-amber-400 to-amber-600">2</div>
+                            <div class="step-number step-amber">2</div>
                             <div>
-                                <h3 class="text-lg font-semibold text-white">Extract to Installation Directory</h3>
-                                <p class="text-slate-400 text-sm mt-1">Extract and strip top-level directory</p>
+                                <h3 class="text-lg font-semibold text-ink">Extract to Installation Directory</h3>
+                                <p class="text-slate-600 text-sm mt-1">Extract and strip top-level directory</p>
                             </div>
                         </div>
                         
@@ -405,19 +397,19 @@
 
                 <!-- Container Mounting -->
                 <section id="container-mounting" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-nv-green rounded-full"></span>
                         Container Mounting Strategy
                     </h2>
 
                     <div class="info-card p-5 mb-6">
-                        <h4 class="font-semibold text-white mb-2">Key Concept: Mount Over Container Path</h4>
-                        <p class="text-slate-300 text-sm">To replace the container's built-in nsys, you mount your host directory <strong>over the exact path</strong> where nsys is installed inside the container. This "shadows" the original installation.</p>
+                        <h4 class="font-semibold text-ink mb-2">Key Concept: Mount Over Container Path</h4>
+                        <p class="text-slate-700 text-sm">To replace the container's built-in nsys, you mount your host directory <strong>over the exact path</strong> where nsys is installed inside the container. This "shadows" the original installation.</p>
                     </div>
 
                     <!-- Finding Container Path -->
                     <div class="mb-8">
-                        <h3 class="text-lg font-semibold text-white mb-4">Finding the Container's Nsys Path</h3>
+                        <h3 class="text-lg font-semibold text-ink mb-4">Finding the Container's Nsys Path</h3>
                         
                         <div class="code-block mb-4">
 <span class="comment"># Run a shell in the container to find nsys location</span>
@@ -430,21 +422,21 @@
 <span class="comment"># The parent directory is what you need to mount over:</span>
 <span class="comment"># /usr/local/cuda-12.9/NsightSystems-cli-2025.1.1</span></div>
 
-                        <div class="bg-slate-800 rounded-xl p-5 border border-slate-700">
-                            <h4 class="font-semibold text-white mb-3">Common Container Nsys Paths</h4>
+                        <div class="ui-card">
+                            <h4 class="font-semibold text-ink mb-3">Common Container Nsys Paths</h4>
                             <table class="w-full text-sm">
                                 <thead>
-                                    <tr class="text-left text-slate-400 border-b border-slate-700">
+                                    <tr class="text-left text-slate-600 bg-slate-50 border-b border-slate-200">
                                         <th class="pb-2">Container Image</th>
                                         <th class="pb-2">Nsys Install Path</th>
                                     </tr>
                                 </thead>
-                                <tbody class="text-slate-300">
-                                    <tr class="border-b border-slate-700/50">
+                                <tbody class="text-slate-700">
+                                    <tr class="border-b border-slate-200">
                                         <td class="py-2"><code class="text-xs">nvcr.io/nvidia/nemo:25.07.01</code></td>
                                         <td class="py-2"><code class="text-xs nv-green">/usr/local/cuda-12.9/NsightSystems-cli-2025.1.1</code></td>
                                     </tr>
-                                    <tr class="border-b border-slate-700/50">
+                                    <tr class="border-b border-slate-200">
                                         <td class="py-2"><code class="text-xs">nvcr.io/nvidia/nemo:25.09.00</code></td>
                                         <td class="py-2"><code class="text-xs nv-green">/usr/local/cuda-12.9/NsightSystems-cli-2025.4.1</code></td>
                                     </tr>
@@ -460,12 +452,12 @@
 
                 <!-- Enroot Configuration -->
                 <section id="enroot" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-blue-500 rounded-full"></span>
                         Enroot/Pyxis Configuration (SLURM)
                     </h2>
 
-                    <p class="text-slate-400 mb-6">Enroot is commonly used with SLURM clusters and Pyxis plugin for containerized HPC workloads.</p>
+                    <p class="text-slate-600 mb-6">Enroot is commonly used with SLURM clusters and Pyxis plugin for containerized HPC workloads.</p>
 
                     <div class="code-block mb-6">
 <span class="comment"># Mount format: host_path:container_path</span>
@@ -485,8 +477,8 @@
      <span class="command">nsys</span> profile <span class="flag">--stats=true</span> ./my_training_script.py</div>
 
                     <div class="info-card p-5">
-                        <h4 class="font-semibold text-white mb-2">Environment Variable Approach</h4>
-                        <p class="text-slate-300 text-sm mb-3">Many job launchers support passing mounts via environment variables:</p>
+                        <h4 class="font-semibold text-ink mb-2">Environment Variable Approach</h4>
+                        <p class="text-slate-700 text-sm mb-3">Many job launchers support passing mounts via environment variables:</p>
                         <div class="code-block text-xs">
 <span class="comment"># Set mounts as environment variable</span>
 <span class="keyword">export</span> <span class="variable">RUN_CONF_MOUNTS</span>=<span class="string">"${NSYS_MOUNT}"</span>
@@ -497,7 +489,7 @@
 
                 <!-- Docker Configuration -->
                 <section id="docker" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-cyan-500 rounded-full"></span>
                         Docker/Podman Configuration
                     </h2>
@@ -517,8 +509,8 @@
 
 <span class="comment"># Should output your custom version, not container's built-in</span></div>
 
-                    <div class="bg-slate-800 rounded-xl p-5 border border-slate-700 mb-6">
-                        <h4 class="font-semibold text-white mb-3">Docker Compose Example</h4>
+                    <div class="ui-card mb-6">
+                        <h4 class="font-semibold text-ink mb-3">Docker Compose Example</h4>
                         <div class="code-block text-xs">
 <span class="keyword">version</span>: <span class="string">'3.8'</span>
 <span class="keyword">services</span>:
@@ -541,7 +533,7 @@
 
                 <!-- Verification -->
                 <section id="verification" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-nv-green rounded-full"></span>
                         Verification
                     </h2>
@@ -567,10 +559,10 @@
 <span class="comment"># If successful, you'll see profiling output and test_profile.nsys-rep file</span></div>
 
                     <div class="info-card p-5">
-                        <h4 class="font-semibold text-white mb-2">Version Mismatch Check</h4>
-                        <p class="text-slate-300 text-sm">If <code class="bg-slate-700 px-1.5 py-0.5 rounded">nsys --version</code> shows the container's original version, the mount didn't work. Common causes:</p>
-                        <ul class="text-slate-400 text-sm mt-2 space-y-1">
-                            <li>• Incorrect container path (check <code class="bg-slate-700 px-1.5 py-0.5 rounded">which nsys</code> in unmodified container)</li>
+                        <h4 class="font-semibold text-ink mb-2">Version Mismatch Check</h4>
+                        <p class="text-slate-700 text-sm">If <code class="bg-slate-100 px-1.5 py-0.5 rounded">nsys --version</code> shows the container's original version, the mount didn't work. Common causes:</p>
+                        <ul class="text-slate-600 text-sm mt-2 space-y-1">
+                            <li>• Incorrect container path (check <code class="bg-slate-100 px-1.5 py-0.5 rounded">which nsys</code> in unmodified container)</li>
                             <li>• Mount syntax error</li>
                             <li>• Host path doesn't exist or isn't accessible</li>
                         </ul>
@@ -579,62 +571,62 @@
 
                 <!-- Troubleshooting -->
                 <section id="troubleshooting" class="scroll-mt-6">
-                    <h2 class="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-ink mb-6 flex items-center gap-3">
                         <span class="w-1.5 h-8 bg-red-500 rounded-full"></span>
                         Troubleshooting
                     </h2>
 
                     <div class="space-y-4">
                         <div class="danger-card p-5">
-                            <h4 class="font-semibold text-red-400 mb-2">Error: "nsys: error while loading shared libraries"</h4>
-                            <p class="text-slate-300 text-sm mb-2">The mounted nsys can't find required libraries.</p>
-                            <p class="text-slate-400 text-sm"><strong>Solution:</strong> Mount the entire nsys installation directory, not just the binary. The directory contains required libraries and dependencies.</p>
+                            <h4 class="font-semibold text-red-700 mb-2">Error: "nsys: error while loading shared libraries"</h4>
+                            <p class="text-slate-700 text-sm mb-2">The mounted nsys can't find required libraries.</p>
+                            <p class="text-slate-600 text-sm"><strong>Solution:</strong> Mount the entire nsys installation directory, not just the binary. The directory contains required libraries and dependencies.</p>
                         </div>
 
                         <div class="danger-card p-5">
-                            <h4 class="font-semibold text-red-400 mb-2">Error: "CUPTI_ERROR_INSUFFICIENT_PRIVILEGES"</h4>
-                            <p class="text-slate-300 text-sm mb-2">Profiling requires elevated privileges.</p>
-                            <p class="text-slate-400 text-sm"><strong>Solution:</strong> Run with <code class="bg-slate-700 px-1.5 py-0.5 rounded">--privileged</code> or set <code class="bg-slate-700 px-1.5 py-0.5 rounded">--cap-add=SYS_ADMIN</code> in Docker. For SLURM, ensure node configuration allows profiling.</p>
+                            <h4 class="font-semibold text-red-700 mb-2">Error: "CUPTI_ERROR_INSUFFICIENT_PRIVILEGES"</h4>
+                            <p class="text-slate-700 text-sm mb-2">Profiling requires elevated privileges.</p>
+                            <p class="text-slate-600 text-sm"><strong>Solution:</strong> Run with <code class="bg-slate-100 px-1.5 py-0.5 rounded">--privileged</code> or set <code class="bg-slate-100 px-1.5 py-0.5 rounded">--cap-add=SYS_ADMIN</code> in Docker. For SLURM, ensure node configuration allows profiling.</p>
                         </div>
 
                         <div class="danger-card p-5">
-                            <h4 class="font-semibold text-red-400 mb-2">Error: Architecture mismatch</h4>
-                            <p class="text-slate-300 text-sm mb-2">x86_64 nsys on ARM64 container (or vice versa).</p>
-                            <p class="text-slate-400 text-sm"><strong>Solution:</strong> Download the correct architecture version. Use <code class="bg-slate-700 px-1.5 py-0.5 rounded">sbsa</code> for ARM64, <code class="bg-slate-700 px-1.5 py-0.5 rounded">linux-public</code> for x86_64.</p>
+                            <h4 class="font-semibold text-red-700 mb-2">Error: Architecture mismatch</h4>
+                            <p class="text-slate-700 text-sm mb-2">x86_64 nsys on ARM64 container (or vice versa).</p>
+                            <p class="text-slate-600 text-sm"><strong>Solution:</strong> Download the correct architecture version. Use <code class="bg-slate-100 px-1.5 py-0.5 rounded">sbsa</code> for ARM64, <code class="bg-slate-100 px-1.5 py-0.5 rounded">linux-public</code> for x86_64.</p>
                         </div>
 
                         <div class="warning-card p-5">
-                            <h4 class="font-semibold text-amber-400 mb-2">Tip: Preserve Original as Fallback</h4>
-                            <p class="text-slate-300 text-sm">Keep your mount configuration modular so you can quickly disable it if issues arise. Use environment variables or config files to toggle mounts.</p>
+                            <h4 class="font-semibold text-amber-700 mb-2">Tip: Preserve Original as Fallback</h4>
+                            <p class="text-slate-700 text-sm">Keep your mount configuration modular so you can quickly disable it if issues arise. Use environment variables or config files to toggle mounts.</p>
                         </div>
                     </div>
                 </section>
 
                 <!-- Quick Reference -->
-                <section class="bg-slate-800 rounded-xl p-6 border border-slate-700">
-                    <h3 class="text-xl font-bold text-white mb-4">Quick Reference</h3>
+                <section class="ui-card">
+                    <h3 class="text-xl font-bold text-ink mb-4">Quick Reference</h3>
                     
                     <div class="grid md:grid-cols-2 gap-6 text-sm">
                         <div>
-                            <h4 class="font-semibold text-slate-300 mb-2">Nsys Download URLs</h4>
-                            <ul class="text-slate-400 space-y-1 text-xs">
+                            <h4 class="font-semibold text-slate-700 mb-2">Nsys Download URLs</h4>
+                            <ul class="text-slate-600 space-y-1 text-xs">
                                 <li><strong>Base URL:</strong> <code class="nv-green">developer.download.nvidia.com/devtools/nsight-systems/</code></li>
                                 <li><strong>x86_64:</strong> <code>NsightSystems-linux-public-{version}.run</code></li>
                                 <li><strong>ARM64:</strong> <code>NsightSystems-linux-sbsa-public-{version}.run</code></li>
                             </ul>
                         </div>
                         <div>
-                            <h4 class="font-semibold text-slate-300 mb-2">CUPTI Download URLs</h4>
-                            <ul class="text-slate-400 space-y-1 text-xs">
-                                <li><strong>Base:</strong> <code class="text-amber-400">developer.download.nvidia.com/compute/cuda/redist/cuda_cupti/</code></li>
+                            <h4 class="font-semibold text-slate-700 mb-2">CUPTI Download URLs</h4>
+                            <ul class="text-slate-600 space-y-1 text-xs">
+                                <li><strong>Base:</strong> <code class="text-amber-700">developer.download.nvidia.com/compute/cuda/redist/cuda_cupti/</code></li>
                                 <li><strong>x86_64:</strong> <code>linux-x86_64/cuda_cupti-linux-x86_64-{version}-archive.tar.xz</code></li>
                                 <li><strong>ARM64:</strong> <code>linux-sbsa/cuda_cupti-linux-sbsa-{version}-archive.tar.xz</code></li>
                             </ul>
                         </div>
                     </div>
 
-                    <div class="mt-6 pt-6 border-t border-slate-700">
-                        <h4 class="font-semibold text-slate-300 mb-2">Installer Flags Reference</h4>
+                    <div class="mt-6 pt-6 border-t border-slate-200">
+                        <h4 class="font-semibold text-slate-700 mb-2">Installer Flags Reference</h4>
                         <div class="code-block text-xs">
 <span class="command">./nsys_installer.run</span> <span class="flag">--help</span>   <span class="comment"># Show all options</span>
 <span class="flag">--target</span> <span class="path">DIR</span>                   <span class="comment"># Temporary extraction directory</span>
@@ -648,10 +640,6 @@
         </div>
 
         <!-- Footer -->
-        <footer class="text-center mt-16 pt-8 border-t border-slate-800 text-sm text-slate-500">
-            <p>Part of the <a href="../index.html" class="nv-green hover:underline">AI Performance Design Guide</a></p>
-            <p class="mt-2">© 2025. For educational purposes.</p>
-        </footer>
     </div>
 
     <script>

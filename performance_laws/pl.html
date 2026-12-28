@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="perf">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +9,9 @@
     <script type="text/javascript" async
         src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/MathJax.js?config=TeX-MML-AM_CHTML">
     </script>
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <script type="text/x-mathjax-config">
         MathJax.Hub.Config({
             tex2jax: {
@@ -74,40 +77,36 @@
         - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
     -->
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { }
         .mathjax-formula { margin: 1em 0; text-align: center; font-size: 1.2em; overflow-x: auto; }
         table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; }
-        th, td { border: 1px solid #e2e8f0; padding: 0.75rem; text-align: left; }
-        th { background-color: #f1f5f9; }
+        th, td { border: 1px solid var(--hair); padding: 0.75rem; text-align: left; }
+        th { background-color: #F5F5F7; }
         .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
         @media (min-width: 768px) { .chart-container { height: 350px; } }
         .nav-item { cursor: pointer; }
         .content-section { display: none; }
         .content-section.active { display: block; }
-        /* Tailwind's Inter font stack is preferred, but Inter itself is not loaded by default by Tailwind CDN.
-           This ensures a good sans-serif fallback. For production, load Inter via Google Fonts or similar. */
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     </style>
 </head>
-<body class="bg-stone-100 text-stone-800 antialiased">
+<body class="antialiased">
 
-    <nav class="bg-teal-700 text-white p-4 shadow-md sticky top-0 z-50">
-        <div class="container mx-auto flex flex-wrap items-center justify-between">
-            <div class="text-2xl font-bold">Performance Laws Explorer</div>
-            <div class="space-x-2 sm:space-x-4 text-sm sm:text-base">
-                <a onclick="showSection('intro')" class="nav-item hover:text-teal-200 transition-colors">Introduction</a>
-                <a onclick="showSection('amdahl')" class="nav-item hover:text-teal-200 transition-colors">Amdahl's Law</a>
-                <a onclick="showSection('little')" class="nav-item hover:text-teal-200 transition-colors">Little's Law</a>
-                <a onclick="showSection('comparison')" class="nav-item hover:text-teal-200 transition-colors">Comparison</a>
-                <a onclick="showSection('conclusion')" class="nav-item hover:text-teal-200 transition-colors">Conclusion</a>
-            </div>
-        </div>
-    </nav>
+    <div class="max-w-6xl mx-auto px-5 py-6">
+    <header class="page-hero">
+        <h1>Performance Laws Explorer</h1>
+        <nav class="mt-3 flex flex-wrap gap-2 text-sm">
+            <a onclick="showSection('intro')" class="nav-item px-3 py-1 rounded-full bg-accent-soft text-accent-strong hover:bg-accent/20 transition-colors">Introduction</a>
+            <a onclick="showSection('amdahl')" class="nav-item px-3 py-1 rounded-full bg-accent-soft text-accent-strong hover:bg-accent/20 transition-colors">Amdahl's Law</a>
+            <a onclick="showSection('little')" class="nav-item px-3 py-1 rounded-full bg-accent-soft text-accent-strong hover:bg-accent/20 transition-colors">Little's Law</a>
+            <a onclick="showSection('comparison')" class="nav-item px-3 py-1 rounded-full bg-accent-soft text-accent-strong hover:bg-accent/20 transition-colors">Comparison</a>
+            <a onclick="showSection('conclusion')" class="nav-item px-3 py-1 rounded-full bg-accent-soft text-accent-strong hover:bg-accent/20 transition-colors">Conclusion</a>
+        </nav>
+    </header>
 
-    <main class="container mx-auto p-4 sm:p-6 md:p-8">
+    <main>
         <section id="intro" class="content-section active">
-            <h1 class="text-3xl font-bold text-teal-700 mb-6">Welcome to the Performance Laws Explorer</h1>
-            <div class="bg-white p-6 rounded-lg shadow space-y-4">
+            <h1 class="text-2xl font-bold mb-4">Welcome to the Performance Laws Explorer</h1>
+            <div class="ui-card space-y-4">
                 <p class="text-lg">This interactive application provides a comprehensive guide to two fundamental principles in computer science and system performance analysis: Amdahl's Law and Little's Law. Understanding these laws is crucial for designing efficient systems, predicting scalability, and identifying performance bottlenecks.</p>
                 <p>Here, you can:
                     <ul class="list-disc list-inside ml-4 space-y-1">
@@ -123,17 +122,17 @@
         </section>
 
         <section id="amdahl" class="content-section">
-            <h1 class="text-3xl font-bold text-teal-700 mb-6">Amdahl's Law</h1>
-            <div class="bg-white p-6 rounded-lg shadow space-y-6">
+            <h1 class="text-2xl font-bold mb-4">Amdahl's Law</h1>
+            <div class="ui-card space-y-6">
                 <p class="text-lg">Amdahl's Law is a formula used to find the maximum improvement possible by improving a particular part of a system. In parallel computing, it is used to predict the theoretical speedup when using multiple processors. This section will guide you through its definition, formula, implications, and an interactive calculator to see its effects.</p>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">Definition, Origin, and Core Concept</h2>
+                    <h2 class="text-2xl font-semibold mb-3">Definition, Origin, and Core Concept</h2>
                     <p>Amdahl's Law, named after computer architect Gene Amdahl (1967), quantifies the potential speedup of a task when resources are improved, limited by the task's serial fraction. Its core concept: overall performance is constrained by the bottleneck, which in parallel computing is the non-parallelizable serial component. It applies to fixed workloads, predicting speedup for the *same amount of work* with better resources. This highlights the need for holistic optimization, minimizing serial parts for significant gains, and contrasts with Gustafson's Law (scaled workloads).</p>
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">The Formula</h2>
+                    <h2 class="text-2xl font-semibold mb-3">The Formula</h2>
                     <p>The most common mathematical representation of Amdahl's Law is:</p>
                     <div class="mathjax-formula">$$S_{\text{overall}} = \frac{1}{(1 - P) + \frac{P}{S_{\text{optimized}}}}$$</div>
                     <p>Where:</p>
@@ -145,7 +144,7 @@
                     </ul>
                     <p>As $S_{\text{optimized}}$ (or $N$) approaches infinity, the maximum speedup $S_{\text{max}} = 1 / (1 - P)$.</p>
                     
-                    <h3 class="text-xl font-medium text-teal-600 mt-4 mb-2">Variables Summary</h3>
+                    <h3 class="text-xl font-medium mt-4 mb-2">Variables Summary</h3>
                     <table>
                         <thead><tr><th>Symbol(s)</th><th>Description</th><th>Typical Range/Value</th></tr></thead>
                         <tbody>
@@ -158,20 +157,20 @@
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">Interactive Amdahl's Law Calculator & Visualization</h2>
+                    <h2 class="text-2xl font-semibold mb-3">Interactive Amdahl's Law Calculator & Visualization</h2>
                     <p>Use the controls below to see how the overall speedup changes based on the parallelizable fraction ($P$) and the speedup of the enhanced portion ($S_{\text{optimized}}$), often represented by the number of processors ($N$). The chart visualizes the speedup curve, illustrating diminishing returns.</p>
                     <div class="grid md:grid-cols-2 gap-6 items-center">
-                        <div class="space-y-4 p-4 border border-teal-200 rounded-lg bg-teal-50">
+                        <div class="space-y-4 p-4 border border-accent/20 rounded-lg bg-accent-soft">
                             <div>
-                                <label for="amdahlP" class="block text-sm font-medium text-stone-700">Fraction Parallelizable ($P$): <span id="amdahlPValue">0.8</span></label>
-                                <input type="range" id="amdahlP" min="0" max="1" step="0.01" value="0.8" class="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                                <label for="amdahlP" class="block text-sm font-medium text-slate-700">Fraction Parallelizable ($P$): <span id="amdahlPValue">0.8</span></label>
+                                <input type="range" id="amdahlP" min="0" max="1" step="0.01" value="0.8" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-accent">
                             </div>
                             <div>
-                                <label for="amdahlNMax" class="block text-sm font-medium text-stone-700">Max Processors ($N$) for Chart (up to 128):</label>
-                                <input type="number" id="amdahlNMax" min="2" max="128" value="32" class="mt-1 block w-full p-2 border border-stone-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                                <label for="amdahlNMax" class="block text-sm font-medium text-slate-700">Max Processors ($N$) for Chart (up to 128):</label>
+                                <input type="number" id="amdahlNMax" min="2" max="128" value="32" class="mt-1 block w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-accent focus:border-accent">
                             </div>
                             <div class="mt-2">
-                                <p>Max Speedup ($1/(1-P)$): <strong id="amdahlMaxSpeedup" class="text-teal-700">5.00x</strong></p>
+                                <p>Max Speedup ($1/(1-P)$): <strong id="amdahlMaxSpeedup" class="text-accent-strong">5.00x</strong></p>
                             </div>
                         </div>
                         <div class="chart-container">
@@ -181,7 +180,7 @@
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-8 mb-3">Key Implications</h2>
+                    <h2 class="text-2xl font-semibold mt-8 mb-3">Key Implications</h2>
                      <ul class="list-disc list-inside ml-4 space-y-1">
                         <li><strong>Dominance of Serial Fraction:</strong> Even a small serial part severely limits max speedup. E.g., 10% serial ($P=0.9$) means max speedup is 10x.</li>
                         <li><strong>Diminishing Returns:</strong> Adding more processors yields progressively smaller gains.</li>
@@ -189,7 +188,7 @@
                     </ul>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Applications</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Applications</h2>
                     <ul class="list-disc list-inside ml-4 space-y-1">
                         <li>Predicting theoretical speedup in parallel processing.</li>
                         <li>Identifying performance bottlenecks (serial sections).</li>
@@ -200,7 +199,7 @@
                     </ul>
                 </div>
                  <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Illustrative Example: Software Task</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Illustrative Example: Software Task</h2>
                     <p>A program takes 100s. 80% is parallelizable ($P=0.8$), 20% serial. With 4 processors ($N=4$):</p>
                     <p>Original serial time = 20s. Original parallelizable time = 80s.</p>
                     <p>New parallel time = 80s / 4 = 20s. Serial time remains 20s.</p>
@@ -209,7 +208,7 @@
                     <p>Max speedup (infinite processors) = $1 / (1-0.8) = 5\text{x}$.</p>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Limitations</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Limitations</h2>
                     <ul class="list-disc list-inside ml-4 space-y-1">
                         <li><strong>Fixed Workload Assumption:</strong> Real-world problems often scale with resources (Gustafson's Law).</li>
                         <li><strong>Overhead Ignored:</strong> Communication, synchronization, etc., reduce actual speedup.</li>
@@ -221,17 +220,17 @@
         </section>
 
         <section id="little" class="content-section">
-            <h1 class="text-3xl font-bold text-teal-700 mb-6">Little's Law</h1>
-            <div class="bg-white p-6 rounded-lg shadow space-y-6">
+            <h1 class="text-2xl font-bold mb-4">Little's Law</h1>
+            <div class="ui-card space-y-6">
                 <p class="text-lg">Little's Law is a fundamental theorem in queuing theory that describes a simple and powerful relationship between the average number of items in a system, the average arrival rate of items, and the average time an item spends in the system. This section covers its definition, formula, an interactive calculator, and its applications.</p>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">Definition, Origin, and Core Concept</h2>
+                    <h2 class="text-2xl font-semibold mb-3">Definition, Origin, and Core Concept</h2>
                     <p>Little's Law, formally proven by John D. C. Little (1961), states that the long-term average number of items ($L$) in a stable queuing system equals the long-term average effective arrival rate ($λ$) multiplied by the average time ($W$) an item spends in the system. Its core concept is its generality: it holds for any stable queuing system, regardless of arrival/service distributions or queue discipline. It applies to long-term averages and can be used hierarchically for systems and subsystems.</p>
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">The Formula</h2>
+                    <h2 class="text-2xl font-semibold mb-3">The Formula</h2>
                     <p>The concise mathematical expression of Little's Law is:</p>
                     <div class="mathjax-formula">$$L = \lambda \times W$$</div>
                     <p>Where:</p>
@@ -240,7 +239,7 @@
                         <li>$λ$ (lambda): Average effective arrival rate (Throughput, $X$).</li>
                         <li>$W$: Average time an item spends in the system (Lead Time, Cycle Time, Response Time).</li>
                     </ul>
-                     <h3 class="text-xl font-medium text-teal-600 mt-4 mb-2">Variables Summary</h3>
+                     <h3 class="text-xl font-medium mt-4 mb-2">Variables Summary</h3>
                     <table>
                         <thead><tr><th>Symbol(s)</th><th>Common Names</th><th>Description</th><th>Typical Units</th></tr></thead>
                         <tbody>
@@ -252,33 +251,33 @@
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">Interactive Little's Law Calculator</h2>
+                    <h2 class="text-2xl font-semibold mb-3">Interactive Little's Law Calculator</h2>
                     <p>Enter any two values to calculate the third. Ensure consistent time units for Arrival Rate and Time in System. This calculator helps you understand the direct relationship between these three key performance metrics.</p>
-                    <div class="grid md:grid-cols-3 gap-4 p-4 border border-teal-200 rounded-lg bg-teal-50">
+                    <div class="grid md:grid-cols-3 gap-4 p-4 border border-accent/20 rounded-lg bg-accent-soft">
                         <div>
-                            <label for="littleL" class="block text-sm font-medium text-stone-700">Avg. Items in System ($L$):</label>
-                            <input type="number" id="littleL" placeholder="e.g., 10" class="mt-1 block w-full p-2 border border-stone-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                            <label for="littleL" class="block text-sm font-medium text-slate-700">Avg. Items in System ($L$):</label>
+                            <input type="number" id="littleL" placeholder="e.g., 10" class="mt-1 block w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-accent focus:border-accent">
                         </div>
                         <div>
-                            <label for="littleLambda" class="block text-sm font-medium text-stone-700">Avg. Arrival Rate ($λ$):</label>
-                            <input type="number" id="littleLambda" placeholder="e.g., 2 (items/hr)" class="mt-1 block w-full p-2 border border-stone-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                            <label for="littleLambda" class="block text-sm font-medium text-slate-700">Avg. Arrival Rate ($λ$):</label>
+                            <input type="number" id="littleLambda" placeholder="e.g., 2 (items/hr)" class="mt-1 block w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-accent focus:border-accent">
                         </div>
                         <div>
-                            <label for="littleW" class="block text-sm font-medium text-stone-700">Avg. Time in System ($W$):</label>
-                            <input type="number" id="littleW" placeholder="e.g., 5 (hr)" class="mt-1 block w-full p-2 border border-stone-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500">
+                            <label for="littleW" class="block text-sm font-medium text-slate-700">Avg. Time in System ($W$):</label>
+                            <input type="number" id="littleW" placeholder="e.g., 5 (hr)" class="mt-1 block w-full p-2 border border-slate-300 rounded-md shadow-sm focus:ring-accent focus:border-accent">
                         </div>
                         <div class="md:col-span-3 text-center mt-2">
-                             <button onclick="calculateLittle()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2 px-4 rounded-md shadow transition-colors">Calculate Missing Value</button>
-                             <button onclick="resetLittle()" class="ml-2 bg-stone-500 hover:bg-stone-600 text-white font-semibold py-2 px-4 rounded-md shadow transition-colors">Reset</button>
+                             <button onclick="calculateLittle()" class="bg-accent-strong hover:bg-accent-strong/90 text-white font-semibold py-2 px-4 rounded-md shadow transition-colors">Calculate Missing Value</button>
+                             <button onclick="resetLittle()" class="ml-2 bg-slate-100 hover:bg-slate-200 text-ink font-semibold py-2 px-4 rounded-md shadow transition-colors">Reset</button>
                         </div>
                         <div class="md:col-span-3 mt-2">
-                            <p id="littleResult" class="text-center font-semibold text-teal-700"></p>
+                            <p id="littleResult" class="text-center font-semibold text-accent-strong"></p>
                         </div>
                     </div>
                 </div>
                 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-8 mb-3">Key Assumptions and System Stability</h2>
+                    <h2 class="text-2xl font-semibold mt-8 mb-3">Key Assumptions and System Stability</h2>
                     <ul class="list-disc list-inside ml-4 space-y-1">
                         <li><strong>Steady-State Condition:</strong> System averages are stable over time; arrival rate ≈ departure rate.</li>
                         <li><strong>Conservation of Flow:</strong> Items entering must eventually depart.</li>
@@ -288,7 +287,7 @@
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Applications</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Applications</h2>
                     <ul class="list-disc list-inside ml-4 space-y-1">
                         <li>Queuing theory (retail, manufacturing, healthcare, telecom).</li>
                         <li>Software performance engineering (capacity planning, test validation).</li>
@@ -297,13 +296,13 @@
                     </ul>
                 </div>
                  <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Illustrative Example: Coffee Shop</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Illustrative Example: Coffee Shop</h2>
                     <p>Customers arrive at $λ = 20$ customers/hour. They spend $W = 0.25$ hours (15 mins) on average.</p>
                     <p>Average customers in shop $L = λ \times W = 20 \times 0.25 = 5$ customers.</p>
                     <p>To reduce time to $W = 0.1$ hours (6 mins) with same $λ$, average customers $L$ must be $20 \times 0.1 = 2$. This needs faster service or more staff.</p>
                 </div>
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Limitations</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Limitations</h2>
                     <ul class="list-disc list-inside ml-4 space-y-1">
                         <li><strong>Steady-State Assumption:</strong> Less accurate for highly transient systems.</li>
                         <li><strong>Averages Mask Variability:</strong> Doesn't show distribution (e.g., 95th percentile wait time).</li>
@@ -314,12 +313,12 @@
         </section>
 
         <section id="comparison" class="content-section">
-            <h1 class="text-3xl font-bold text-teal-700 mb-6">Comparative Analysis: Amdahl's vs. Little's Law</h1>
-            <div class="bg-white p-6 rounded-lg shadow space-y-6">
+            <h1 class="text-2xl font-bold mb-4">Comparative Analysis: Amdahl's vs. Little's Law</h1>
+            <div class="ui-card space-y-6">
                 <p class="text-lg">While both Amdahl's Law and Little's Law are fundamental to performance analysis, they address different aspects and apply to different scenarios. This section provides a direct comparison to clarify their distinct roles and potential complementary uses.</p>
                 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mb-3">Key Differences Summarized</h2>
+                    <h2 class="text-2xl font-semibold mb-3">Key Differences Summarized</h2>
                     <div class="overflow-x-auto">
                         <table>
                             <thead>
@@ -371,29 +370,30 @@
                 </div>
 
                 <div>
-                    <h2 class="text-2xl font-semibold text-teal-600 mt-6 mb-3">Potential for Complementary Use</h2>
+                    <h2 class="text-2xl font-semibold mt-6 mb-3">Potential for Complementary Use</h2>
                     <p>Amdahl's and Little's Laws can be used together. For example, Amdahl's Law might identify a serial bottleneck in a parallel system. Little's Law could then analyze the queue forming at this serial component, quantifying its impact on overall latency. Amdahl's Law can guide optimization of a component (micro-level), reducing its service time. This improved service time then becomes a parameter in a Little's Law analysis of the larger system (macro-level), potentially showing increased overall throughput or reduced system-wide time.</p>
                 </div>
             </div>
         </section>
 
         <section id="conclusion" class="content-section">
-            <h1 class="text-3xl font-bold text-teal-700 mb-6">Conclusion: The Enduring Value of Performance Laws</h1>
-            <div class="bg-white p-6 rounded-lg shadow space-y-4">
+            <h1 class="text-2xl font-bold mb-4">Conclusion: The Enduring Value of Performance Laws</h1>
+            <div class="ui-card space-y-4">
                 <p class="text-lg">Amdahl's Law and Little's Law are indispensable tools in performance analysis. Amdahl's Law clarifies the limits of speedup from parallelization or component enhancement for fixed workloads, highlighting the critical impact of serial fractions. Little's Law offers a universal principle ($L = λW$) for stable queuing systems, relating throughput, work-in-progress, and cycle time across diverse domains.</p>
                 <p>Despite their simplicity, both laws provide profound insights for system designers, architects, and analysts, fostering a quantitative approach to performance. Their continued relevance underscores their role in building fundamental intuition about system behavior—bottlenecks, flow, equilibrium, and improvement limits. However, their power lies in critical application: understanding their assumptions and limitations is vital for deriving meaningful conclusions. A solid grasp of these principles is essential for realistic performance evaluation, effective optimization, and designing robust, efficient systems.</p>
             </div>
         </section>
     </main>
-
-    <footer class="text-center p-6 mt-10 text-sm text-stone-600">
-        Interactive Performance Laws Explorer | Content based on provided research document.
-    </footer>
+    </div>
 
     <script>
         const sections = document.querySelectorAll('.content-section');
         const navLinks = document.querySelectorAll('.nav-item');
         let amdahlChartInstance = null;
+
+        Chart.defaults.color = '#6E6E73';
+        Chart.defaults.borderColor = '#E5E5EA';
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
         function showSection(sectionId) {
             sections.forEach(section => {
@@ -446,8 +446,8 @@
                     datasets: [{
                         label: 'Overall Speedup (S_overall)',
                         data: [],
-                        borderColor: 'rgb(13, 148, 136)', // teal-600
-                        backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                        borderColor: '#007AFF',
+                        backgroundColor: 'rgba(0, 122, 255, 0.1)',
                         tension: 0.1,
                         fill: true
                     }]

@@ -1,48 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="perf">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NVIDIA Performance Tools Explorer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
         .tab-content.active { display: block; }
         .tab-content { display: none; }
         .sub-tab-content.active { display: block; }
         .sub-tab-content { display: none; }
         .chart-container { position: relative; width: 100%; margin-left: auto; margin-right: auto; }
-        .command-example { background-color: #2d3748; color: #e2e8f0; padding: 0.75rem; border-radius: 0.375rem; font-family: monospace; font-size: 0.875rem; overflow-x: auto; white-space: pre; }
+        .command-example { background-color: #F5F5F7; color: #1C1C1E; border: 1px solid var(--hair); padding: 0.75rem; border-radius: 12px; font-family: var(--mono); font-size: 0.875rem; overflow-x: auto; white-space: pre; }
     </style>
 </head>
-<body class="bg-stone-100 font-sans text-stone-800">
+<body class="antialiased">
 
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
-        <header class="mb-8 text-center">
-            <h1 class="text-4xl font-bold text-sky-700">NVIDIA Performance Tools Explorer</h1>
-            <p class="text-lg text-stone-600 mt-2">An interactive guide to understanding and utilizing NVIDIA's suite of performance analysis tools for accelerated workloads.</p>
+    <div class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>NVIDIA Performance Tools Explorer</h1>
+            <p class="page-subtitle">An interactive guide to understanding and utilizing NVIDIA's suite of performance analysis tools for accelerated workloads.</p>
         </header>
 
-        <nav class="mb-8 bg-sky-600 rounded-lg shadow">
+        <nav class="mb-6 bg-white rounded-card shadow-sm px-2">
             <ul class="flex flex-wrap justify-center -mb-px text-sm font-medium text-center" id="tab-navigation">
-                <li><button data-tab="gpu-system" class="tab-button inline-block p-4 text-sky-100 hover:text-white border-b-2 border-transparent rounded-t-lg hover:border-sky-300 focus:outline-none" type="button">Core Tools</button></li>
-                <li><button data-tab="cluster-mgmt" class="tab-button inline-block p-4 text-sky-100 hover:text-white border-b-2 border-transparent rounded-t-lg hover:border-sky-300 focus:outline-none" type="button">Cluster Management</button></li>
-                <li><button data-tab="gpu-memory-test" class="tab-button inline-block p-4 text-sky-100 hover:text-white border-b-2 border-transparent rounded-t-lg hover:border-sky-300 focus:outline-none" type="button">GPU Memory Test</button></li>
-                <li><button data-tab="cpu-gpu-transfer" class="tab-button inline-block p-4 text-sky-100 hover:text-white border-b-2 border-transparent rounded-t-lg hover:border-sky-300 focus:outline-none" type="button">CPU-GPU Transfer</button></li>
-                <li><button data-tab="interconnects" class="tab-button inline-block p-4 text-sky-100 hover:text-white border-b-2 border-transparent rounded-t-lg hover:border-sky-300 focus:outline-none" type="button">Interconnects</button></li>
-                <li><button data-tab="profiling" class="tab-button inline-block p-4 text-sky-100 hover:text-white border-b-2 border-transparent rounded-t-lg hover:border-sky-300 focus:outline-none active-tab" type="button">Profiling Techniques</button></li>
+                <li><button data-tab="gpu-system" class="tab-button inline-block p-4 text-muted hover:text-ink border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none" type="button">Core Tools</button></li>
+                <li><button data-tab="cluster-mgmt" class="tab-button inline-block p-4 text-muted hover:text-ink border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none" type="button">Cluster Management</button></li>
+                <li><button data-tab="gpu-memory-test" class="tab-button inline-block p-4 text-muted hover:text-ink border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none" type="button">GPU Memory Test</button></li>
+                <li><button data-tab="cpu-gpu-transfer" class="tab-button inline-block p-4 text-muted hover:text-ink border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none" type="button">CPU-GPU Transfer</button></li>
+                <li><button data-tab="interconnects" class="tab-button inline-block p-4 text-muted hover:text-ink border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none" type="button">Interconnects</button></li>
+                <li><button data-tab="profiling" class="tab-button inline-block p-4 text-muted hover:text-ink border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none active-tab" type="button">Profiling Techniques</button></li>
 
             </ul>
         </nav>
 
         <main id="main-content">
-            <section id="profiling" class="tab-content active p-6 bg-white rounded-lg shadow">
-                <h2 class="text-2xl font-semibold text-sky-700 mb-6">Advanced Application Profiling Techniques</h2>
-                <p class="mb-6 text-stone-700">This section focuses on specific Nsight Systems techniques for in-depth analysis of application performance, covering GPU hardware-level metrics and Python application behavior to uncover complex bottlenecks.</p>
+            <section id="profiling" class="tab-content active ui-card">
+                <h2 class="text-2xl font-semibold mb-6">Advanced Application Profiling Techniques</h2>
+                <p class="mb-6 text-slate-700">This section focuses on specific Nsight Systems techniques for in-depth analysis of application performance, covering GPU hardware-level metrics and Python application behavior to uncover complex bottlenecks.</p>
                 <div class="space-y-8">
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">GPU Hardware Profiling with Nsight Systems</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">GPU Hardware Profiling with Nsight Systems</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>What it is:</strong> Utilizing Nsight Systems to collect detailed GPU hardware performance counters and metrics. This goes beyond API call tracing to understand how the application is actually utilizing the GPU's architectural components.</p>
                             <p><strong>Key Use Cases:</strong></p>
                             <ul class="list-disc list-inside ml-4">
@@ -52,8 +55,8 @@
                                 <li>Correlating periods of high/low GPU hardware activity with specific CUDA kernels or graphics API calls on the timeline.</li>
                             </ul>
                             <p><strong>Core Benefit:</strong> Provides a deeper understanding of application-GPU hardware interaction, revealing opportunities for optimization by modifying kernel code, launch parameters, or data access patterns. It helps answer "why" a GPU is performing a certain way.</p>
-                            <p class="italic text-sm text-orange-600">Note: Collecting detailed GPU metrics can introduce higher profiling overhead compared to API tracing alone. Choose metrics and frequency wisely.</p>
-                            <p class="mt-2">After Nsight Systems with GPU metrics helps identify problematic kernels or GPU activity patterns, <strong class="text-sky-600">NVIDIA Nsight Compute</strong> is typically used for an even more granular, microarchitectural analysis of those individual CUDA kernels.</p>
+                            <p class="italic text-sm text-orange-700">Note: Collecting detailed GPU metrics can introduce higher profiling overhead compared to API tracing alone. Choose metrics and frequency wisely.</p>
+                            <p class="mt-2">After Nsight Systems with GPU metrics helps identify problematic kernels or GPU activity patterns, <strong class="text-accent-strong">NVIDIA Nsight Compute</strong> is typically used for an even more granular, microarchitectural analysis of those individual CUDA kernels.</p>
                             <h4 class="font-semibold mt-3 mb-1">Example Command(s) for Nsight Systems GPU Metrics:</h4>
                             <pre class="command-example"><code># Profile and collect GPU metrics from all available/compatible GPUs
 nsys profile --gpu-metrics-device=all ./my_application
@@ -72,9 +75,9 @@ nsys profile --gpu-metrics-device=all --gpu-metrics-frequency=high ./my_applicat
                         </div>
                     </div>
 
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">Python Application Profiling with Nsight Systems</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">Python Application Profiling with Nsight Systems</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>What it is:</strong> Using Nsight Systems to profile Python applications, enabling visualization of Python function calls on the timeline and their correlation with underlying system activity, including CPU usage, OS calls, and GPU work if NVIDIA libraries are used.</p>
                             <p><strong>Key Use Cases:</strong></p>
                             <ul class="list-disc list-inside ml-4">
@@ -107,13 +110,13 @@ nsys profile -t nvtx,cuda python my_nvtx_annotated_script.py</code></pre>
                 </div>
             </section>
 
-            <section id="gpu-system" class="tab-content p-6 bg-white rounded-lg shadow">
-                <h2 class="text-2xl font-semibold text-sky-700 mb-6">Core Profiling & Analysis Tools</h2>
-                <p class="mb-6 text-stone-700">This section introduces NVIDIA's primary tools for detailed analysis of GPU and overall system performance. These tools help you understand application behavior at both a high level and a granular kernel level.</p>
+            <section id="gpu-system" class="tab-content ui-card">
+                <h2 class="text-2xl font-semibold mb-6">Core Profiling & Analysis Tools</h2>
+                <p class="mb-6 text-slate-700">This section introduces NVIDIA's primary tools for detailed analysis of GPU and overall system performance. These tools help you understand application behavior at both a high level and a granular kernel level.</p>
                 <div class="space-y-6">
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">NVIDIA Nsight Systems: System-Wide Bottleneck ID</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">NVIDIA Nsight Systems: System-Wide Bottleneck ID</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>What it is:</strong> A system-wide performance analysis tool that visualizes an application's algorithm and interactions between CPUs, GPUs, OS, and APIs on a unified timeline.</p>
                             <p><strong>Key Use Cases:</strong></p>
                             <ul class="list-disc list-inside ml-4">
@@ -132,9 +135,9 @@ nsys profile ./my_application arg1 arg2
 nsys profile -t cuda,nvtx --stats=true -o my_report ./my_application</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">NVIDIA Nsight Compute: Deep Dive into CUDA Kernels</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">NVIDIA Nsight Compute: Deep Dive into CUDA Kernels</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>What it is:</strong> An interactive kernel profiler for detailed analysis of CUDA and NVIDIA OptiX kernels.</p>
                             <p><strong>Key Use Cases:</strong></p>
                             <ul class="list-disc list-inside ml-4">
@@ -158,12 +161,12 @@ ncu --set full --section MemoryWorkloadAnalysis ./my_application</code></pre>
                 </div>
             </section>
 
-            <section id="cluster-mgmt" class="tab-content p-6 bg-white rounded-lg shadow">
-                <h2 class="text-2xl font-semibold text-sky-700 mb-6">Cluster Management & Monitoring</h2>
-                <p class="mb-6 text-stone-700">For large-scale deployments, managing and monitoring the health and performance of GPUs across the cluster is vital. This section focuses on tools designed for this purpose.</p>
-                 <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                    <h3 class="text-xl font-semibold text-sky-700 mb-3">NVIDIA Data Center GPU Manager (DCGM)</h3>
-                    <div class="text-stone-700 space-y-2">
+            <section id="cluster-mgmt" class="tab-content ui-card">
+                <h2 class="text-2xl font-semibold mb-6">Cluster Management & Monitoring</h2>
+                <p class="mb-6 text-slate-700">For large-scale deployments, managing and monitoring the health and performance of GPUs across the cluster is vital. This section focuses on tools designed for this purpose.</p>
+                 <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                    <h3 class="text-xl font-semibold mb-3">NVIDIA Data Center GPU Manager (DCGM)</h3>
+                    <div class="text-slate-700 space-y-2">
                         <p><strong>What it is:</strong> A suite for managing and monitoring NVIDIA GPUs in large-scale data center and cluster environments.</p>
                         <p><strong>Key Use Cases:</strong></p>
                         <ul class="list-disc list-inside ml-4">
@@ -191,13 +194,13 @@ dcgmi dmon -g 1 -i 0 -e 203,252,1004,1005</code></pre>
                 </div>
             </section>
 
-            <section id="gpu-memory-test" class="tab-content p-6 bg-white rounded-lg shadow">
-                <h2 class="text-2xl font-semibold text-sky-700 mb-6">GPU Memory Testing</h2>
-                <p class="mb-6 text-stone-700">Testing GPU memory is crucial for ensuring hardware stability, data integrity, and identifying potential faults. Various tools can help diagnose memory issues, from hardware errors to access problems in CUDA code.</p>
+            <section id="gpu-memory-test" class="tab-content ui-card">
+                <h2 class="text-2xl font-semibold mb-6">GPU Memory Testing</h2>
+                <p class="mb-6 text-slate-700">Testing GPU memory is crucial for ensuring hardware stability, data integrity, and identifying potential faults. Various tools can help diagnose memory issues, from hardware errors to access problems in CUDA code.</p>
                 <div class="space-y-6">
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">DCGM Diagnostics (Memtest)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">DCGM Diagnostics (Memtest)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Hardware fault detection and stability, particularly for server/data center GPUs.</p>
                             <p><strong>Key Use Cases:</strong> Runs various tests on GPU memory to identify problematic memory modules or hardware faults.</p>
                             <p><strong>Core Benefit:</strong> Helps ensure memory hardware integrity. Higher diagnostic levels provide more thorough testing.</p>
@@ -209,9 +212,9 @@ sudo dcgmi diag -g 1 -r 2
 sudo dcgmi diag -g 1 -r 3</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">nvidia-smi (for ECC Memory)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">nvidia-smi (for ECC Memory)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Reporting ECC (Error Correcting Code) memory errors for GPUs that support this feature.</p>
                             <p><strong>Key Use Cases:</strong> Checking for single-bit (corrected) and double-bit (uncorrected) ECC errors. Monitoring retired memory pages due to persistent errors.</p>
                             <p><strong>Core Benefit:</strong> Provides visibility into the health and error status of ECC-enabled GPU memory.</p>
@@ -223,9 +226,9 @@ nvidia-smi -q -d MEMORY,ECC,PAGE_RETIREMENT
 watch -n 1 "nvidia-smi --query-gpu=ecc.errors.corrected.volatile.total,ecc.errors.uncorrected.volatile.total --format=csv,noheader"</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">NVIDIA Compute Sanitizer (memcheck)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">NVIDIA Compute Sanitizer (memcheck)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Debugging memory access errors within CUDA applications at the code level.</p>
                             <p><strong>Key Use Cases:</strong> Detecting out-of-bounds global/shared memory accesses, misaligned accesses, uninitialized memory usage, and other memory-related bugs in CUDA kernels.</p>
                             <p><strong>Core Benefit:</strong> Helps CUDA developers write more robust and correct code by pinpointing memory safety issues.</p>
@@ -237,9 +240,9 @@ compute-sanitizer --tool memcheck ./my_cuda_application
 compute-sanitizer --tool memcheck --log-file memcheck_report.log ./my_cuda_application</code></pre>
                         </div>
                     </div>
-                     <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">Nsight Compute (Memory Performance)</h3>
-                        <div class="text-stone-700 space-y-2">
+                     <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">Nsight Compute (Memory Performance)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Analyzing memory access patterns and performance within CUDA kernels, not for error detection but for optimization.</p>
                             <p><strong>Key Use Cases:</strong> Identifying memory throughput bottlenecks, high-latency memory operations, inefficient cache utilization, and understanding how kernels interact with different levels of GPU memory.</p>
                             <p><strong>Core Benefit:</strong> Guides optimization of kernel memory access to improve performance.</p>
@@ -251,17 +254,17 @@ ncu --set full --section MemoryWorkloadAnalysis --section SpeedOfLight_Hierarchi
 ncu --metrics l1tex__t_sectors_pipe_lsu_mem_global_op_ld_lookup_hit.sum,l1tex__t_sectors_pipe_lsu_mem_global_op_ld_lookup_miss.sum ./app</code></pre>
                         </div>
                     </div>
-                    <p class="mt-4 text-stone-600 italic">Note: Third-party tools like GpuMemTest (Windows), memtest_vulkan (cross-platform), or OCCT (Windows) also offer GPU memory stress testing capabilities, which can be useful for finding hardware instabilities.</p>
+                    <p class="mt-4 text-muted italic">Note: Third-party tools like GpuMemTest (Windows), memtest_vulkan (cross-platform), or OCCT (Windows) also offer GPU memory stress testing capabilities, which can be useful for finding hardware instabilities.</p>
                 </div>
             </section>
 
-            <section id="cpu-gpu-transfer" class="tab-content p-6 bg-white rounded-lg shadow">
-                <h2 class="text-2xl font-semibold text-sky-700 mb-6">Optimizing CPU-GPU Data Transfers</h2>
-                <p class="mb-6 text-stone-700">Efficient data transfer between the CPU (host) and GPU (device) memory is critical for the performance of many GPU-accelerated applications. Bottlenecks here can leave the GPU waiting for data. This section covers tools to analyze and optimize these transfers over the PCIe bus.</p>
+            <section id="cpu-gpu-transfer" class="tab-content ui-card">
+                <h2 class="text-2xl font-semibold mb-6">Optimizing CPU-GPU Data Transfers</h2>
+                <p class="mb-6 text-slate-700">Efficient data transfer between the CPU (host) and GPU (device) memory is critical for the performance of many GPU-accelerated applications. Bottlenecks here can leave the GPU waiting for data. This section covers tools to analyze and optimize these transfers over the PCIe bus.</p>
                 <div class="space-y-6">
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">Nsight Systems (Memory Transfer Analysis)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">Nsight Systems (Memory Transfer Analysis)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Visualizing and timing memory copy operations (e.g., `cudaMemcpy`, OpenACC data transfers) on the system timeline.</p>
                             <p><strong>Key Use Cases:</strong> Identifying large or frequent CPU-GPU transfers, assessing if transfers overlap with computation, pinpointing PCIe bandwidth saturation, and analyzing the impact of memory transfer latency.</p>
                             <p><strong>Core Benefit:</strong> Provides a clear view of data movement between host and device, highlighting inefficiencies that can be addressed by techniques like using pinned memory, asynchronous transfers, or reducing data volume.</p>
@@ -273,9 +276,9 @@ nsys profile -t cuda,nvtx,osrt -o transfer_analysis_report ./my_app_with_transfe
 nsys profile --trace=cuda ./my_app_with_transfers</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">nvbandwidth / bandwidthTest (PCIe Benchmark)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">nvbandwidth / bandwidthTest (PCIe Benchmark)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Benchmarking the peak achievable bandwidth of the PCIe bus for host-to-device (HtoD) and device-to-host (DtoH) transfers.</p>
                             <p><strong>Key Use Cases:</strong> Verifying that the PCIe hardware configuration (e.g., link width, speed) allows for expected transfer rates. Identifying if the system is underperforming in terms of raw transfer capability.</p>
                             <p><strong>Core Benefit:</strong> Establishes a baseline for maximum PCIe throughput, helping to distinguish between hardware limitations and application-level transfer inefficiencies.</p>
@@ -291,9 +294,9 @@ nsys profile --trace=cuda ./my_app_with_transfers</code></pre>
 ./bandwidthTest --memory=pageable --mode=dtoh</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">DCGM (PCIe Telemetry)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">DCGM (PCIe Telemetry)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Monitoring PCIe bandwidth utilization (bytes transmitted/received over PCIe) and link error counts at a system/cluster level.</p>
                             <p><strong>Key Use Cases:</strong> Spotting GPUs with consistently saturated PCIe links or links accumulating errors, which could impact CPU-GPU transfer performance.</p>
                             <p><strong>Core Benefit:</strong> Provides ongoing monitoring of PCIe health and throughput, complementing Nsight Systems' application-specific trace.</p>
@@ -306,9 +309,9 @@ dcgmi dmon -g 1 -i 0 -e 1006,1007
 dcgmi discovery -c # Lists capabilities including PCIe gen and width</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h3 class="text-xl font-semibold text-sky-700 mb-3">GPUDirect Technology (Conceptual)</h3>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h3 class="text-xl font-semibold mb-3">GPUDirect Technology (Conceptual)</h3>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> A suite of technologies enabling data transfers between GPUs and other devices (NICs, storage) to bypass the CPU and system memory, reducing latency and CPU overhead.</p>
                             <p><strong>Key Use Cases:</strong> GPUDirect RDMA for network transfers, GPUDirect Storage for direct access to NVMe drives. While not a "tool" itself, applications and libraries utilize these technologies.</p>
                             <p><strong>Core Benefit:</strong> Significantly improves performance for I/O intensive workloads by creating more direct data paths to/from the GPU.</p>
@@ -318,21 +321,21 @@ dcgmi discovery -c # Lists capabilities including PCIe gen and width</code></pre
                 </div>
             </section>
 
-            <section id="interconnects" class="tab-content p-6 bg-white rounded-lg shadow">
-                <h2 class="text-2xl font-semibold text-sky-700 mb-4">Analyzing High-Speed Interconnects</h2>
-                <p class="mb-6 text-stone-700">The performance of high-speed interconnects like InfiniBand, high-speed Ethernet (RDMA), and NVIDIA NVLink is critical for applications that scale across multiple GPUs and nodes. This section delves into tools for profiling and optimizing these vital communication pathways.</p>
+            <section id="interconnects" class="tab-content ui-card">
+                <h2 class="text-2xl font-semibold mb-4">Analyzing High-Speed Interconnects</h2>
+                <p class="mb-6 text-slate-700">The performance of high-speed interconnects like InfiniBand, high-speed Ethernet (RDMA), and NVIDIA NVLink is critical for applications that scale across multiple GPUs and nodes. This section delves into tools for profiling and optimizing these vital communication pathways.</p>
                 <nav class="mb-6">
-                    <ul class="flex flex-wrap justify-center border-b border-stone-200 text-sm font-medium text-center" id="sub-tab-navigation-interconnects">
-                        <li><button data-subtab="infiniband-ethernet" class="sub-tab-button inline-block p-3 text-sky-600 hover:text-sky-800 border-b-2 border-sky-600 rounded-t-lg focus:outline-none active-sub-tab" type="button">InfiniBand & Ethernet (RDMA)</button></li>
-                        <li><button data-subtab="nvlink" class="sub-tab-button inline-block p-3 text-stone-500 hover:text-sky-800 border-b-2 border-transparent rounded-t-lg hover:border-sky-500 focus:outline-none" type="button">NVIDIA NVLink</button></li>
+                    <ul class="flex flex-wrap justify-center border-b border-hair text-sm font-medium text-center" id="sub-tab-navigation-interconnects">
+                        <li><button data-subtab="infiniband-ethernet" class="sub-tab-button inline-block p-3 text-accent-strong border-b-2 border-accent rounded-t-lg focus:outline-none active-sub-tab" type="button">InfiniBand & Ethernet (RDMA)</button></li>
+                        <li><button data-subtab="nvlink" class="sub-tab-button inline-block p-3 text-muted hover:text-accent-strong border-b-2 border-transparent rounded-t-lg hover:border-accent focus:outline-none" type="button">NVIDIA NVLink</button></li>
                     </ul>
                 </nav>
                 <div id="infiniband-ethernet" class="sub-tab-content active space-y-6">
-                    <h3 class="text-xl font-semibold text-sky-600 mb-4">InfiniBand & High-Speed Ethernet (RDMA)</h3>
-                    <p class="mb-4 text-stone-700">Tools in this category help diagnose and optimize network communication for distributed applications using InfiniBand or Ethernet with RDMA capabilities.</p>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h4 class="text-lg font-semibold text-sky-700 mb-3">Nsight Systems for Network Communication</h4>
-                        <div class="text-stone-700 space-y-2">
+                    <h3 class="text-xl font-semibold mb-4">InfiniBand & High-Speed Ethernet (RDMA)</h3>
+                    <p class="mb-4 text-slate-700">Tools in this category help diagnose and optimize network communication for distributed applications using InfiniBand or Ethernet with RDMA capabilities.</p>
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h4 class="text-lg font-semibold mb-3">Nsight Systems for Network Communication</h4>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Extends system-wide view to network communications.</p>
                             <ul class="list-disc list-inside ml-4">
                                 <li>Traces MPI and UCX library calls, samples NIC metrics.</li>
@@ -347,9 +350,9 @@ dcgmi discovery -c # Lists capabilities including PCIe gen and width</code></pre
 nsys profile -t mpi,nvtx,cuda --capture-IB-hw-counters=true -o report_with_network ./my_mpi_app</code></pre>
                         </div>
                     </div>
-                     <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h4 class="text-lg font-semibold text-sky-700 mb-3">InfiniBand-Specific Utilities (MLNX_OFED/UFM)</h4>
-                        <div class="text-stone-700 space-y-2">
+                     <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h4 class="text-lg font-semibold mb-3">InfiniBand-Specific Utilities (MLNX_OFED/UFM)</h4>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Comprehensive InfiniBand fabric management and diagnostics.</p>
                             <ul class="list-disc list-inside ml-4">
                                 <li>Includes `ibdiagnet` (fabric discovery/health), `ibqueryerrors` (port errors), `ibnetdiscover` (topology), `ibstatus` (HCA status).</li>
@@ -373,11 +376,11 @@ ibqueryerrors -c</code></pre>
                     </div>
                 </div>
                 <div id="nvlink" class="sub-tab-content space-y-6">
-                    <h3 class="text-xl font-semibold text-sky-600 mb-4">NVIDIA NVLink Profiling & Optimization</h3>
-                    <p class="mb-4 text-stone-700">NVLink provides high-bandwidth, low-latency direct GPU-to-GPU interconnect. These tools help analyze and optimize its performance, crucial for multi-GPU scaling.</p>
-                     <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h4 class="text-lg font-semibold text-sky-700 mb-3">Nsight Systems & Nsight Compute for NVLink Analysis</h4>
-                        <div class="text-stone-700 space-y-2">
+                    <h3 class="text-xl font-semibold mb-4">NVIDIA NVLink Profiling & Optimization</h3>
+                    <p class="mb-4 text-slate-700">NVLink provides high-bandwidth, low-latency direct GPU-to-GPU interconnect. These tools help analyze and optimize its performance, crucial for multi-GPU scaling.</p>
+                     <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h4 class="text-lg font-semibold mb-3">Nsight Systems & Nsight Compute for NVLink Analysis</h4>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Nsight Systems:</strong> Visualizes high-level NVLink traffic utilization on GPU metrics timeline, correlating with kernels/memory transfers.</p>
                             <p><strong>Nsight Compute:</strong> Provides detailed NVLink metrics (topology, per-link bandwidth, hardware counters) for granular analysis of imbalances or contention.</p>
                             <p class="italic">A combined approach for comprehensive NVLink performance characterization.</p>
@@ -389,9 +392,9 @@ nsys profile -t cuda,nvtx -o nvlink_sys_report ./my_multigpu_app
 ncu --metrics nvlink_total_data_transmitted,nvlink_total_data_received ./my_multigpu_app</code></pre>
                         </div>
                     </div>
-                     <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h4 class="text-lg font-semibold text-sky-700 mb-3">Specialized NVLink Benchmarking Utilities</h4>
-                        <div class="text-stone-700 space-y-2">
+                     <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h4 class="text-lg font-semibold mb-3">Specialized NVLink Benchmarking Utilities</h4>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>`nvbandwidth`:</strong> Measures memory bandwidth/latency between components (GPU-GPU over NVLink/PCIe, CPU-GPU).</p>
                             <p><strong>`NCCL-Tests`:</strong> Evaluates performance and correctness of NCCL operations (e.g., all-reduce) that heavily rely on NVLink.</p>
                             <p class="italic">Vital for baseline performance checks and hardware integrity verification.</p>
@@ -403,9 +406,9 @@ ncu --metrics nvlink_total_data_transmitted,nvlink_total_data_received ./my_mult
 ./build/all_reduce_perf -b 8 -e 128M -f 2 -g $(nvidia-smi -L | wc -l)</code></pre>
                         </div>
                     </div>
-                    <div class="bg-stone-50 border border-stone-200 rounded-lg shadow-sm p-4">
-                        <h4 class="text-lg font-semibold text-sky-700 mb-3">DCGM for NVLink Monitoring</h4>
-                        <div class="text-stone-700 space-y-2">
+                    <div class="bg-[#FAFAFC] border border-hair rounded-xl p-4">
+                        <h4 class="text-lg font-semibold mb-3">DCGM for NVLink Monitoring</h4>
+                        <div class="text-slate-700 space-y-2">
                             <p><strong>Focus:</strong> Monitors low-level health of NVLink connections.</p>
                             <ul class="list-disc list-inside ml-4">
                                 <li>Tracks status and error counters over time.</li>
@@ -421,9 +424,9 @@ dcgmi nvlink -g 1 -e</code></pre>
                         </div>
                     </div>
                 </div>
-                <div class="mt-10 pt-6 border-t border-stone-200">
-                    <h3 class="text-xl font-semibold text-sky-700 mb-4 text-center">Tool Strength Comparison</h3>
-                    <p class="text-center text-stone-600 mb-6">This chart offers a comparative overview of the primary strengths of key NVIDIA tools across different performance analysis domains. Higher values indicate stronger applicability or focus in that area. (Scale: 1-Low, 3-Medium, 5-High)</p>
+                <div class="mt-10 pt-6 border-t border-hair">
+                    <h3 class="text-xl font-semibold mb-4 text-center">Tool Strength Comparison</h3>
+                    <p class="text-center text-muted mb-6">This chart offers a comparative overview of the primary strengths of key NVIDIA tools across different performance analysis domains. Higher values indicate stronger applicability or focus in that area. (Scale: 1-Low, 3-Medium, 5-High)</p>
                     <div class="chart-container max-w-3xl h-96 md:h-[500px] max-h-[600px]">
                         <canvas id="toolStrengthChart"></canvas>
                     </div>
@@ -436,8 +439,8 @@ dcgmi nvlink -g 1 -e</code></pre>
         document.addEventListener('DOMContentLoaded', function () {
             const tabs = document.querySelectorAll('.tab-button');
             const tabContents = document.querySelectorAll('.tab-content');
-            const activeTabClasses = ['text-white', 'border-sky-300', 'bg-sky-700'];
-            const inactiveTabClasses = ['text-sky-100', 'border-transparent', 'hover:text-white', 'hover:border-sky-300'];
+            const activeTabClasses = ['text-accent-strong', 'border-accent', 'bg-accent-soft'];
+            const inactiveTabClasses = ['text-muted', 'border-transparent', 'hover:text-ink', 'hover:border-accent'];
 
             function switchTab(tabButton) {
                 tabs.forEach(btn => {
@@ -470,8 +473,8 @@ dcgmi nvlink -g 1 -e</code></pre>
 
             const subTabsInterconnects = document.querySelectorAll('#sub-tab-navigation-interconnects .sub-tab-button');
             const subTabContentsInterconnects = document.querySelectorAll('#interconnects .sub-tab-content');
-            const activeSubTabClasses = ['text-sky-800', 'border-sky-600'];
-            const inactiveSubTabClasses = ['text-stone-500', 'border-transparent', 'hover:text-sky-800', 'hover:border-sky-500'];
+            const activeSubTabClasses = ['text-accent-strong', 'border-accent'];
+            const inactiveSubTabClasses = ['text-muted', 'border-transparent', 'hover:text-accent-strong', 'hover:border-accent'];
 
             function switchSubTab(subTabButton, subTabContents) {
                 const parentNav = subTabButton.closest('ul');
@@ -503,6 +506,10 @@ dcgmi nvlink -g 1 -e</code></pre>
                 switchSubTab(subTabsInterconnects[0], subTabContentsInterconnects);
             }
 
+            Chart.defaults.color = '#6E6E73';
+            Chart.defaults.borderColor = '#E5E5EA';
+            Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
             const ctx = document.getElementById('toolStrengthChart').getContext('2d');
             const toolStrengthData = {
                 labels: ['Nsight Systems', 'Nsight Compute', 'DCGM', 'IB Utilities', 'NVLink Utils'],
@@ -510,36 +517,36 @@ dcgmi nvlink -g 1 -e</code></pre>
                     {
                         label: 'System Bottlenecks',
                         data: [5, 2, 2, 0, 0],
-                        backgroundColor: 'rgba(54, 162, 235, 0.7)', 
-                        borderColor: 'rgba(54, 162, 235, 1)',
+                        backgroundColor: 'rgba(0, 122, 255, 0.7)', 
+                        borderColor: 'rgba(0, 122, 255, 1)',
                         borderWidth: 1
                     },
                     {
                         label: 'GPU Kernels',
                         data: [2, 5, 0, 0, 0],
-                        backgroundColor: 'rgba(255, 99, 132, 0.7)', 
-                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 59, 48, 0.7)', 
+                        borderColor: 'rgba(255, 59, 48, 1)',
                         borderWidth: 1
                     },
                     {
                         label: 'Cluster Health',
                         data: [1, 0, 5, 1, 1],
-                        backgroundColor: 'rgba(75, 192, 192, 0.7)', 
-                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(48, 176, 199, 0.7)', 
+                        borderColor: 'rgba(48, 176, 199, 1)',
                         borderWidth: 1
                     },
                     {
                         label: 'Network Fabric Diagnostics',
                         data: [3, 0, 1, 5, 0],
-                        backgroundColor: 'rgba(255, 206, 86, 0.7)', 
-                        borderColor: 'rgba(255, 206, 86, 1)',
+                        backgroundColor: 'rgba(255, 149, 0, 0.7)', 
+                        borderColor: 'rgba(255, 149, 0, 1)',
                         borderWidth: 1
                     },
                      {
                         label: 'NVLink Performance/Health',
                         data: [3, 3, 2, 0, 5],
-                        backgroundColor: 'rgba(153, 102, 255, 0.7)', 
-                        borderColor: 'rgba(153, 102, 255, 1)',
+                        backgroundColor: 'rgba(175, 82, 222, 0.7)', 
+                        borderColor: 'rgba(175, 82, 222, 1)',
                         borderWidth: 1
                     }
                 ]

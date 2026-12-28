@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-section="infra">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA H100 Streaming Multiprocessor Architecture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../assets/tw-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="../assets/mermaid-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+    <style>
+        pre.mermaid { border: 0; padding: 0; text-align: center; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="max-w-4xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>NVIDIA H100 Streaming Multiprocessor Architecture</h1>
+        </header>
+
+        <div class="space-y-6">
+        <section class="ui-card">
+<h2 id="color-palette-style-guide" class="text-2xl font-semibold mb-4">Color Palette &amp; Style Guide</h2>
+<p class="my-3">The following color scheme is used consistently across all H100 system diagrams for visual clarity and component identification:</p>
+        </section>
+
+        <section class="ui-card">
+<h2 id="h100-streaming-multiprocessor-overview" class="text-2xl font-semibold mb-4">H100 Streaming Multiprocessor Overview</h2>
+<p class="my-3">This comprehensive guide illustrates the internal architecture of a single Streaming Multiprocessor (SM) in the NVIDIA H100 GPU, showing the complete data flow, execution pipeline, and memory hierarchy.</p>
+<h3 id="high-level-sm-architecture" class="text-lg font-semibold mt-6 mb-2">High-Level SM Architecture</h3>
+<pre class="mermaid my-4">
+flowchart TB
+    subgraph "H100 Streaming Multiprocessor (SM) - Complete Architecture"
+        direction TB
+        
+        %% Instruction Management Layer
+        subgraph "Instruction Management"
+            direction LR
+            ICache[&lt;font size="10"&gt;Instruction Cache&lt;br/&gt;128KB&lt;/font&gt;]
+            IBuffer[&lt;font size="10"&gt;Instruction Buffer&lt;br/&gt;Multiple Levels&lt;/font&gt;]
+            IDecode[&lt;font size="10"&gt;Instruction Decode&lt;br/&gt;4-way decode&lt;/font&gt;]
+        end
+
+        %% Warp Scheduling Layer
+        subgraph "Warp Scheduling Layer"
+            direction LR
+            WS1[&lt;font size="10"&gt;Warp Scheduler 1&lt;br/&gt;16 Active Warps&lt;/font&gt;]
+            WS2[&lt;font size="10"&gt;Warp Scheduler 2&lt;br/&gt;16 Active Warps&lt;/font&gt;]
+            WS3[&lt;font size="10"&gt;Warp Scheduler 3&lt;br/&gt;16 Active Warps&lt;/font&gt;]
+            WS4[&lt;font size="10"&gt;Warp Scheduler 4&lt;br/&gt;16 Active Warps&lt;/font&gt;]
+            DispatchUnit[&lt;font size="10"&gt;Dispatch Unit&lt;br/&gt;Instruction Distribution&lt;/font&gt;]
+        end
+
+        %% Execution Units Layer
+        subgraph "Execution Units"
+            direction LR
+            
+            subgraph "Integer &amp; FP Units"
+                direction TB
+                INT1[&lt;font size="10"&gt;INT32 Units&lt;br/&gt;16x ALU&lt;/font&gt;]
+                FP32_1[&lt;font size="10"&gt;FP32 Units&lt;br/&gt;16x CUDA Cores&lt;/font&gt;]
+                FP64_1[&lt;font size="10"&gt;FP64 Units&lt;br/&gt;8x Double Precision&lt;/font&gt;]
+            end
+            
+            subgraph "Tensor Processing"
+                direction TB
+                TC1[&lt;font size="10"&gt;Tensor Core Gen 4&lt;br/&gt;Matrix Engine 1&lt;/font&gt;]
+                TC2[&lt;font size="10"&gt;Tensor Core Gen 4&lt;br/&gt;Matrix Engine 2&lt;/font&gt;]
+                TC3[&lt;font size="10"&gt;Tensor Core Gen 4&lt;br/&gt;Matrix Engine 3&lt;/font&gt;]
+                TC4[&lt;font size="10"&gt;Tensor Core Gen 4&lt;br/&gt;Matrix Engine 4&lt;/font&gt;]
+            end
+            
+            subgraph "Special Functions"
+                direction TB
+                SFU1[&lt;font size="10"&gt;Special Function Unit 1&lt;br/&gt;Transcendental Math&lt;/font&gt;]
+                SFU2[&lt;font size="10"&gt;Special Function Unit 2&lt;br/&gt;Advanced Math&lt;/font&gt;]
+                RT1[&lt;font size="10"&gt;RT Core Gen 3&lt;br/&gt;Ray-Triangle Intersection&lt;/font&gt;]
+                RT2[&lt;font size="10"&gt;RT Core Gen 3&lt;br/&gt;BVH Traversal&lt;/font&gt;]
+            end
+        end
+
+        %% Memory Subsystem
+        subgraph "Memory Subsystem"
+            direction LR
+            
+            subgraph "Register Files"
+                direction TB
+                RF1[&lt;font size="10"&gt;Register File Bank 1&lt;br/&gt;64KB - Warp 1-16&lt;/font&gt;]
+                RF2[&lt;font size="10"&gt;Register File Bank 2&lt;br/&gt;64KB - Warp 17-32&lt;/font&gt;]
+                RF3[&lt;font size="10"&gt;Register File Bank 3&lt;br/&gt;64KB - Warp 33-48&lt;/font&gt;]
+                RF4[&lt;font size="10"&gt;Register File Bank 4&lt;br/&gt;64KB - Warp 49-64&lt;/font&gt;]
+            end
+            
+            subgraph "Cache &amp; Shared Memory"
+                direction TB
+                L1Cache[&lt;font size="10"&gt;L1 Data Cache&lt;br/&gt;192KB Configurable&lt;/font&gt;]
+                SharedMem[&lt;font size="10"&gt;Shared Memory&lt;br/&gt;256KB Configurable&lt;/font&gt;]
+                TexCache[&lt;font size="10"&gt;Texture Cache&lt;br/&gt;96KB&lt;/font&gt;]
+                ConstCache[&lt;font size="10"&gt;Constant Cache&lt;br/&gt;64KB&lt;/font&gt;]
+            end
+            
+            subgraph "Load/Store &amp; Atomics"
+                direction TB
+                LSU1[&lt;font size="10"&gt;Load/Store Unit 1&lt;br/&gt;Memory Operations&lt;/font&gt;]
+                LSU2[&lt;font size="10"&gt;Load/Store Unit 2&lt;br/&gt;Memory Operations&lt;/font&gt;]
+                AtomicUnit[&lt;font size="10"&gt;Atomic Unit&lt;br/&gt;Atomic Operations&lt;/font&gt;]
+                CoalescingUnit[&lt;font size="10"&gt;Coalescing Unit&lt;br/&gt;Memory Access Pattern&lt;/font&gt;]
+            end
+        end
+
+        %% External Memory Interface
+        subgraph "External Memory Interface"
+            direction LR
+            L2Cache[&lt;font size="10"&gt;L2 Cache Slice&lt;br/&gt;6MB per SM&lt;/font&gt;]
+            MemCtrl[&lt;font size="10"&gt;Memory Controller&lt;br/&gt;HBM3 Interface&lt;/font&gt;]
+            HBM[&lt;font size="10"&gt;HBM3 Memory&lt;br/&gt;80GB, 3TB/s&lt;/font&gt;]
+        end
+
+        %% Connections - Instruction Flow
+        ICache --&gt; IBuffer
+        IBuffer --&gt; IDecode
+        IDecode --&gt; WS1 &amp; WS2 &amp; WS3 &amp; WS4
+        WS1 &amp; WS2 &amp; WS3 &amp; WS4 --&gt; DispatchUnit
+
+        %% Connections - Execution Flow
+        DispatchUnit --&gt; INT1 &amp; FP32_1 &amp; FP64_1
+        DispatchUnit --&gt; TC1 &amp; TC2 &amp; TC3 &amp; TC4
+        DispatchUnit --&gt; SFU1 &amp; SFU2 &amp; RT1 &amp; RT2
+        DispatchUnit --&gt; LSU1 &amp; LSU2 &amp; AtomicUnit
+
+        %% Connections - Register Access
+        INT1 &amp; FP32_1 &amp; FP64_1 --&gt; RF1 &amp; RF2 &amp; RF3 &amp; RF4
+        TC1 &amp; TC2 &amp; TC3 &amp; TC4 --&gt; RF1 &amp; RF2 &amp; RF3 &amp; RF4
+        SFU1 &amp; SFU2 --&gt; RF1 &amp; RF2 &amp; RF3 &amp; RF4
+
+        %% Connections - Memory Hierarchy
+        LSU1 &amp; LSU2 --&gt; CoalescingUnit
+        CoalescingUnit --&gt; L1Cache &amp; SharedMem &amp; TexCache &amp; ConstCache
+        L1Cache &amp; SharedMem --&gt; L2Cache
+        AtomicUnit --&gt; L2Cache
+        L2Cache --&gt; MemCtrl
+        MemCtrl --&gt; HBM
+    end
+
+    %% Apply Styles
+    style ICache fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style IBuffer fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style IDecode fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style WS1 fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style WS2 fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style WS3 fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style WS4 fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style DispatchUnit fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style INT1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style FP32_1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style FP64_1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style SFU1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style SFU2 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style TC1 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style TC2 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style TC3 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style TC4 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style RT1 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style RT2 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style RF1 fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style RF2 fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style RF3 fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style RF4 fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style SharedMem fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style L1Cache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style TexCache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style ConstCache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style L2Cache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style LSU1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style LSU2 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style AtomicUnit fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style CoalescingUnit fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style MemCtrl fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style HBM fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+</pre>
+        </section>
+
+        <section class="ui-card">
+<h2 id="detailed-component-architecture" class="text-2xl font-semibold mb-4">Detailed Component Architecture</h2>
+<h3 id="tensor-core-architecture-4th-generation" class="text-lg font-semibold mt-2 mb-2">Tensor Core Architecture (4th Generation)</h3>
+<pre class="mermaid my-4">
+flowchart TB
+    subgraph "H100 Tensor Core - 4th Generation"
+        direction TB
+        
+        %% Input Processing
+        subgraph "Input Processing"
+            direction LR
+            MatrixA[Matrix A Input&lt;br/&gt;FP16/BF16/FP8/INT8]
+            MatrixB[Matrix B Input&lt;br/&gt;FP16/BF16/FP8/INT8]
+            AccumC[Accumulator C&lt;br/&gt;FP32/FP16/BF16]
+        end
+
+        %% Core Processing
+        subgraph "Matrix Processing Engine"
+            direction TB
+            MMA1[Matrix Multiply Unit 1&lt;br/&gt;16x16 Operations]
+            MMA2[Matrix Multiply Unit 2&lt;br/&gt;16x16 Operations]
+            MMA3[Matrix Multiply Unit 3&lt;br/&gt;16x16 Operations]
+            MMA4[Matrix Multiply Unit 4&lt;br/&gt;16x16 Operations]
+            
+            AccumulatorArray[Accumulator Array&lt;br/&gt;256x FP32 Accumulators]
+            
+            SparsityEngine[Sparsity Engine&lt;br/&gt;2:4 Structured Sparsity]
+            CompressionUnit[Compression Unit&lt;br/&gt;Data Compression]
+        end
+
+        %% Output Processing
+        subgraph "Output Processing"
+            direction LR
+            TypeConvert[Type Conversion&lt;br/&gt;FP32→FP16/BF16]
+            OutputBuffer[Output Buffer&lt;br/&gt;Result Staging]
+            WriteBack[Write Back Unit&lt;br/&gt;Register File]
+        end
+
+        %% Data Flow
+        MatrixA --&gt; MMA1 &amp; MMA2
+        MatrixB --&gt; MMA1 &amp; MMA3
+        MatrixA --&gt; SparsityEngine
+        MatrixB --&gt; CompressionUnit
+        SparsityEngine --&gt; MMA1 &amp; MMA2 &amp; MMA3 &amp; MMA4
+        CompressionUnit --&gt; MMA1 &amp; MMA2 &amp; MMA3 &amp; MMA4
+        
+        MMA1 &amp; MMA2 &amp; MMA3 &amp; MMA4 --&gt; AccumulatorArray
+        AccumC --&gt; AccumulatorArray
+        AccumulatorArray --&gt; TypeConvert
+        TypeConvert --&gt; OutputBuffer
+        OutputBuffer --&gt; WriteBack
+    end
+
+    %% Apply Styles
+    style MatrixA fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style MatrixB fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style AccumC fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style MMA1 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style MMA2 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style MMA3 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style MMA4 fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style AccumulatorArray fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style SparsityEngine fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style CompressionUnit fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style TypeConvert fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style OutputBuffer fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style WriteBack fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+</pre>
+<h3 id="memory-hierarchy-and-data-flow" class="text-lg font-semibold mt-6 mb-2">Memory Hierarchy and Data Flow</h3>
+<pre class="mermaid my-4">
+flowchart TB
+    subgraph "H100 SM Memory Hierarchy"
+        direction TB
+        
+        %% Thread Level
+        subgraph "Per-Thread Memory"
+            direction LR
+            Registers[Registers&lt;br/&gt;255 per thread&lt;br/&gt;32-bit each]
+            LocalMem[Local Memory&lt;br/&gt;Spilled registers&lt;br/&gt;In L1/L2]
+        end
+
+        %% Warp Level  
+        subgraph "Per-Warp Memory"
+            direction LR
+            WarpRF[Warp Register File&lt;br/&gt;64KB per bank&lt;br/&gt;4 banks total]
+            WarpShared[Warp-Shared Data&lt;br/&gt;In Shared Memory]
+        end
+
+        %% Block Level
+        subgraph "Per-Block Memory"
+            direction LR
+            BlockShared[Shared Memory&lt;br/&gt;256KB configurable&lt;br/&gt;Low latency]
+            BlockLocal[Block Local Memory&lt;br/&gt;In L1 Cache]
+        end
+
+        %% SM Level
+        subgraph "SM-Wide Memory"
+            direction LR
+            L1DataCache[L1 Data Cache&lt;br/&gt;192KB configurable&lt;br/&gt;Combined with Shared]
+            TextureCache[Texture Cache&lt;br/&gt;96KB&lt;br/&gt;Read-only optimized]
+            ConstantCache[Constant Cache&lt;br/&gt;64KB&lt;br/&gt;Broadcast reads]
+            InstructionCache[Instruction Cache&lt;br/&gt;128KB&lt;br/&gt;Code storage]
+        end
+
+        %% GPU Level
+        subgraph "GPU-Wide Memory"
+            direction LR
+            L2Cache[L2 Cache&lt;br/&gt;6MB per SM&lt;br/&gt;Total 80MB]
+            HBM3Memory[HBM3 Memory&lt;br/&gt;80GB total&lt;br/&gt;3TB/s bandwidth]
+        end
+
+        %% System Level
+        subgraph "System Memory"
+            direction LR
+            SystemRAM[System RAM&lt;br/&gt;CPU Memory&lt;br/&gt;PCIe Connection]
+            NVME[NVMe Storage&lt;br/&gt;High-speed SSD&lt;br/&gt;Data Loading]
+        end
+
+        %% Memory Flow Connections
+        Registers --&gt; LocalMem
+        Registers --&gt; WarpRF
+        WarpRF --&gt; WarpShared
+        WarpShared --&gt; BlockShared
+        BlockShared --&gt; L1DataCache
+        BlockLocal --&gt; L1DataCache
+        L1DataCache --&gt; L2Cache
+        TextureCache --&gt; L2Cache
+        ConstantCache --&gt; L2Cache
+        InstructionCache --&gt; L2Cache
+        L2Cache --&gt; HBM3Memory
+        HBM3Memory -.-&gt;|PCIe Gen5&lt;br/&gt;128GB/s| SystemRAM
+        SystemRAM -.-&gt;|NVMe-oF&lt;br/&gt;28GB/s| NVME
+    end
+
+    %% Apply Styles
+    style Registers fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style WarpRF fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style LocalMem fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style WarpShared fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style BlockShared fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style BlockLocal fill:#E5F5F8,stroke:#30B0C7,color:#1C1C1E,stroke-width:2px
+    style L1DataCache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style TextureCache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style ConstantCache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style InstructionCache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style L2Cache fill:#FFF3E0,stroke:#FF9500,color:#1C1C1E,stroke-width:2px
+    style HBM3Memory fill:#F5EAFB,stroke:#AF52DE,color:#1C1C1E,stroke-width:2px
+    style SystemRAM fill:#F2F2F7,stroke:#AEAEB2,color:#1C1C1E,stroke-width:2px
+    style NVME fill:#F2F2F7,stroke:#AEAEB2,color:#1C1C1E,stroke-width:2px
+</pre>
+        </section>
+
+        <section class="ui-card">
+<h2 id="comprehensive-technical-specifications" class="text-2xl font-semibold mb-4">Comprehensive Technical Specifications</h2>
+<h3 id="execution-units-specifications" class="text-lg font-semibold mt-2 mb-2">Execution Units Specifications</h3>
+<h4 class="text-base font-semibold mt-5 mb-2">CUDA Cores (FP32 Units)</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Count</strong>: 128 CUDA cores per SM (4 blocks × 32 cores)</li>
+<li><strong>Operations</strong>: Single-precision floating-point, integer</li>
+<li><strong>Throughput</strong>: 2,048 FP32 operations per clock (fused multiply-add)</li>
+<li><strong>Clock Speed</strong>: 1.755 GHz boost, 1.41 GHz base</li>
+<li><strong>Peak Performance</strong>: 3.6 TFlops FP32 per SM</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Tensor Cores (4th Generation)</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Count</strong>: 4 Tensor Cores per SM</li>
+<li><strong>Matrix Size</strong>: 16×16 native, larger via software tiling</li>
+<li><strong>Data Types Supported</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li><strong>FP16</strong>: 256 TFlops per SM</li>
+<li><strong>BF16</strong>: 256 TFlops per SM</li>
+<li><strong>TF32</strong>: 128 TFlops per SM</li>
+<li><strong>FP8</strong>: 512 TFlops per SM</li>
+<li><strong>INT8</strong>: 512 TOps per SM</li>
+<li><strong>INT4</strong>: 1024 TOps per SM</li>
+</ul>
+</li>
+<li><strong>Sparsity Support</strong>: 2:4 structured sparsity (50% sparsity)</li>
+<li><strong>New Features</strong>: FP8 support, enhanced sparsity, improved efficiency</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">RT Cores (3rd Generation)</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Count</strong>: 2 RT cores per SM (132 total per GPU)</li>
+<li><strong>Function</strong>: Hardware-accelerated ray tracing</li>
+<li><strong>Operations</strong>: Ray-triangle intersection, BVH traversal</li>
+<li><strong>Performance</strong>: 2.5× faster than RT Cores Gen 2</li>
+<li><strong>New Features</strong>: Improved BVH traversal, opacity micromap support</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Special Function Units (SFUs)</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Count</strong>: 4 SFUs per SM</li>
+<li><strong>Functions</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>Transcendental math (sin, cos, log, exp, sqrt)</li>
+<li>Reciprocal operations</li>
+<li>Interpolation functions</li>
+<li>Type conversion operations</li>
+</ul>
+</li>
+<li><strong>Throughput</strong>: 32 operations per clock per SFU</li>
+<li><strong>Precision</strong>: Full IEEE 754 compliance</li>
+</ul>
+<h3 id="memory-subsystem-specifications" class="text-lg font-semibold mt-6 mb-2">Memory Subsystem Specifications</h3>
+<h4 class="text-base font-semibold mt-5 mb-2">Register File</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Total Capacity</strong>: 256KB per SM (4 banks × 64KB)</li>
+<li><strong>Access Pattern</strong>: 4-way banked for conflict-free access</li>
+<li><strong>Registers per Thread</strong>: Up to 255 32-bit registers</li>
+<li><strong>Bandwidth</strong>: 64KB per clock cycle</li>
+<li><strong>Latency</strong>: 1 clock cycle</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Shared Memory</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Capacity</strong>: 256KB per SM (configurable with L1)</li>
+<li><strong>Bank Count</strong>: 32 banks for conflict-free access</li>
+<li><strong>Bank Width</strong>: 32 bits (4 bytes)</li>
+<li><strong>Bandwidth</strong>: 256KB per clock cycle</li>
+<li><strong>Latency</strong>: ~20 clock cycles</li>
+<li><strong>Access Patterns</strong>: Supports broadcasts, multicasts</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">L1 Data Cache</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Capacity</strong>: 192KB per SM (configurable with shared memory)</li>
+<li><strong>Configuration Options</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>128KB L1 + 128KB shared memory</li>
+<li>96KB L1 + 160KB shared memory</li>
+<li>64KB L1 + 192KB shared memory</li>
+</ul>
+</li>
+<li><strong>Cache Line</strong>: 128 bytes</li>
+<li><strong>Bandwidth</strong>: 192KB per clock cycle</li>
+<li><strong>Latency</strong>: ~80 clock cycles</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Texture Cache</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Capacity</strong>: 96KB per SM</li>
+<li><strong>Purpose</strong>: Optimized for 2D/3D spatial locality</li>
+<li><strong>Features</strong>: Hardware filtering, format conversion</li>
+<li><strong>Bandwidth</strong>: High throughput for texture operations</li>
+<li><strong>Access Pattern</strong>: Optimized for graphics workloads</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Constant Cache</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Capacity</strong>: 64KB per SM</li>
+<li><strong>Purpose</strong>: Read-only data with broadcast capability</li>
+<li><strong>Access Pattern</strong>: Single read broadcasts to entire warp</li>
+<li><strong>Latency</strong>: ~20 clock cycles for cached data</li>
+<li><strong>Use Cases</strong>: Shader constants, lookup tables</li>
+</ul>
+<h3 id="warp-scheduling-and-execution" class="text-lg font-semibold mt-6 mb-2">Warp Scheduling and Execution</h3>
+<h4 class="text-base font-semibold mt-5 mb-2">Warp Management</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Warps per SM</strong>: 64 warps maximum (2,048 threads)</li>
+<li><strong>Active Warps</strong>: 64 warps can be resident simultaneously</li>
+<li><strong>Warp Schedulers</strong>: 4 schedulers per SM</li>
+<li><strong>Dispatch Width</strong>: Each scheduler can issue 1 instruction per clock</li>
+<li><strong>Warp Size</strong>: 32 threads per warp (industry standard)</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Instruction Pipeline</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Pipeline Depth</strong>: ~20 stages for arithmetic operations</li>
+<li><strong>Instruction Issue</strong>: 4 instructions per clock (1 per scheduler)</li>
+<li><strong>Instruction Types</strong>:
+<ul class="list-[circle] pl-5 space-y-1 mt-1">
+<li>Arithmetic: Integer, FP32, FP64</li>
+<li>Memory: Load, store, atomic operations</li>
+<li>Control: Branch, predicate, barrier</li>
+<li>Special: Tensor operations, RT operations</li>
+</ul>
+</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Latency Hiding</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Thread Context</strong>: Zero-overhead context switching</li>
+<li><strong>Latency Tolerance</strong>: 200+ clock cycles hidden</li>
+<li><strong>Occupancy</strong>: Up to 2,048 active threads per SM</li>
+<li><strong>Warp Switching</strong>: Single clock cycle warp switch</li>
+</ul>
+<h3 id="power-and-efficiency-specifications" class="text-lg font-semibold mt-6 mb-2">Power and Efficiency Specifications</h3>
+<h4 class="text-base font-semibold mt-5 mb-2">Power Consumption</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>TDP</strong>: 700W total GPU power</li>
+<li><strong>Power per SM</strong>: ~5.3W per SM (132 SMs total)</li>
+<li><strong>Voltage</strong>: Multiple voltage domains for optimization</li>
+<li><strong>Power States</strong>: Multiple P-states for dynamic power management</li>
+</ul>
+<h4 class="text-base font-semibold mt-5 mb-2">Efficiency Improvements</h4>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Manufacturing Process</strong>: TSMC 4nm (N4)</li>
+<li><strong>Transistor Count</strong>: 80 billion transistors</li>
+<li><strong>Die Size</strong>: 814 mm²</li>
+<li><strong>Energy Efficiency</strong>: 2.5× improvement over A100</li>
+<li><strong>Clock Gating</strong>: Fine-grained power management</li>
+<li><strong>Voltage Scaling</strong>: Dynamic voltage and frequency scaling</li>
+</ul>
+        </section>
+
+        <section class="ui-card">
+<h2 id="performance-characteristics" class="text-2xl font-semibold mb-4">Performance Characteristics</h2>
+<h3 id="computational-performance" class="text-lg font-semibold mt-2 mb-2">Computational Performance</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>FP32 Performance</strong>: 60 TFlops (boost clock)</li>
+<li><strong>Tensor Performance</strong>: 4,000 TFlops (FP8 sparse)</li>
+<li><strong>RT Performance</strong>: 456 RT Cores operations</li>
+<li><strong>Memory Bandwidth</strong>: 3TB/s HBM3</li>
+<li><strong>PCIe Bandwidth</strong>: 128GB/s (PCIe Gen5 x16)</li>
+</ul>
+<h3 id="scalability-metrics" class="text-lg font-semibold mt-6 mb-2">Scalability Metrics</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Thread Scalability</strong>: 2,048 threads per SM</li>
+<li><strong>Memory Scalability</strong>: 3TB/s peak bandwidth</li>
+<li><strong>Compute Scalability</strong>: 132 SMs total</li>
+<li><strong>Network Scalability</strong>: 900GB/s NVLink per GPU</li>
+</ul>
+<h3 id="use-case-optimization" class="text-lg font-semibold mt-6 mb-2">Use Case Optimization</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>AI Training</strong>: Optimized for large language models</li>
+<li><strong>AI Inference</strong>: High throughput, low latency</li>
+<li><strong>Scientific Computing</strong>: Double precision, large memory</li>
+<li><strong>Graphics Rendering</strong>: RT cores, rasterization</li>
+<li><strong>Data Analytics</strong>: High memory bandwidth, parallel processing</li>
+</ul>
+        </section>
+        </div>
+    </div>
+    <script>
+        mermaid.initialize(siteMermaid);
+    </script>
+</body>
+</html>

@@ -1,22 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="cuda">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CUDA Performance Optimization Samples Explorer</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa;
-            color: #212529;
-        }
-        .nv-green { color: #76B900; }
-        .bg-nv-green { background-color: #76B900; }
-        .border-nv-green { border-color: #76B900; }
         .tab {
             transition: all 0.2s ease-in-out;
             padding-bottom: 0.5rem;
@@ -24,11 +16,11 @@
             cursor: pointer;
         }
         .tab:hover {
-            color: #76B900;
+            color: var(--accent-strong);
         }
         .tab.active {
-            border-bottom-color: #76B900;
-            color: #76B900;
+            border-bottom-color: var(--accent);
+            color: var(--accent-strong);
             font-weight: 600;
         }
         .fade-in {
@@ -39,28 +31,29 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .code-block {
-            background-color: #1e293b;
-            color: #e2e8f0;
+            background-color: #F5F5F7;
+            color: #1C1C1E;
+            border: 1px solid var(--hair);
             padding: 1rem;
-            border-radius: 0.5rem;
-            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+            border-radius: 12px;
+            font-family: var(--mono);
             white-space: pre-wrap;
             font-size: 0.875rem;
             line-height: 1.6;
             overflow-x: auto;
         }
-        .code-block .comment { color: #6b7280; }
-        .code-block .keyword { color: #f472b6; }
-        .code-block .type { color: #60a5fa; }
-        .code-block .function { color: #34d399; }
-        .code-block .number { color: #fbbf24; }
-        .code-block .preprocessor { color: #c084fc; }
-        .code-block .string { color: #fcd34d; }
-        
+        .code-block .comment { color: #6E6E73; }
+        .code-block .keyword { color: #AD3DA4; }
+        .code-block .type { color: #0040DD; }
+        .code-block .function { color: #248A3D; }
+        .code-block .number { color: #B25000; }
+        .code-block .preprocessor { color: #8944AB; }
+        .code-block .string { color: #C41A16; }
+
         .diagram-box {
-            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
-            border: 2px solid #86efac;
-            border-radius: 0.5rem;
+            background: #F5F5F7;
+            border: 1px solid var(--hair);
+            border-radius: 12px;
             padding: 1rem;
         }
         .memory-cell {
@@ -73,35 +66,34 @@
             transition: width 0.5s ease-out;
         }
         .info-card {
-            background: white;
-            border-radius: 0.5rem;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            border-left: 4px solid #76B900;
+            background: var(--accent-soft);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
         }
         .warning-card {
-            background: #fef3c7;
-            border-radius: 0.5rem;
-            border-left: 4px solid #f59e0b;
+            background: #FFF8EB;
+            border-radius: 10px;
+            border-left: 4px solid #FF9500;
         }
         .comparison-table th {
-            background-color: #f0fdf4;
+            background-color: #F5F5F7;
         }
         .comparison-table tr:hover {
-            background-color: #f8fafc;
+            background-color: #FAFAFC;
         }
     </style>
 </head>
 <body class="antialiased">
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
-        <header class="text-center mb-10">
-            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">CUDA Performance Optimization Samples</h1>
-            <p class="mt-2 text-lg text-gray-600">Deep dive into NVIDIA's performance optimization examples</p>
-            <p class="mt-1 text-sm text-gray-500">
-                Based on <a href="https://github.com/NVIDIA/cuda-samples/tree/master/Samples/6_Performance" target="_blank" class="nv-green hover:underline">NVIDIA cuda-samples/6_Performance</a>
-            </p>
+    <div class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>CUDA Performance Optimization Samples</h1>
+            <p class="page-subtitle">Deep dive into NVIDIA's performance optimization examples</p>
+            <div class="page-related">
+                Based on <a href="https://github.com/NVIDIA/cuda-samples/tree/master/Samples/6_Performance" target="_blank" class="text-accent-strong hover:underline">NVIDIA cuda-samples/6_Performance</a>
+            </div>
         </header>
 
-        <main class="bg-white rounded-xl shadow-xl p-6 md:p-8">
+        <main class="ui-card p-6 md:p-8">
             <!-- Tab Navigation -->
             <section id="tab-navigation" class="mb-8">
                 <div class="border-b border-gray-200">
@@ -134,7 +126,7 @@
                     <!-- Key Insight Box -->
                     <div class="info-card p-4">
                         <h3 class="font-semibold text-gray-800 mb-2">Key Insight</h3>
-                        <p class="text-gray-700">This sample demonstrates that <strong class="nv-green">memory alignment can affect throughput by 2-10x</strong>. GPUs achieve peak memory bandwidth only when memory accesses are properly aligned and coalesced.</p>
+                        <p class="text-gray-700">This sample demonstrates that <strong class="text-accent-strong">memory alignment can affect throughput by 2-10x</strong>. GPUs achieve peak memory bandwidth only when memory accesses are properly aligned and coalesced.</p>
                     </div>
 
                     <!-- What is Memory Alignment -->
@@ -222,7 +214,7 @@
                                 <div>
                                     <div class="flex justify-between mb-1">
                                         <span class="text-sm text-gray-600">Aligned float4 (16-byte aligned)</span>
-                                        <span class="text-sm font-semibold nv-green">~800 GB/s</span>
+                                        <span class="text-sm font-semibold text-green-700">~800 GB/s</span>
                                     </div>
                                     <div class="h-6 bg-gray-200 rounded-full overflow-hidden">
                                         <div class="perf-bar h-full bg-green-500 rounded-full" style="width: 100%"></div>
@@ -446,7 +438,7 @@ out[...] = tile[tx][ty];
                             <div>
                                 <div class="flex justify-between mb-1">
                                     <span class="text-sm text-gray-600">Conflict-Free Shared Memory</span>
-                                    <span class="text-sm font-semibold nv-green">~95% peak bandwidth</span>
+                                    <span class="text-sm font-semibold text-green-700">~95% peak bandwidth</span>
                                 </div>
                                 <div class="h-6 bg-gray-200 rounded-full overflow-hidden">
                                     <div class="perf-bar h-full bg-green-500 rounded-full" style="width: 95%"></div>
@@ -654,7 +646,7 @@ out[...] = tile[tx][ty];
                                     </tr>
                                     <tr class="bg-green-50">
                                         <td class="border p-3 font-medium">Unified + Hints</td>
-                                        <td class="border p-3 nv-green font-semibold">Near optimal</td>
+                                        <td class="border p-3 text-green-700 font-semibold">Near optimal</td>
                                         <td class="border p-3">Yes</td>
                                         <td class="border p-3">Production code</td>
                                     </tr>
@@ -670,7 +662,7 @@ out[...] = tile[tx][ty];
                             <div>
                                 <div class="flex justify-between mb-1">
                                     <span class="text-sm text-gray-600">Page-Locked + Async Transfer</span>
-                                    <span class="text-sm font-semibold nv-green">100% (baseline)</span>
+                                    <span class="text-sm font-semibold text-green-700">100% (baseline)</span>
                                 </div>
                                 <div class="h-6 bg-gray-200 rounded-full overflow-hidden">
                                     <div class="perf-bar h-full bg-green-500 rounded-full" style="width: 100%"></div>
@@ -874,7 +866,7 @@ out[...] = tile[tx][ty];
                                         <span>10 kernels (traditional)</span>
                                         <span class="font-mono">~50 μs</span>
                                     </div>
-                                    <div class="flex items-center justify-between text-sm nv-green">
+                                    <div class="flex items-center justify-between text-sm text-green-700">
                                         <span>10 kernels (graph)</span>
                                         <span class="font-mono">~3 μs</span>
                                     </div>
@@ -882,7 +874,7 @@ out[...] = tile[tx][ty];
                                         <span>100 kernels (traditional)</span>
                                         <span class="font-mono">~500 μs</span>
                                     </div>
-                                    <div class="flex items-center justify-between text-sm nv-green">
+                                    <div class="flex items-center justify-between text-sm text-green-700">
                                         <span>100 kernels (graph)</span>
                                         <span class="font-mono">~5 μs</span>
                                     </div>
@@ -890,7 +882,7 @@ out[...] = tile[tx][ty];
                                         <span>1000 kernels (traditional)</span>
                                         <span class="font-mono">~5 ms</span>
                                     </div>
-                                    <div class="flex items-center justify-between text-sm nv-green">
+                                    <div class="flex items-center justify-between text-sm text-green-700">
                                         <span>1000 kernels (graph)</span>
                                         <span class="font-mono">~10 μs</span>
                                     </div>
@@ -902,7 +894,7 @@ out[...] = tile[tx][ty];
                                     <div>
                                         <div class="flex justify-between mb-1">
                                             <span class="text-sm text-gray-600">10 kernels</span>
-                                            <span class="text-sm font-semibold nv-green">~17x faster</span>
+                                            <span class="text-sm font-semibold text-green-700">~17x faster</span>
                                         </div>
                                         <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
                                             <div class="h-full bg-green-500 rounded-full" style="width: 17%"></div>
@@ -911,7 +903,7 @@ out[...] = tile[tx][ty];
                                     <div>
                                         <div class="flex justify-between mb-1">
                                             <span class="text-sm text-gray-600">100 kernels</span>
-                                            <span class="text-sm font-semibold nv-green">~100x faster</span>
+                                            <span class="text-sm font-semibold text-green-700">~100x faster</span>
                                         </div>
                                         <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
                                             <div class="h-full bg-green-500 rounded-full" style="width: 50%"></div>
@@ -920,7 +912,7 @@ out[...] = tile[tx][ty];
                                     <div>
                                         <div class="flex justify-between mb-1">
                                             <span class="text-sm text-gray-600">1000 kernels</span>
-                                            <span class="text-sm font-semibold nv-green">~500x faster</span>
+                                            <span class="text-sm font-semibold text-green-700">~500x faster</span>
                                         </div>
                                         <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
                                             <div class="h-full bg-green-500 rounded-full" style="width: 100%"></div>
@@ -972,12 +964,6 @@ out[...] = tile[tx][ty];
                 </div>
             </section>
         </main>
-
-        <footer class="text-center mt-12 pt-8 border-t border-slate-200 text-sm text-slate-500">
-            <p>This guide is based on NVIDIA's official CUDA samples and documentation.</p>
-            <p>Source: <a href="https://github.com/NVIDIA/cuda-samples/tree/master/Samples/6_Performance" target="_blank" rel="noopener noreferrer" class="nv-green hover:underline">NVIDIA cuda-samples/6_Performance</a></p>
-            <p class="mt-2">© 2025 AI Performance Guide. For educational purposes.</p>
-        </footer>
     </div>
 
     <script>

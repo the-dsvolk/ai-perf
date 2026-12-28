@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="perf">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,6 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <!-- Application Structure Plan:
         The application is structured as a single-page dashboard.
         1. Header: Title and introduction.
@@ -22,9 +25,6 @@
         - Component Data (Size, BW, Latency) -> Goal: Compare/Inform/Explore -> Viz: Bar Charts (Log/Linear selectable for Size/BW, Log for Latency, Datalabels adjusted for clarity), Details Panel, Table Row -> Interaction: Highlight on select, Scale type select, Tooltip -> Justification: Flexible data visualization, direct value display to the right of bars, contextual details -> Library/Method: Chart.js, chartjs-plugin-datalabels, HTML+JS
     -->
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
         .chart-container {
             position: relative;
             width: 100%;
@@ -48,14 +48,14 @@
         }
         .table-sortable th:hover {
             cursor: pointer;
-            background-color: #fed7aa; /* amber-300 */
+            background-color: var(--accent-soft);
         }
         .highlighted-row {
-            background-color: #fdba74; /* orange-300 */
+            background-color: rgb(var(--accent-rgb) / 0.18);
             font-weight: bold;
         }
         .tooltip-custom {
-            background-color: rgba(0,0,0,0.8);
+            background-color: rgba(28,28,30,0.85);
             color: white;
             padding: 8px;
             border-radius: 4px;
@@ -66,99 +66,97 @@
             display: block;
             font-size: 0.8rem; /* Slightly smaller for subtitle */
             font-weight: normal;
-            color: #a16207; /* amber-700, slightly muted */
+            color: var(--muted);
         }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
-<body class="bg-orange-50 text-stone-800">
+<body class="antialiased">
 
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
-        <header class="text-center mb-8">
-            <h1 class="text-3xl sm:text-4xl font-bold text-orange-700 mb-2">Modern AI Infrastructure: Performance Landscape</h1>
-            <p class="text-stone-600 text-sm sm:text-base max-w-3xl mx-auto">
+    <div class="max-w-7xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>Modern AI Infrastructure: Performance Landscape</h1>
+            <p class="page-subtitle">
                 Explore the typical performance characteristics (size, bandwidth, latency) of key components in modern Artificial Intelligence (AI) hardware stacks. Understanding these metrics is crucial for designing efficient AI systems. Interact with the charts and table below to compare different components.
             </p>
         </header>
 
-        <section id="controls" class="mb-8 p-6 bg-white rounded-lg shadow-md">
-            <h2 class="text-xl font-semibold text-orange-700 mb-3">Explore Components & Chart Settings</h2>
+        <section id="controls" class="mb-8 p-6 ui-card">
+            <h2 class="text-xl font-semibold text-ink mb-3">Explore Components & Chart Settings</h2>
             <div class="grid grid-cols-1 gap-4"> <div>
-                    <label for="componentSelect" class="block text-sm font-medium text-stone-700 mb-1">Highlight Component:</label>
-                    <select id="componentSelect" class="w-full p-2 border border-orange-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 text-sm">
+                    <label for="componentSelect" class="block text-sm font-medium text-slate-700 mb-1">Highlight Component:</label>
+                    <select id="componentSelect" class="w-full p-2 border border-hair rounded-md shadow-sm focus:ring-accent focus:border-accent text-sm">
                         <option value="">-- Select a Component --</option>
                     </select>
                 </div>
                 <div>
-                    <label for="scaleTypeSelect" class="block text-sm font-medium text-stone-700 mb-1">Chart Scale Type (Size & Bandwidth):</label>
-                    <select id="scaleTypeSelect" class="w-full p-2 border border-orange-300 rounded-md shadow-sm focus:ring-teal-500 focus:border-teal-500 text-sm">
+                    <label for="scaleTypeSelect" class="block text-sm font-medium text-slate-700 mb-1">Chart Scale Type (Size & Bandwidth):</label>
+                    <select id="scaleTypeSelect" class="w-full p-2 border border-hair rounded-md shadow-sm focus:ring-accent focus:border-accent text-sm">
                         <option value="log">Logarithmic Scale</option>
                         <option value="linear">Linear Scale</option>
                     </select>
                 </div>
             </div>
-             <p class="text-xs text-stone-500 mt-3">Select a component to highlight it. Use the scale type selector to change how Size and Bandwidth data are displayed. Latency chart always uses a logarithmic scale.</p>
+             <p class="text-xs text-muted mt-3">Select a component to highlight it. Use the scale type selector to change how Size and Bandwidth data are displayed. Latency chart always uses a logarithmic scale.</p>
         </section>
 
         <section id="charts" class="mb-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="bg-white p-4 rounded-lg shadow-md">
-                <h3 id="sizeChartTitle" class="text-lg font-semibold text-orange-700 mb-2 text-center">Typical Size <span class="chart-title-scale">(Log Scale)</span></h3>
-                <p class="text-xs text-stone-500 mb-3 text-center">Storage capacity. Note: Not all components have a 'size' (e.g., interconnects).</p>
+                <h3 id="sizeChartTitle" class="text-lg font-semibold text-ink mb-2 text-center">Typical Size <span class="chart-title-scale">(Log Scale)</span></h3>
+                <p class="text-xs text-muted mb-3 text-center">Storage capacity. Note: Not all components have a 'size' (e.g., interconnects).</p>
                 <div class="chart-container">
                     <canvas id="sizeChart"></canvas>
                 </div>
             </div>
             <div class="bg-white p-4 rounded-lg shadow-md">
-                <h3 id="bandwidthChartTitle" class="text-lg font-semibold text-orange-700 mb-2 text-center">Typical Bandwidth <span class="chart-title-scale">(Log Scale)</span></h3>
-                 <p class="text-xs text-stone-500 mb-3 text-center">Rate of data transfer (higher is better).</p>
+                <h3 id="bandwidthChartTitle" class="text-lg font-semibold text-ink mb-2 text-center">Typical Bandwidth <span class="chart-title-scale">(Log Scale)</span></h3>
+                 <p class="text-xs text-muted mb-3 text-center">Rate of data transfer (higher is better).</p>
                 <div class="chart-container">
                     <canvas id="bandwidthChart"></canvas>
                 </div>
             </div>
             <div class="bg-white p-4 rounded-lg shadow-md">
-                <h3 id="latencyChartTitle" class="text-lg font-semibold text-orange-700 mb-2 text-center">Typical Latency <span class="chart-title-scale">(Log Scale)</span></h3>
-                <p class="text-xs text-stone-500 mb-3 text-center">Time delay to access data (lower is better).</p>
+                <h3 id="latencyChartTitle" class="text-lg font-semibold text-ink mb-2 text-center">Typical Latency <span class="chart-title-scale">(Log Scale)</span></h3>
+                <p class="text-xs text-muted mb-3 text-center">Time delay to access data (lower is better).</p>
                 <div class="chart-container">
                     <canvas id="latencyChart"></canvas>
                 </div>
             </div>
         </section>
 
-        <section id="componentDetails" class="mb-8 p-6 bg-white rounded-lg shadow-md min-h-[200px]">
-            <h2 class="text-xl font-semibold text-orange-700 mb-3">Component Details</h2>
-            <div id="detailsContent" class="text-stone-700">
+        <section id="componentDetails" class="mb-8 p-6 ui-card min-h-[200px]">
+            <h2 class="text-xl font-semibold text-ink mb-3">Component Details</h2>
+            <div id="detailsContent" class="text-slate-700">
                 <p class="italic">Select a component from the dropdown or table to see its details here.</p>
             </div>
         </section>
 
         <section id="dataTableSection" class="bg-white p-6 rounded-lg shadow-md overflow-x-auto">
-            <h2 class="text-xl font-semibold text-orange-700 mb-3">Comparative Data Table</h2>
-            <p class="text-stone-600 mb-4 text-sm">Click on a row to highlight the component in the charts and details panel. Click on table headers to sort.</p>
-            <table id="infraTable" class="min-w-full divide-y divide-orange-200 table-sortable text-sm">
-                <thead class="bg-orange-100">
+            <h2 class="text-xl font-semibold text-ink mb-3">Comparative Data Table</h2>
+            <p class="text-muted mb-4 text-sm">Click on a row to highlight the component in the charts and details panel. Click on table headers to sort.</p>
+            <table id="infraTable" class="min-w-full divide-y divide-hair table-sortable text-sm">
+                <thead class="bg-slate-50">
                     <tr>
-                        <th scope="col" class="px-4 py-2 text-left font-semibold text-orange-700" data-sort="name">Component Name</th>
-                        <th scope="col" class="px-4 py-2 text-left font-semibold text-orange-700" data-sort="size">Size</th>
-                        <th scope="col" class="px-4 py-2 text-left font-semibold text-orange-700" data-sort="bandwidth">Bandwidth (GB/s)</th>
-                        <th scope="col" class="px-4 py-2 text-left font-semibold text-orange-700" data-sort="latency">Latency (ns)</th>
+                        <th scope="col" class="px-4 py-2 text-left font-semibold text-ink" data-sort="name">Component Name</th>
+                        <th scope="col" class="px-4 py-2 text-left font-semibold text-ink" data-sort="size">Size</th>
+                        <th scope="col" class="px-4 py-2 text-left font-semibold text-ink" data-sort="bandwidth">Bandwidth (GB/s)</th>
+                        <th scope="col" class="px-4 py-2 text-left font-semibold text-ink" data-sort="latency">Latency (ns)</th>
                     </tr>
                 </thead>
-                <tbody id="infraTableBody" class="bg-white divide-y divide-orange-100">
+                <tbody id="infraTableBody" class="bg-white divide-y divide-hair">
                 </tbody>
             </table>
         </section>
 
-        <footer class="text-center mt-12 py-4 border-t border-orange-200">
-            <p class="text-xs text-stone-500">
+        <p class="text-xs text-muted text-center mt-6">
                 Data presented are typical or representative values for illustrative purposes and can vary significantly based on specific hardware, configuration, and workload.
                 This is a conceptual infographic SPA.
-            </p>
-        </footer>
+        </p>
     </div>
 
 <script>
+Chart.defaults.color = '#6E6E73';
+Chart.defaults.borderColor = '#E5E5EA';
+Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const infraData = [
     { name: "CPU L1 Cache/core", sizeBytes: 65536, bandwidthGBs: 2000, latencyNs: 1, category: "CPU Cache", icon: "💻", description: "Fastest memory cache integrated directly into each CPU core, holding frequently accessed data and instructions." },
     { name: "CPU L2 Cache/core", sizeBytes: 1048576, bandwidthGBs: 1000, latencyNs: 5, category: "CPU Cache", icon: "💻", description: "Slightly larger and slower than L1, shared by one or a few CPU cores, acts as a secondary buffer." },
@@ -182,11 +180,11 @@ let currentSortColumn = '';
 let currentSortDirection = 'asc';
 let currentScaleType = 'log'; // Default scale type for Size and Bandwidth
 
-const baseBarColor = 'rgba(251, 191, 36, 0.7)';
-const highlightBarColor = 'rgba(239, 68, 68, 0.9)';
-const baseBorderColor = 'rgba(251, 191, 36, 1)';
-const highlightBorderColor = 'rgba(239, 68, 68, 1)';
-const dataLabelColor = 'rgba(51, 51, 51, 0.85)';
+const baseBarColor = 'rgba(0, 122, 255, 0.65)';
+const highlightBarColor = 'rgba(255, 149, 0, 0.95)';
+const baseBorderColor = 'rgba(0, 122, 255, 1)';
+const highlightBorderColor = 'rgba(255, 149, 0, 1)';
+const dataLabelColor = '#3A3A3C';
 
 function formatSize(bytes) {
     if (bytes === null || bytes === undefined || bytes <= 0) return 'N/A';
@@ -310,7 +308,7 @@ function createChart(ctx, label, data, dataLabels, chartType = 'bar', isLog = fa
                 legend: { display: false },
                 tooltip: {
                     enabled: true,
-                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    backgroundColor: 'rgba(28,28,30,0.85)',
                     titleFont: { weight: 'bold' },
                     bodyFont: { size: 12 },
                     padding: 10,
@@ -437,7 +435,7 @@ function updateDetails(componentName) {
         detailsContent.innerHTML = `
             <div class="flex items-center mb-4">
                 <span class="text-3xl mr-3">${component.icon || '⚙️'}</span>
-                <h3 class="text-2xl font-semibold text-teal-600">${component.name}</h3>
+                <h3 class="text-2xl font-semibold text-ink">${component.name}</h3>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-4">
                 <div><strong>Category:</strong> ${component.category}</div>
@@ -459,7 +457,7 @@ function renderTable(dataToRender) {
 
     dataToRender.forEach(item => {
         const row = tableBody.insertRow();
-        row.className = 'hover:bg-orange-100 transition-colors duration-150 ease-in-out';
+        row.className = 'hover:bg-slate-50 transition-colors duration-150 ease-in-out';
         if (document.getElementById('componentSelect').value === item.name) {
             row.classList.add('highlighted-row');
         }
@@ -514,12 +512,12 @@ function sortTable(columnKey) {
 
 function updateSortIndicators() {
     document.querySelectorAll('#infraTable th').forEach(th => {
-        th.classList.remove('bg-amber-300');
+        th.classList.remove('bg-accent-soft');
         const indicator = th.querySelector('.sort-indicator');
         if (indicator) indicator.remove();
 
         if (th.dataset.sort === currentSortColumn) {
-            th.classList.add('bg-amber-300');
+            th.classList.add('bg-accent-soft');
             const newIndicator = document.createElement('span');
             newIndicator.className = 'sort-indicator ml-1';
             newIndicator.textContent = currentSortDirection === 'asc' ? '▲' : '▼';

@@ -1,10 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="perf">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>B200 System Topology Explorer</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <!-- 
         Chosen Palette: Calm Neutrals
         Application Structure Plan: The SPA is designed as a single-page dashboard for clear information presentation. The core is a static topology matrix. Below the matrix, a clear, always-visible legend explains the connection types. This is supported by a visual system architecture diagram. This structure was chosen for directness and clarity, removing interactive elements in favor of an immediate, easy-to-read layout, as requested.
@@ -14,30 +17,22 @@
         - System Diagram: Report Info -> NUMA node and GPU/NIC grouping. Goal -> Visualize Relationships. Viz/Method -> Static diagram built with HTML divs and Tailwind CSS. Justification -> Provides an immediate, high-level mental model of the server architecture.
         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
     -->
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f7f4;
-            color: #4a4a4a;
-        }
-    </style>
 </head>
 <body class="antialiased">
-    <div class="container mx-auto p-4 md:p-8">
-        <header class="text-center mb-10">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-800">B200 System Topology Explorer</h1>
-            <p class="text-lg text-gray-600 mt-2">A high-performance server architecture overview.</p>
+    <div class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>B200 System Topology Explorer</h1>
+            <p class="page-subtitle">A high-performance server architecture overview.</p>
         </header>
 
         <main class="space-y-8">
             <!-- Connectivity Matrix & Legend -->
-            <section class="bg-white p-6 rounded-2xl shadow-lg">
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Connectivity Matrix</h2>
-                <p class="mb-6 text-gray-600">This matrix shows the connection type between each component in the system. Refer to the legend below for definitions.</p>
+            <section class="ui-card">
+                <h2 class="text-2xl font-bold mb-4">Connectivity Matrix</h2>
+                <p class="mb-6 text-muted">This matrix shows the connection type between each component in the system. Refer to the legend below for definitions.</p>
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm text-center">
-                        <thead class="bg-gray-100">
+                        <thead class="bg-slate-50 border-b border-hair">
                             <tr>
                                 <th class="p-2 font-semibold"></th>
                                 <th class="p-2 font-semibold">GPU0</th>
@@ -55,9 +50,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU0</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                            <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU0</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
@@ -70,10 +65,10 @@
                                 <td class="p-2 bg-cyan-100 font-mono">NODE</td>
                                 <td class="p-2 bg-cyan-100 font-mono">NODE</td>
                             </tr>
-                            <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU1</td>
+                            <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU1</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
@@ -85,11 +80,11 @@
                                 <td class="p-2 bg-cyan-100 font-mono">NODE</td>
                                 <td class="p-2 bg-cyan-100 font-mono">NODE</td>
                             </tr>
-                            <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU2</td>
+                            <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU2</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
@@ -100,12 +95,12 @@
                                 <td class="p-2 bg-blue-100 font-mono">PIX</td>
                                 <td class="p-2 bg-blue-100 font-mono">PIX</td>
                             </tr>
-                            <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU3</td>
+                            <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU3</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
@@ -115,13 +110,13 @@
                                 <td class="p-2 bg-blue-100 font-mono">PIX</td>
                                 <td class="p-2 bg-blue-100 font-mono">PIX</td>
                             </tr>
-                             <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU4</td>
+                             <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU4</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
@@ -130,14 +125,14 @@
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                             </tr>
-                             <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU5</td>
+                             <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU5</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
@@ -145,15 +140,15 @@
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                             </tr>
-                             <tr class="border-b">
-                                <td class="p-2 font-bold bg-gray-100">GPU6</td>
+                             <tr class="border-b border-hair">
+                                <td class="p-2 font-bold bg-slate-50">GPU6</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
@@ -161,7 +156,7 @@
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                             </tr>
                             <tr>
-                                <td class="p-2 font-bold bg-gray-100">GPU7</td>
+                                <td class="p-2 font-bold bg-slate-50">GPU7</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
@@ -169,7 +164,7 @@
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
                                 <td class="p-2 bg-green-100 font-mono">NV18</td>
-                                <td class="p-2 bg-gray-700 text-white font-mono">X</td>
+                                <td class="p-2 bg-slate-200 text-muted font-mono">X</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
                                 <td class="p-2 bg-red-100 font-mono">SYS</td>
@@ -179,8 +174,8 @@
                     </table>
                 </div>
                 <!-- Legend -->
-                <div class="mt-8 border-t pt-6">
-                    <h3 class="text-xl font-bold text-gray-800 mb-4">Connection Legend</h3>
+                <div class="mt-8 border-t border-hair pt-6">
+                    <h3 class="text-xl font-bold mb-4">Connection Legend</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="p-3 bg-green-100 rounded-lg">
                             <h4 class="font-bold text-green-800">NV18 (NVLink)</h4>
@@ -203,14 +198,14 @@
             </section>
 
             <!-- System Architecture Diagram -->
-            <section class="bg-white p-6 rounded-2xl shadow-lg">
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">System Architecture</h2>
-                <p class="mb-6 text-gray-600">The server is built around two main CPU complexes, called NUMA nodes. This diagram shows how GPUs and Network Interface Cards (NICs) are grouped within these nodes. All GPUs are interconnected via a high-speed NVLink mesh.</p>
+            <section class="ui-card">
+                <h2 class="text-2xl font-bold mb-4">System Architecture</h2>
+                <p class="mb-6 text-muted">The server is built around two main CPU complexes, called NUMA nodes. This diagram shows how GPUs and Network Interface Cards (NICs) are grouped within these nodes. All GPUs are interconnected via a high-speed NVLink mesh.</p>
                 <div class="flex flex-col md:flex-row justify-around items-center space-y-8 md:space-y-0 md:space-x-8 mt-8 relative">
                     <!-- NUMA Node 0 -->
                     <div class="border-4 border-indigo-300 border-dashed rounded-2xl p-6 w-full md:w-5/12 text-center">
                         <h3 class="text-xl font-bold text-indigo-800 mb-4">NUMA Node 0</h3>
-                        <p class="text-sm text-gray-500 mb-4">CPU Cores: 0-55, 112-167</p>
+                        <p class="text-sm text-muted mb-4">CPU Cores: 0-55, 112-167</p>
                         <div class="grid grid-cols-2 gap-4 mb-4">
                             <div class="gpu-node bg-indigo-500 text-white p-4 rounded-lg shadow-md font-bold">GPU0</div>
                             <div class="gpu-node bg-indigo-500 text-white p-4 rounded-lg shadow-md font-bold">GPU1</div>
@@ -225,14 +220,14 @@
                         </div>
                     </div>
                     <!-- Connection Text -->
-                     <div class="text-gray-500 font-semibold text-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-f8f7f4 px-2">
+                     <div class="text-muted font-semibold text-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-2">
                         <span class="text-3xl">↔</span> <br> NVLink & System Fabric
                     </div>
 
                     <!-- NUMA Node 1 -->
                     <div class="border-4 border-amber-300 border-dashed rounded-2xl p-6 w-full md:w-5/12 text-center">
                         <h3 class="text-xl font-bold text-amber-800 mb-4">NUMA Node 1</h3>
-                        <p class="text-sm text-gray-500 mb-4">CPU Cores: 56-111, 168-223</p>
+                        <p class="text-sm text-muted mb-4">CPU Cores: 56-111, 168-223</p>
                         <div class="grid grid-cols-2 gap-4 mb-4">
                             <div class="gpu-node bg-amber-500 text-white p-4 rounded-lg shadow-md font-bold">GPU4</div>
                             <div class="gpu-node bg-amber-500 text-white p-4 rounded-lg shadow-md font-bold">GPU5</div>

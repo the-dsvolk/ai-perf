@@ -1,18 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="infra">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>High-Speed Interconnects: Powering AI & HPC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #EDF6F9; /* Very light blue, derived for page background */
-            color: #073B4C; /* Dark blue for text */
-        }
         .chart-container {
             position: relative;
             width: 100%;
@@ -31,25 +28,25 @@
             font-size: 2.25rem; /* 36px */
             line-height: 2.5rem; /* 40px */
             font-weight: 700;
-            color: #0077B6; /* Primary blue */
+            color: var(--text);
             margin-bottom: 1.5rem; /* mb-6 */
             text-align: center;
         }
         .card {
-            background-color: white;
-            border-radius: 0.5rem; /* rounded-lg */
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+            background-color: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
             padding: 1.5rem; /* p-6 */
             margin-bottom: 1.5rem; /* mb-6 */
         }
         .stat-number {
             font-size: 2.5rem;
             font-weight: 700;
-            color: #0077B6;
+            color: var(--accent-strong);
         }
         .flowchart-node {
-            background-color: #CAF0F8;
-            border: 2px solid #00B4D8;
+            background-color: var(--accent-soft);
+            border: 2px solid var(--accent);
             padding: 1rem;
             border-radius: 0.5rem;
             text-align: center;
@@ -60,11 +57,11 @@
             align-items: center;
             justify-content: center;
             font-size: 1.5rem;
-            color: #0077B6;
+            color: var(--accent);
             margin: 0.5rem 0;
         }
         .tooltip-custom {
-            background: rgba(0,0,0,0.7);
+            background: rgba(28,28,30,0.85);
             color: white;
             padding: 5px;
             border-radius: 3px;
@@ -74,14 +71,11 @@
 </head>
 <body class="antialiased">
 
-    <header class="bg-[#0077B6] text-white py-8 shadow-lg">
-        <div class="container mx-auto px-6 text-center">
-            <h1 class="text-4xl md:text-5xl font-bold leading-tight">High-Speed Interconnects</h1>
-            <p class="text-xl md:text-2xl mt-2">Powering the Future of Artificial Intelligence and High-Performance Computing</p>
-        </div>
-    </header>
-
-    <main class="container mx-auto px-6 py-8">
+    <main class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>High-Speed Interconnects</h1>
+            <p class="page-subtitle">Powering the Future of Artificial Intelligence and High-Performance Computing</p>
+        </header>
 
         <section id="need-for-speed" class="mb-12">
             <h2 class="section-title">The Imperative for Speed</h2>
@@ -103,11 +97,11 @@
                 </p>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-[#90E0EF]">
+                        <thead class="bg-slate-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-[#073B4C] uppercase tracking-wider">Technology (Latest Gen.)</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-[#073B4C] uppercase tracking-wider">Max. Bidirectional Bandwidth</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-[#073B4C] uppercase tracking-wider">Typical Low End-to-End Latency</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-ink uppercase tracking-wider">Technology (Latest Gen.)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-ink uppercase tracking-wider">Max. Bidirectional Bandwidth</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-ink uppercase tracking-wider">Typical Low End-to-End Latency</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -142,14 +136,14 @@
             <h2 class="section-title">Bandwidth Evolution & Projections</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div class="card">
-                    <h3 class="text-xl font-semibold mb-4 text-center text-[#0077B6]">PCIe Bidirectional Bandwidth Growth (x16 Slot)</h3>
+                    <h3 class="text-xl font-semibold mb-4 text-center text-ink">PCIe Bidirectional Bandwidth Growth (x16 Slot)</h3>
                     <p class="text-sm text-gray-700 mb-2 text-center">Illustrating the doubling of bandwidth with each PCIe generation, crucial for general peripheral and accelerator connectivity.</p>
                     <div class="chart-container">
                         <canvas id="pcieBandwidthChart"></canvas>
                     </div>
                 </div>
                 <div class="card">
-                    <h3 class="text-xl font-semibold mb-4 text-center text-[#0077B6]">Peak Bidirectional Bandwidth Comparison (Latest Generations)</h3>
+                    <h3 class="text-xl font-semibold mb-4 text-center text-ink">Peak Bidirectional Bandwidth Comparison (Latest Generations)</h3>
                      <p class="text-sm text-gray-700 mb-2 text-center">Comparing the maximum achievable bidirectional bandwidth across the leading edge of these interconnect technologies.</p>
                     <div class="chart-container">
                         <canvas id="maxBandwidthComparisonChart"></canvas>
@@ -161,7 +155,7 @@
         <section id="latency-imperative" class="mb-12">
             <h2 class="section-title">The Latency Imperative</h2>
             <div class="card">
-                <h3 class="text-xl font-semibold mb-4 text-center text-[#0077B6]">Typical Low-End Latency Comparison</h3>
+                <h3 class="text-xl font-semibold mb-4 text-center text-ink">Typical Low-End Latency Comparison</h3>
                 <p class="text-sm text-gray-700 mb-6 text-center">Lower latency is critical for applications with frequent, small data exchanges. This chart shows typical *lowest reported* end-to-end latencies. Actuals vary.</p>
                 <div class="chart-container">
                     <canvas id="latencyComparisonChart"></canvas>
@@ -184,56 +178,56 @@
             <h2 class="section-title">Technology Deep Dive & Use Cases</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div class="card flex flex-col">
-                    <h3 class="text-2xl font-bold mb-3 text-[#0077B6]">PCI Express (PCIe)</h3>
+                    <h3 class="text-2xl font-bold mb-3 text-ink">PCI Express (PCIe)</h3>
                     <p class="stat-number mb-2">~512 <span class="text-lg">GB/s</span></p>
                     <p class="text-sm text-gray-500 mb-3">(PCIe 7.0 x16 Bidirectional)</p>
-                    <h4 class="font-semibold mt-2 mb-1 text-[#00B4D8]">Primary Use Cases:</h4>
+                    <h4 class="font-semibold mt-2 mb-1 text-accent-strong">Primary Use Cases:</h4>
                     <ul class="list-disc list-inside text-sm space-y-1 text-gray-700 flex-grow">
                         <li>GPUs (Graphics & Compute) 🎮</li>
                         <li>NVMe SSDs (High-Speed Storage) 💾</li>
                         <li>Network Interface Cards (NICs) 🌐</li>
                         <li>General Peripherals & Accelerators</li>
                     </ul>
-                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-[#073B4C]">Defining Trait: Universal peripheral interconnect, CPU-mediated.</p>
+                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-ink">Defining Trait: Universal peripheral interconnect, CPU-mediated.</p>
                 </div>
                 <div class="card flex flex-col">
-                    <h3 class="text-2xl font-bold mb-3 text-[#0077B6]">NVIDIA NVLink</h3>
+                    <h3 class="text-2xl font-bold mb-3 text-ink">NVIDIA NVLink</h3>
                     <p class="stat-number mb-2">1.8 <span class="text-lg">TB/s</span></p>
                     <p class="text-sm text-gray-500 mb-3">(NVLink 5.0 per GPU Bidirectional)</p>
-                    <h4 class="font-semibold mt-2 mb-1 text-[#00B4D8]">Primary Use Cases:</h4>
+                    <h4 class="font-semibold mt-2 mb-1 text-accent-strong">Primary Use Cases:</h4>
                     <ul class="list-disc list-inside text-sm space-y-1 text-gray-700 flex-grow">
                         <li>GPU-to-GPU Communication (NVIDIA) 🔗</li>
                         <li>Large-Scale AI Model Training 🧠</li>
                         <li>High-Performance Computing (HPC) 💻</li>
                         <li>Real-Time AI Inference</li>
                     </ul>
-                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-[#073B4C]">Defining Trait: Proprietary, direct, ultra-low latency GPU link.</p>
+                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-ink">Defining Trait: Proprietary, direct, ultra-low latency GPU link.</p>
                 </div>
                 <div class="card flex flex-col">
-                    <h3 class="text-2xl font-bold mb-3 text-[#0077B6]">InfiniBand (IB)</h3>
+                    <h3 class="text-2xl font-bold mb-3 text-ink">InfiniBand (IB)</h3>
                     <p class="stat-number mb-2">~200 <span class="text-lg">GB/s</span></p>
                     <p class="text-sm text-gray-500 mb-3">(XDR 4x Port Bidirectional)</p>
-                    <h4 class="font-semibold mt-2 mb-1 text-[#00B4D8]">Primary Use Cases:</h4>
+                    <h4 class="font-semibold mt-2 mb-1 text-accent-strong">Primary Use Cases:</h4>
                     <ul class="list-disc list-inside text-sm space-y-1 text-gray-700 flex-grow">
                         <li>HPC System Fabric ⚙️</li>
                         <li>Large AI Training Clusters</li>
                         <li>Low-Latency RDMA Applications</li>
                         <li>Scalable Supercomputing</li>
                     </ul>
-                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-[#073B4C]">Defining Trait: Native RDMA, very low latency, HPC-focused fabric.</p>
+                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-ink">Defining Trait: Native RDMA, very low latency, HPC-focused fabric.</p>
                 </div>
                 <div class="card flex flex-col">
-                    <h3 class="text-2xl font-bold mb-3 text-[#0077B6]">RoCEv2</h3>
+                    <h3 class="text-2xl font-bold mb-3 text-ink">RoCEv2</h3>
                     <p class="stat-number mb-2">~200 <span class="text-lg">GB/s</span></p>
                     <p class="text-sm text-gray-500 mb-3">(800GbE Port Bidirectional)</p>
-                    <h4 class="font-semibold mt-2 mb-1 text-[#00B4D8]">Primary Use Cases:</h4>
+                    <h4 class="font-semibold mt-2 mb-1 text-accent-strong">Primary Use Cases:</h4>
                     <ul class="list-disc list-inside text-sm space-y-1 text-gray-700 flex-grow">
                         <li>Data Center Networking 🏢</li>
                         <li>AI/ML over Ethernet</li>
                         <li>Storage Area Networks (SANs)</li>
                         <li>Hyperscale Deployments</li>
                     </ul>
-                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-[#073B4C]">Defining Trait: RDMA over Converged Ethernet, requires lossless fabric.</p>
+                    <p class="mt-4 pt-2 border-t border-gray-200 text-sm font-semibold text-ink">Defining Trait: RDMA over Converged Ethernet, requires lossless fabric.</p>
                 </div>
             </div>
         </section>
@@ -246,23 +240,23 @@
                 </p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center mb-6">
                     <div class="text-center">
-                        <h4 class="font-semibold text-lg mb-2 text-[#00B4D8]">NRZ (Non-Return-to-Zero)</h4>
+                        <h4 class="font-semibold text-lg mb-2 text-accent-strong">NRZ (Non-Return-to-Zero)</h4>
                         <div class="bg-gray-100 p-4 rounded-lg">
-                            <div class="h-16 border-2 border-[#0077B6] relative">
-                                <div class="absolute left-0 w-1/4 h-1/2 bottom-0 bg-[#90E0EF]"></div>
-                                <div class="absolute left-1/4 w-1/4 h-full top-0 bg-[#90E0EF]"></div>
-                                <div class="absolute left-2/4 w-1/4 h-1/2 bottom-0 bg-[#90E0EF]"></div>
-                                <div class="absolute left-3/4 w-1/4 h-full top-0 bg-[#90E0EF]"></div>
+                            <div class="h-16 border-2 border-accent relative">
+                                <div class="absolute left-0 w-1/4 h-1/2 bottom-0 bg-accent/50"></div>
+                                <div class="absolute left-1/4 w-1/4 h-full top-0 bg-accent/50"></div>
+                                <div class="absolute left-2/4 w-1/4 h-1/2 bottom-0 bg-accent/50"></div>
+                                <div class="absolute left-3/4 w-1/4 h-full top-0 bg-accent/50"></div>
                                 <span class="absolute -bottom-6 left-0 right-0 text-sm text-gray-600">2 Signal Levels (0 or 1)</span>
                             </div>
                         </div>
                         <p class="mt-2 text-sm text-gray-700">1 bit per symbol</p>
                     </div>
                     <div class="text-center">
-                        <h4 class="font-semibold text-lg mb-2 text-[#00B4D8]">PAM4 (Pulse Amplitude Modulation 4-level)</h4>
+                        <h4 class="font-semibold text-lg mb-2 text-accent-strong">PAM4 (Pulse Amplitude Modulation 4-level)</h4>
                         <div class="bg-gray-100 p-4 rounded-lg">
-                             <div class="h-16 border-2 border-[#0077B6] relative">
-                                <div class="absolute left-0 w-1/4 h-1/4 bottom-0 bg-[#ADE8F4]"></div> <div class="absolute left-1/4 w-1/4 h-2/4 bottom-0 bg-[#90E0EF]"></div> <div class="absolute left-2/4 w-1/4 h-3/4 bottom-0 bg-[#00B4D8]"></div> <div class="absolute left-3/4 w-1/4 h-full bottom-0 bg-[#0077B6]"></div>   <span class="absolute -bottom-6 left-0 right-0 text-sm text-gray-600">4 Signal Levels (00, 01, 10, or 11)</span>
+                             <div class="h-16 border-2 border-accent relative">
+                                <div class="absolute left-0 w-1/4 h-1/4 bottom-0 bg-accent/25"></div> <div class="absolute left-1/4 w-1/4 h-2/4 bottom-0 bg-accent/50"></div> <div class="absolute left-2/4 w-1/4 h-3/4 bottom-0 bg-accent/75"></div> <div class="absolute left-3/4 w-1/4 h-full bottom-0 bg-accent"></div>   <span class="absolute -bottom-6 left-0 right-0 text-sm text-gray-600">4 Signal Levels (00, 01, 10, or 11)</span>
                             </div>
                         </div>
                         <p class="mt-2 text-sm text-gray-700">2 bits per symbol = Double Data Rate</p>
@@ -271,7 +265,7 @@
                 <p class="text-md leading-relaxed">
                     While PAM4 enables significant bandwidth increases, it introduces complexities like higher signal-to-noise ratio (SNR) requirements and the need for Forward Error Correction (FEC).
                 </p>
-                <h4 class="font-semibold mt-4 mb-2 text-[#00B4D8]">Key Adopters of PAM4:</h4>
+                <h4 class="font-semibold mt-4 mb-2 text-accent-strong">Key Adopters of PAM4:</h4>
                 <ul class="list-disc list-inside text-gray-700">
                     <li>PCIe 6.0 and newer generations</li>
                     <li>InfiniBand HDR, NDR, and XDR</li>
@@ -287,35 +281,35 @@
                     The optimal interconnect depends heavily on specific application needs, scale, budget, and existing infrastructure. Here's a simplified guide:
                 </p>
                 <div class="space-y-4 md:space-y-0 md:flex md:flex-col md:items-center">
-                    <div class="flowchart-node shadow-lg"><strong>Primary Need?</strong></div>
+                    <div class="flowchart-node shadow-sm"><strong>Primary Need?</strong></div>
                     
                     <div class="md:flex md:justify-around w-full">
                         <div class="flex flex-col items-center my-4 md:my-0">
                             <div class="flowchart-arrow">↓</div>
                             <div class="flowchart-node">Universal Peripheral? <br/> (SSDs, NICs, single GPU)</div>
                             <div class="flowchart-arrow">↓</div>
-                            <div class="flowchart-node bg-[#ADE8F4] text-[#073B4C] font-semibold">➡️ PCIe</div>
+                            <div class="flowchart-node bg-accent-strong text-white font-semibold">➡️ PCIe</div>
                         </div>
 
                         <div class="flex flex-col items-center my-4 md:my-0">
                              <div class="flowchart-arrow">↓</div>
                             <div class="flowchart-node">Max NVIDIA GPU-to-GPU? <br/> (Large AI Models)</div>
                             <div class="flowchart-arrow">↓</div>
-                            <div class="flowchart-node bg-[#ADE8F4] text-[#073B4C] font-semibold">➡️ NVLink</div>
+                            <div class="flowchart-node bg-accent-strong text-white font-semibold">➡️ NVLink</div>
                         </div>
                         
                         <div class="flex flex-col items-center my-4 md:my-0">
                             <div class="flowchart-arrow">↓</div>
                             <div class="flowchart-node">Lowest Latency RDMA Fabric? <br/> (HPC, Specialized AI)</div>
                             <div class="flowchart-arrow">↓</div>
-                            <div class="flowchart-node bg-[#ADE8F4] text-[#073B4C] font-semibold">➡️ InfiniBand</div>
+                            <div class="flowchart-node bg-accent-strong text-white font-semibold">➡️ InfiniBand</div>
                         </div>
 
                         <div class="flex flex-col items-center my-4 md:my-0">
                             <div class="flowchart-arrow">↓</div>
                             <div class="flowchart-node">RDMA over Ethernet? <br/> (Data Centers, Hyperscale)</div>
                             <div class="flowchart-arrow">↓</div>
-                            <div class="flowchart-node bg-[#ADE8F4] text-[#073B4C] font-semibold">➡️ RoCEv2</div>
+                            <div class="flowchart-node bg-accent-strong text-white font-semibold">➡️ RoCEv2</div>
                         </div>
                     </div>
                 </div>
@@ -341,22 +335,23 @@
                 </div>
             </div>
         </section>
+        <section class="ui-card mt-6 text-sm text-muted">
+            <h2 class="text-base font-semibold text-ink mb-2">Sources</h2>
+            <p>Data derived from "A Comparative Analysis of High-Speed Interconnect Technologies".</p>
+            <p class="mt-1">This infographic is for illustrative purposes. Always consult detailed specifications for design decisions.</p>
+        </section>
     </main>
 
-    <footer class="bg-[#073B4C] text-[#CAF0F8] py-8 mt-12">
-        <div class="container mx-auto px-6 text-center">
-            <p class="text-sm">&copy; 2025 High-Speed Interconnect Analysis. Data derived from "A Comparative Analysis of High-Speed Interconnect Technologies".</p>
-            <p class="text-xs mt-1">This infographic is for illustrative purposes. Always consult detailed specifications for design decisions.</p>
-        </div>
-    </footer>
-
     <script>
+        Chart.defaults.color = '#6E6E73';
+        Chart.defaults.borderColor = '#E5E5EA';
+        Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
         const CHART_COLORS = {
-            primary: '#0077B6',    // Main Blue
-            secondary: '#00B4D8',  // Lighter Blue
-            tertiary: '#90E0EF',   // Even Lighter Blue
-            accent: '#ADE8F4',     // Lightest Blue/Accent
-            text: '#073B4C'        // Dark Blue for labels
+            primary: '#007AFF',    // PCIe
+            secondary: '#34C759',  // NVLink
+            tertiary: '#FF9500',   // InfiniBand
+            accent: '#AF52DE',     // RoCEv2
+            text: '#6E6E73'        // labels
         };
 
         // Helper function to wrap labels
@@ -403,9 +398,9 @@
                     callbacks: {
                         title: tooltipTitleCallback
                     },
-                    backgroundColor: 'rgba(7,59,76,0.9)', // Dark blue, slightly transparent
-                    titleColor: '#CAF0F8',
-                    bodyColor: '#EDF6F9',
+                    backgroundColor: 'rgba(28,28,30,0.85)',
+                    titleColor: '#FFFFFF',
+                    bodyColor: '#FFFFFF',
                     padding: 10,
                     cornerRadius: 4,
                     titleFont: { weight: 'bold' },
@@ -418,7 +413,7 @@
                         font: { size: 10 }
                     },
                     grid: {
-                        color: 'rgba(0, 119, 182, 0.1)' // Lighter grid lines
+                        color: '#E5E5EA'
                     }
                 },
                 y: {
@@ -426,7 +421,7 @@
                         color: CHART_COLORS.text
                     },
                     grid: {
-                        color: 'rgba(0, 119, 182, 0.1)'
+                        color: '#E5E5EA'
                     },
                     beginAtZero: true
                 }
@@ -443,7 +438,7 @@
                     label: 'Bidirectional Bandwidth (GB/s)',
                     data: [64, 128, 256, 512],
                     borderColor: CHART_COLORS.primary,
-                    backgroundColor: 'rgba(0, 119, 182, 0.2)', // Primary with alpha
+                    backgroundColor: 'rgba(0, 122, 255, 0.15)',
                     fill: true,
                     tension: 0.1
                 }]
@@ -461,7 +456,7 @@
                     label: 'Max Bidirectional Bandwidth (GB/s)',
                     data: [512, 1800, 200, 200], // NVLink is 1.8TB/s = 1800 GB/s
                     backgroundColor: [CHART_COLORS.primary, CHART_COLORS.secondary, CHART_COLORS.tertiary, CHART_COLORS.accent],
-                    borderColor: CHART_COLORS.text,
+                    borderColor: '#FFFFFF',
                     borderWidth: 1
                 }]
             },
@@ -483,7 +478,7 @@
                     label: 'Typical Low End-to-End Latency (µs) - Lower is Better',
                     data: [0.1, 0.05, 0.5, 1.0], // PCIe <100ns=0.1µs, NVLink <50ns=0.05µs, IB <0.5µs, RoCE <1µs (simplified for chart)
                     backgroundColor: [CHART_COLORS.primary, CHART_COLORS.secondary, CHART_COLORS.tertiary, CHART_COLORS.accent],
-                    borderColor: CHART_COLORS.text,
+                    borderColor: '#FFFFFF',
                     borderWidth: 1
                 }]
             },

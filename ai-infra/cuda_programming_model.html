@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="cuda">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,25 +11,20 @@
         - Report Info (CUDA Common Practice): Host/Device memory allocation, data transfers, kernel launch sequence. Goal: Illustrate typical CUDA application workflow and provide memory management code examples. Viz: New tab 'Memory Management' with syntax-highlighted C++ code for cudaMalloc, cudaMemcpy, cudaFree; New HTML/Tailwind diagram illustrating Host-Device interaction flow. Interaction: Tabs for content. Justification: Provides practical code for fundamental memory operations and a visual summary of the application lifecycle. Library: Vanilla JS + Tailwind for diagram/tabs.
     -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8f9fa; /* Light gray background */
-            color: #212529; /* Dark gray text */
-        }
-        .nv-green { color: #76B900; } /* NVIDIA Green */
-        .accent-nv-green { accent-color: #76B900; }
+        .nv-green { color: var(--accent-strong); }
+        .accent-nv-green { accent-color: var(--accent); }
         .tab {
             transition: all 0.2s ease-in-out;
             padding-bottom: 0.5rem;
             border-bottom: 2px solid transparent;
         }
         .tab.active {
-            border-bottom-color: #76B900;
-            color: #76B900;
+            border-bottom-color: var(--accent);
+            color: var(--accent-strong);
             font-weight: 600;
         }
         .thread-vis {
@@ -46,33 +41,35 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .code-block {
-            background-color: #2d3748; /* Dark blue-gray for code blocks */
-            color: #e2e8f0; /* Light gray text for code */
+            background-color: #F5F5F7;
+            color: #1C1C1E;
+            border: 1px solid var(--hair);
             padding: 1rem;
-            border-radius: 0.5rem;
-            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+            border-radius: 12px;
+            font-family: var(--mono);
             white-space: pre-wrap;
-            font-size: 0.875rem; /* 14px */
+            font-size: 0.875rem;
             line-height: 1.5;
             overflow-x: auto;
         }
-        .code-block .comment { color: #66c2a5; } 
-        .code-block .keyword { color: #fc8d62; } 
-        .code-block .type { color: #8da0cb; }    
-        .code-block .function { color: #e78ac3; } 
-        .code-block .number { color: #a6d854; }  
-        .code-block .preprocessor { color: #ffd92f; } 
-        .code-block .string { color: #e5c07b; }
+        .code-block .comment { color: #6E6E73; }
+        .code-block .keyword { color: #AD3DA4; }
+        .code-block .type { color: #0B4F79; }
+        .code-block .function { color: #326D74; }
+        .code-block .number { color: #1C00CF; }
+        .code-block .preprocessor { color: #78492A; }
+        .code-block .string { color: #C41A16; }
+        .code-block .variable { color: #0F68A0; }
 
 
         .grid-diagram-container {
-            background-color: #e9ecef; 
-            border: 1px solid #ced4da; 
+            background-color: #F5F5F7;
+            border: 1px solid var(--hair);
             padding: 1rem;
             border-radius: 0.375rem; 
         }
         .grid-diagram-grid {
-            border: 2px solid #495057; 
+            border: 2px solid #AEAEB2;
             display: inline-grid; 
             grid-template-columns: repeat(3, minmax(0, 1fr)); 
             gap: 0.5rem; 
@@ -80,7 +77,7 @@
             background-color: #f8f9fa; 
         }
         .grid-diagram-block {
-            border: 1px solid #adb5bd; 
+            border: 1px solid #D1D1D6;
             background-color: #ffffff;
             padding: 0.25rem;
             text-align: center;
@@ -93,8 +90,8 @@
             justify-content: center;
         }
         .grid-diagram-block.highlighted-block {
-            border: 2px solid #76B900; 
-            background-color: #e6f7d0; 
+            border: 2px solid var(--accent);
+            background-color: var(--accent-soft);
             padding: 0.5rem; 
         }
         .grid-diagram-thread-grid {
@@ -104,7 +101,7 @@
             width: 100%;
         }
         .grid-diagram-thread {
-            border: 1px solid #dee2e6; 
+            border: 1px solid var(--hair);
             background-color: #f8f9fa;
             font-size: 0.625rem; 
             min-width: 20px;
@@ -115,25 +112,25 @@
         }
 
         .flow-chart-container {
-            background-color: #f1f5f9; /* Light slate */
+            background-color: #F5F5F7;
             padding: 1.5rem;
             border-radius: 0.5rem;
-            border: 1px solid #e2e8f0; /* Slate 200 */
+            border: 1px solid var(--hair);
         }
         .flow-step {
             background-color: #ffffff; /* White */
-            border: 1px solid #cbd5e1; /* Slate 300 */
+            border: 1px solid var(--hair);
             padding: 0.75rem 1rem;
             border-radius: 0.375rem; /* 6px */
             text-align: center;
             font-size: 0.875rem; /* 14px */
-            box-shadow: 0 1px 3px 0 rgba(0,0,0,0.1), 0 1px 2px 0 rgba(0,0,0,0.06);
+            box-shadow: var(--shadow);
         }
-        .flow-step.cpu { border-left: 4px solid #3b82f6; /* Blue 500 */ }
-        .flow-step.gpu { border-left: 4px solid #10b981; /* Emerald 500 */ }
+        .flow-step.cpu { border-left: 4px solid #007AFF; }
+        .flow-step.gpu { border-left: 4px solid #34C759; }
         .flow-arrow {
             font-size: 1.5rem; /* 24px */
-            color: #64748b; /* Slate 500 */
+            color: #8E8E93;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -142,13 +139,13 @@
     </style>
 </head>
 <body class="antialiased">
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
-        <header class="text-center mb-10">
-            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">CUDA Programming Model Explorer</h1>
-            <p class="mt-2 text-lg text-gray-600">An interactive guide to Grids, Blocks, Threads, Warps, and Memory.</p>
+    <div class="max-w-6xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>CUDA Programming Model Explorer</h1>
+            <p class="page-subtitle">An interactive guide to Grids, Blocks, Threads, Warps, and Memory.</p>
         </header>
 
-        <main class="bg-white rounded-xl shadow-xl p-6 md:p-8">
+        <main class="ui-card md:p-8">
             
             <section id="interactive-tool" class="mb-10">
                 <div class="bg-slate-50 rounded-lg p-6 border border-slate-200">
@@ -209,7 +206,7 @@
             </section>
             
             <section id="explanations" class="mt-12">
-                 <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">CUDA Concepts Explained</h2>
+                 <h2 class="text-2xl font-bold text-ink mb-6 text-center">CUDA Concepts Explained</h2>
                 <div class="border-b border-gray-200 mb-6">
                     <nav class="flex -mb-px flex-wrap space-x-4 sm:space-x-8 justify-center" aria-label="Tabs">
                         <button class="tab active" data-tab="hierarchy">Execution Hierarchy</button>
@@ -306,14 +303,14 @@
                         <h4 class="font-semibold text-slate-800 text-md mt-6 mb-3">Block Size vs. SM Limits Examples:</h4>
                         <p class="text-sm text-slate-600 mb-3">The table below shows how block size affects the maximum number of concurrent blocks per SM, constrained by both the warp limit (64) and the block limit (32).</p>
                         <div class="overflow-x-auto">
-                            <table class="min-w-full text-sm border border-slate-300 rounded-lg overflow-hidden">
-                                <thead class="bg-slate-200">
+                            <table class="min-w-full text-sm border border-slate-200 rounded-lg overflow-hidden">
+                                <thead class="bg-slate-50">
                                     <tr>
-                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-300">Block Size</th>
-                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-300">Warps/Block</th>
-                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-300">Max Blocks (warp limit)</th>
-                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-300">Max Blocks (block limit)</th>
-                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-300">Actual Max Blocks</th>
+                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-200">Block Size</th>
+                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-200">Warps/Block</th>
+                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-200">Max Blocks (warp limit)</th>
+                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-200">Max Blocks (block limit)</th>
+                                        <th class="px-3 py-2 text-left font-semibold text-slate-700 border-b border-slate-200">Actual Max Blocks</th>
                                     </tr>
                                 </thead>
                                 <tbody class="bg-white">
@@ -437,11 +434,11 @@
             </section>
         </main>
         
-        <footer class="text-center mt-12 pt-8 border-t border-slate-200 text-sm text-slate-500">
+        <section class="ui-card mt-6 text-sm text-muted">
+            <h2 class="text-base font-semibold text-ink mb-2">Sources</h2>
             <p>This visualizer is inspired by and references concepts from the NVIDIA Developer Blog.</p>
-            <p>Source: <a href="https://developer.nvidia.com/blog/cuda-refresher-cuda-programming-model/" target="_blank" rel="noopener noreferrer" class="text-nv-green hover:underline">CUDA Refresher: The CUDA Programming Model</a> by Mark Harris.</p>
-            <p class="mt-2">&copy; 2024 Interactive CUDA Explorer. For educational purposes.</p>
-        </footer>
+            <p>Source: <a href="https://developer.nvidia.com/blog/cuda-refresher-cuda-programming-model/" target="_blank" rel="noopener noreferrer" class="text-accent-strong hover:underline">CUDA Refresher: The CUDA Programming Model</a> by Mark Harris.</p>
+        </section>
     </div>
 
     <script>

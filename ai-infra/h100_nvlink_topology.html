@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-section="infra">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NVIDIA H100 NVLink Topology</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../assets/tw-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="../assets/mermaid-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
+    <style>
+        pre.mermaid { border: 0; padding: 0; text-align: center; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="max-w-4xl mx-auto px-5 py-6">
+        <header class="page-hero">
+            <h1>NVIDIA H100 NVLink Topology</h1>
+        </header>
+
+        <div class="space-y-6">
+        <section class="ui-card">
+<h2 id="style-definitions" class="text-2xl font-semibold mb-4">Style Definitions</h2>
+<p class="my-3">The following class definitions can be reused across all H100 system diagrams for consistent styling:</p>
+<p class="my-3">This diagram illustrates NVLink connections between GPUs and NVSwitches in an NVIDIA H100 system. <strong>H100 GPUs do NOT connect directly to each other</strong> - they only connect to NVSwitches, which provide the full mesh connectivity.</p>
+<pre class="mermaid my-4">
+graph TB
+    subgraph "NVIDIA H100 NVSwitch Architecture"
+        %% GPUs arranged in pairs
+        subgraph "GPU Pair 1"
+            GPU1[H100 GPU 1&lt;br/&gt;80GB HBM3]
+            GPU2[H100 GPU 2&lt;br/&gt;80GB HBM3]
+        end
+        
+        subgraph "GPU Pair 2"
+            GPU3[H100 GPU 3&lt;br/&gt;80GB HBM3]
+            GPU4[H100 GPU 4&lt;br/&gt;80GB HBM3]
+        end
+        
+        subgraph "GPU Pair 3"
+            GPU5[H100 GPU 5&lt;br/&gt;80GB HBM3]
+            GPU6[H100 GPU 6&lt;br/&gt;80GB HBM3]
+        end
+        
+        subgraph "GPU Pair 4"
+            GPU7[H100 GPU 7&lt;br/&gt;80GB HBM3]
+            GPU8[H100 GPU 8&lt;br/&gt;80GB HBM3]
+        end
+
+        %% NVSwitches in the center
+        subgraph "NVSwitch Fabric"
+            NVSwitch1[NVSwitch 1&lt;br/&gt;4th Gen]
+            NVSwitch2[NVSwitch 2&lt;br/&gt;4th Gen]
+            NVSwitch3[NVSwitch 3&lt;br/&gt;4th Gen]
+            NVSwitch4[NVSwitch 4&lt;br/&gt;4th Gen]
+        end
+
+        %% NO DIRECT GPU-TO-GPU CONNECTIONS
+        %% Only GPU to NVSwitch connections
+
+        %% Each GPU connects to multiple NVSwitches
+        %% GPU1 and GPU2 distribute their 18 lanes across all 4 NVSwitches
+        GPU1 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU1 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU1 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU1 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+        
+        GPU2 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU2 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU2 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU2 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+
+        GPU3 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU3 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU3 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU3 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+        
+        GPU4 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU4 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU4 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU4 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+
+        GPU5 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU5 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU5 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU5 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+        
+        GPU6 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU6 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU6 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU6 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+
+        GPU7 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU7 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU7 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU7 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+        
+        GPU8 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch1
+        GPU8 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch2
+        GPU8 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch3
+        GPU8 &lt;--&gt;|"4-5 NVLink lanes&lt;br/&gt;per connection"| NVSwitch4
+
+        %% NVSwitch to NVSwitch connections for full fabric
+        NVSwitch1 &lt;--&gt;|"NVSwitch Fabric&lt;br/&gt;Full Mesh"| NVSwitch2
+        NVSwitch1 &lt;--&gt;|"NVSwitch Fabric&lt;br/&gt;Full Mesh"| NVSwitch3
+        NVSwitch1 &lt;--&gt;|"NVSwitch Fabric&lt;br/&gt;Full Mesh"| NVSwitch4
+        NVSwitch2 &lt;--&gt;|"NVSwitch Fabric&lt;br/&gt;Full Mesh"| NVSwitch3
+        NVSwitch2 &lt;--&gt;|"NVSwitch Fabric&lt;br/&gt;Full Mesh"| NVSwitch4
+        NVSwitch3 &lt;--&gt;|"NVSwitch Fabric&lt;br/&gt;Full Mesh"| NVSwitch4
+    end
+
+    style GPU1 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU2 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU3 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU4 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU5 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU6 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU7 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style GPU8 fill:#E8F8EC,stroke:#34C759,color:#1C1C1E,stroke-width:2px
+    style NVSwitch1 fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:2px
+    style NVSwitch2 fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:2px
+    style NVSwitch3 fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:2px
+    style NVSwitch4 fill:#E6F2FF,stroke:#007AFF,color:#1C1C1E,stroke-width:2px
+</pre>
+        </section>
+
+        <section class="ui-card">
+<h2 id="h100-architecture" class="text-2xl font-semibold mb-4">H100 Architecture</h2>
+<h3 id="key-facts-about-h100-nvlink-topology" class="text-lg font-semibold mt-2 mb-2">Key Facts About H100 NVLink Topology:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li>Each H100 GPU has <strong>18 NVLink 4.0 ports total</strong></li>
+<li>All 18 ports connect to NVSwitches (distributed across the 4 NVSwitches)</li>
+<li>Each NVLink 4.0 lane provides <strong>50 GB/s bandwidth</strong></li>
+<li>Total bandwidth per GPU: <strong>900 GB/s</strong> (18 lanes × 50 GB/s)</li>
+<li>NVSwitches provide <strong>full mesh connectivity</strong> between all GPUs</li>
+<li>4th generation NVSwitches handle all GPU-to-GPU communication</li>
+</ul>
+<h3 id="architecture" class="text-lg font-semibold mt-6 mb-2">Architecture:</h3>
+<ol class="list-decimal pl-6 space-y-1 my-3">
+<li><strong>8 H100 GPUs</strong> connect only to <strong>4 NVSwitches</strong></li>
+<li>Each GPU distributes its 18 NVLink lanes across all 4 NVSwitches</li>
+<li>Typical distribution: <strong>4-5 lanes per NVSwitch</strong> per GPU</li>
+<li>NVSwitches form a <strong>full mesh fabric</strong> for GPU-to-GPU communication</li>
+<li>Any GPU can communicate with any other GPU through the NVSwitch fabric</li>
+</ol>
+<h3 id="bandwidth-distribution" class="text-lg font-semibold mt-6 mb-2">Bandwidth Distribution:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Per GPU</strong>: 18 NVLink lanes × 50 GB/s = <strong>900 GB/s total</strong></li>
+<li><strong>Per NVSwitch connection</strong>: 4-5 lanes × 50 GB/s = <strong>200-250 GB/s</strong></li>
+<li><strong>Aggregate system bandwidth</strong>: Massive parallel bandwidth through NVSwitch fabric</li>
+<li><strong>No bottlenecks</strong>: Full mesh ensures optimal communication paths</li>
+</ul>
+<h3 id="why-nvswitches-are-essential" class="text-lg font-semibold mt-6 mb-2">Why NVSwitches Are Essential:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Scalability</strong>: Support for 8 GPUs with full mesh connectivity</li>
+<li><strong>Bandwidth</strong>: No bandwidth reduction compared to direct connections</li>
+<li><strong>Flexibility</strong>: Dynamic routing and load balancing</li>
+<li><strong>Reliability</strong>: Redundant paths and fault tolerance</li>
+<li><strong>Simplicity</strong>: Eliminates complex direct GPU wiring</li>
+</ul>
+        </section>
+
+        <section class="ui-card">
+<h2 id="connection-details" class="text-2xl font-semibold mb-4">Connection Details</h2>
+<h3 id="gpu-to-nvswitch-connections-only" class="text-lg font-semibold mt-2 mb-2">GPU-to-NVSwitch Connections Only:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>Each GPU</strong> connects to <strong>all 4 NVSwitches</strong></li>
+<li><strong>18 NVLink lanes per GPU</strong> distributed across NVSwitches</li>
+<li><strong>No direct GPU-to-GPU connections</strong></li>
+<li>NVSwitches handle all inter-GPU communication</li>
+</ul>
+<h3 id="nvswitch-fabric" class="text-lg font-semibold mt-6 mb-2">NVSwitch Fabric:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>4 NVSwitches</strong> form a full mesh fabric</li>
+<li>Each NVSwitch connects to all other NVSwitches</li>
+<li>Provides multiple paths for GPU-to-GPU communication</li>
+<li>Enables optimal bandwidth utilization</li>
+</ul>
+<h3 id="bandwidth-specifications" class="text-lg font-semibold mt-6 mb-2">Bandwidth Specifications:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>NVLink 4.0</strong>: 50 GB/s per lane</li>
+<li><strong>18 lanes per GPU</strong>: 900 GB/s total per GPU</li>
+<li><strong>Lane distribution</strong>: 4-5 lanes per NVSwitch per GPU</li>
+<li><strong>Total system bandwidth</strong>: Massive aggregate through fabric</li>
+</ul>
+<h3 id="topology-benefits" class="text-lg font-semibold mt-6 mb-2">Topology Benefits:</h3>
+<ul class="list-disc pl-5 space-y-1 my-3">
+<li><strong>True full mesh</strong>: Every GPU can communicate with every other GPU</li>
+<li><strong>No CPU involvement</strong>: Direct GPU-to-GPU transfers through NVSwitch</li>
+<li><strong>Optimal bandwidth</strong>: No reduction compared to direct connections</li>
+<li><strong>Scalable architecture</strong>: Clean, manageable topology</li>
+<li><strong>High reliability</strong>: Multiple paths and redundancy</li>
+<li><strong>Load balancing</strong>: NVSwitches optimize traffic routing</li>
+</ul>
+        </section>
+        </div>
+    </div>
+    <script>
+        mermaid.initialize(siteMermaid);
+    </script>
+</body>
+</html>

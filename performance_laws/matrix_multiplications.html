@@ -1,66 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-section="perf">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Guide to Cache Efficiency in C</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../assets/tw-config.js"></script>
+    <link rel="stylesheet" href="../assets/site.css">
+    <script src="../assets/site.js" defer></script>
     <style>
-        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        body { scroll-behavior: smooth; }
         .chart-container { position: relative; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; height: 350px; max-height: 450px; }
         @media (min-width: 768px) { .chart-container { height: 400px; } }
         .nav-link { transition: color 0.2s, border-color 0.2s; }
-        .nav-link.active, .nav-link:hover { color: #f59e0b; border-color: #f59e0b; }
-        .tab.active { background-color: #f59e0b; color: #1e293b; }
-        .tab:not(.active) { background-color: #334155; color: #f1f5f9; }
-        .btn-primary { background-color: #f59e0b; color: #1e293b; transition: background-color 0.2s; }
-        .btn-primary:hover { background-color: #fbbf24; }
-        .btn-primary:disabled { background-color: #94a3b8; cursor: not-allowed; }
+        .nav-link.active, .nav-link:hover { color: var(--accent-strong); border-color: var(--accent); }
+        .tab.active { background-color: var(--accent-strong); color: #fff; }
+        .tab:not(.active) { background-color: #E5E5EA; color: #3A3A3C; }
+        .btn-primary { background-color: var(--accent-strong); color: #fff; transition: background-color 0.2s; }
+        .btn-primary:hover { background-color: var(--accent); }
+        .btn-primary:disabled { background-color: #AEAEB2; cursor: not-allowed; }
         .card-expandable { transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out; }
         .matrix-cell {
             width: 100%; 
             aspect-ratio: 1 / 1;
-            background-color: #e2e8f0; /* slate-200 */
-            border: 1px solid #cbd5e1; /* slate-300 */
+            background-color: #F2F2F7;
+            border: 1px solid #D1D1D6;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 0.6rem; /* Smaller text for indices */
-            color: #475569; /* slate-600 */
+            color: #6E6E73;
             transition: background-color 0.2s, border-color 0.2s, color 0.2s;
         }
-        .matrix-cell.highlight-a { background-color: #f87171 !important; /* red-400 */ color: white !important; }
-        .matrix-cell.highlight-b { background-color: #60a5fa !important; /* blue-400 */ color: white !important; }
-        .matrix-cell.highlight-c { background-color: #34d399 !important; /* emerald-400 */ color: white !important; }
-        .matrix-cell.highlight-fixedA { border: 2px solid #ef4444 !important; /* red-500 */ }
-        .matrix-cell.highlight-fixedC { border: 2px solid #10b981 !important; /* emerald-500 */ }
+        .matrix-cell.highlight-a { background-color: #FF3B30 !important; color: white !important; }
+        .matrix-cell.highlight-b { background-color: #007AFF !important; color: white !important; }
+        .matrix-cell.highlight-c { background-color: #34C759 !important; color: white !important; }
+        .matrix-cell.highlight-fixedA { border: 2px solid #FF3B30 !important; }
+        .matrix-cell.highlight-fixedC { border: 2px solid #34C759 !important; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="antialiased">
 
-    <header class="bg-slate-800 text-white shadow-lg sticky top-0 z-50">
-        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <div class="flex-shrink-0">
-                    <h1 class="text-xl font-bold text-amber-400">Cache Efficiency in C</h1>
-                </div>
-                <div class="hidden md:block">
-                    <div class="ml-10 flex items-baseline space-x-4">
-                        <a href="#fundamentals" class="nav-link px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Fundamentals</a>
-                        <a href="#techniques" class="nav-link px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Techniques</a>
-                        <a href="#matrix-mult" class="nav-link px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Case Study</a>
-                        <a href="#pitfalls" class="nav-link px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">Pitfalls</a>
+    <div class="max-w-6xl mx-auto px-4 md:px-5 pt-6">
+    <header class="page-hero !mb-0">
+        <h1>Cache Efficiency in C</h1>
+        <nav class="mt-2">
+            <div>
+                <div>
+                    <div class="flex flex-wrap items-baseline gap-x-2 -ml-3">
+                        <a href="#fundamentals" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 border-b-2 border-transparent">Fundamentals</a>
+                        <a href="#techniques" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 border-b-2 border-transparent">Techniques</a>
+                        <a href="#matrix-mult" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 border-b-2 border-transparent">Case Study</a>
+                        <a href="#pitfalls" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 border-b-2 border-transparent">Pitfalls</a>
                     </div>
                 </div>
             </div>
         </nav>
     </header>
+    </div>
 
-    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+    <main class="max-w-6xl mx-auto px-4 md:px-5 py-6">
         <section id="intro" class="text-center py-12">
             <h2 class="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">Unlock Peak Performance</h2>
             <p class="mt-6 text-lg leading-8 text-slate-600 max-w-3xl mx-auto">Modern CPUs are incredibly fast, but they are often starved for data from slow main memory. This guide provides an interactive exploration of how to write cache-efficient C code, bridging the "Memory Wall" to make your programs run dramatically faster.</p>
@@ -73,17 +73,17 @@
                     <p class="mt-4 text-md text-slate-600 max-w-2xl mx-auto">Data is stored in levels, each faster but smaller than the last. The goal is to keep frequently used data as close to the CPU as possible. Hover over each level to see its typical characteristics.</p>
                 </div>
                 <div id="cache-hierarchy" class="mt-8 flex flex-col items-center space-y-2">
-                    <div data-info="CPU Core: Where instructions are executed. Access is near-instant." class="cache-level w-32 h-16 bg-amber-500 text-white flex items-center justify-center rounded-lg shadow-md font-bold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">CPU Core</div>
-                    <div class="h-8 w-1 border-l-4 border-slate-400 border-dashed"></div>
-                    <div data-info="L1 Cache (32-128 KB): Extremely fast (1-2 cycles). The first place the CPU looks for data." class="cache-level w-48 h-20 bg-slate-700 text-white flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">L1 Cache</div>
-                    <div class="h-8 w-1 border-l-4 border-slate-400 border-dashed"></div>
-                    <div data-info="L2 Cache (256KB-8MB): Fast (10-20 cycles). Larger than L1." class="cache-level w-64 h-24 bg-slate-600 text-white flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">L2 Cache</div>
-                    <div class="h-8 w-1 border-l-4 border-slate-400 border-dashed"></div>
-                    <div data-info="L3 Cache (8-30MB+): Slower (40-60 cycles), but much larger and shared by multiple cores." class="cache-level w-80 h-28 bg-slate-500 text-white flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">L3 Cache</div>
-                    <div class="h-8 w-1 border-l-4 border-slate-400 border-dashed"></div>
-                    <div data-info="Main Memory / RAM (GBs): Very slow (>100 cycles). The ultimate source of data." class="cache-level w-96 h-32 bg-slate-400 text-white flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">Main Memory (DRAM)</div>
+                    <div data-info="CPU Core: Where instructions are executed. Access is near-instant." class="cache-level w-32 h-16 bg-accent-strong text-white flex items-center justify-center rounded-lg shadow-md font-bold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">CPU Core</div>
+                    <div class="h-8 w-1 border-l-4 border-[#C7C7CC] border-dashed"></div>
+                    <div data-info="L1 Cache (32-128 KB): Extremely fast (1-2 cycles). The first place the CPU looks for data." class="cache-level w-48 h-20 bg-accent text-white flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">L1 Cache</div>
+                    <div class="h-8 w-1 border-l-4 border-[#C7C7CC] border-dashed"></div>
+                    <div data-info="L2 Cache (256KB-8MB): Fast (10-20 cycles). Larger than L1." class="cache-level w-64 h-24 bg-accent/40 text-ink flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">L2 Cache</div>
+                    <div class="h-8 w-1 border-l-4 border-[#C7C7CC] border-dashed"></div>
+                    <div data-info="L3 Cache (8-30MB+): Slower (40-60 cycles), but much larger and shared by multiple cores." class="cache-level w-80 h-28 bg-accent/25 text-ink flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">L3 Cache</div>
+                    <div class="h-8 w-1 border-l-4 border-[#C7C7CC] border-dashed"></div>
+                    <div data-info="Main Memory / RAM (GBs): Very slow (>100 cycles). The ultimate source of data." class="cache-level w-96 h-32 bg-accent/15 text-ink flex items-center justify-center rounded-lg shadow-md font-semibold text-center transition-transform duration-200 hover:scale-110 cursor-pointer">Main Memory (DRAM)</div>
                 </div>
-                <div id="hierarchy-info" class="mt-6 p-4 bg-slate-100 rounded-lg text-center text-slate-700 font-medium h-16 flex items-center justify-center transition-opacity duration-300 opacity-0">
+                <div id="hierarchy-info" class="mt-6 p-4 bg-white shadow-sm rounded-lg text-center text-slate-700 font-medium h-16 flex items-center justify-center transition-opacity duration-300 opacity-0">
                     Hover over a level for information.
                 </div>
             </section>
@@ -94,19 +94,19 @@
                     <p class="mt-4 text-md text-slate-600 max-w-2xl mx-auto">You can actively guide the compiler and CPU by structuring your data and code thoughtfully. The following techniques demonstrate how to organize data and access it efficiently.</p>
                 </div>
                 <div class="mt-8">
-                    <div class="flex justify-center border-b border-slate-300">
+                    <div class="flex justify-center border-b border-hair">
                         <button class="tab active px-6 py-2 font-semibold rounded-t-lg" data-tab="layout">Data Layout</button>
                         <button class="tab px-6 py-2 font-semibold rounded-t-lg" data-tab="access">Access Patterns</button>
                     </div>
 
-                    <div id="layout-content" class="tab-content p-6 bg-slate-200 rounded-b-lg">
+                    <div id="layout-content" class="tab-content p-6 ui-card">
                         <h4 class="text-xl font-bold text-center mb-4">Array of Structs (AoS) vs. Struct of Arrays (SoA)</h4>
                         <p class="text-center text-slate-600 mb-6">The way you group your data has a huge impact on cache performance. Choose a layout that matches how you access the data. Below, we want to process only the `x` coordinates of 3D points.</p>
                         <div class="grid md:grid-cols-2 gap-8 items-start">
                             <div class="aos-container">
                                 <h5 class="font-semibold text-lg text-center mb-2">Array of Structs (AoS)</h5>
                                 <p class="text-sm text-center text-slate-500 mb-4">Good for accessing all fields of one object at a time (`p.x, p.y, p.z`).</p>
-                                <div id="aos-viz" class="p-4 bg-white rounded-lg shadow"></div>
+                                <div id="aos-viz" class="p-4 bg-canvas rounded-lg"></div>
                                 <div class="text-center mt-4">
                                     <button id="run-aos" class="btn-primary px-4 py-2 rounded-md font-semibold">Run Access Simulation</button>
                                 </div>
@@ -114,25 +114,25 @@
                             <div class="soa-container">
                                 <h5 class="font-semibold text-lg text-center mb-2">Struct of Arrays (SoA)</h5>
                                 <p class="text-sm text-center text-slate-500 mb-4">Ideal for processing one field across all objects (all `x`'s).</p>
-                                <div id="soa-viz" class="p-4 bg-white rounded-lg shadow"></div>
+                                <div id="soa-viz" class="p-4 bg-canvas rounded-lg"></div>
                                 <div class="text-center mt-4">
                                     <button id="run-soa" class="btn-primary px-4 py-2 rounded-md font-semibold">Run Access Simulation</button>
                                 </div>
                             </div>
                         </div>
-                        <div id="aos-soa-explanation" class="mt-6 p-4 bg-white rounded-lg text-center text-slate-700 font-medium">
+                        <div id="aos-soa-explanation" class="mt-6 p-4 bg-canvas rounded-lg text-center text-slate-700 font-medium">
                             Click a simulation button to see the result.
                         </div>
                     </div>
 
-                    <div id="access-content" class="hidden tab-content p-6 bg-slate-200 rounded-b-lg">
+                    <div id="access-content" class="hidden tab-content p-6 ui-card">
                         <h4 class="text-xl font-bold text-center mb-4">Loop Ordering</h4>
                         <p class="text-center text-slate-600 mb-6">In C's row-major memory layout, accessing elements in the same row is fast (stride-1 access), while jumping between rows is slow. Watch how changing the loop order affects the memory access pattern on a 2D matrix.</p>
                         <div class="grid md:grid-cols-2 gap-8 items-start">
                             <div class="good-loop-container">
                                 <h5 class="font-semibold text-lg text-center mb-2">Cache-Friendly (Row-wise)</h5>
                                 <p class="text-sm text-center text-slate-500 mb-2"><code>for (row)... for (col)...</code></p>
-                                <div id="good-loop-viz" class="grid grid-cols-8 gap-1 p-2 bg-white rounded shadow"></div>
+                                <div id="good-loop-viz" class="grid grid-cols-8 gap-1 p-2 bg-canvas rounded"></div>
                                 <div class="text-center mt-4">
                                     <button id="run-good-loop" class="btn-primary px-4 py-2 rounded-md font-semibold">Run Simulation</button>
                                 </div>
@@ -140,7 +140,7 @@
                              <div class="bad-loop-container">
                                 <h5 class="font-semibold text-lg text-center mb-2">Cache-Unfriendly (Column-wise)</h5>
                                 <p class="text-sm text-center text-slate-500 mb-2"><code>for (col)... for (row)...</code></p>
-                                <div id="bad-loop-viz" class="grid grid-cols-8 gap-1 p-2 bg-white rounded shadow"></div>
+                                <div id="bad-loop-viz" class="grid grid-cols-8 gap-1 p-2 bg-canvas rounded"></div>
                                 <div class="text-center mt-4">
                                     <button id="run-bad-loop" class="btn-primary px-4 py-2 rounded-md font-semibold">Run Simulation</button>
                                 </div>
@@ -155,20 +155,20 @@
                     <h3 class="text-3xl font-bold text-slate-900">Case Study: Matrix Multiplication</h3>
                     <p class="mt-4 text-md text-slate-600 max-w-2xl mx-auto">Matrix multiplication is a classic problem where cache optimization yields massive performance gains. The chart below shows the relative performance of different algorithms. Select an algorithm from the dropdown to see an explanation and a visualization of its inner loop access pattern (for Naive/Ordered).</p>
                 </div>
-                <div class="mt-8 p-6 bg-slate-200 rounded-lg">
+                <div class="mt-8 ui-card">
                     <div class="chart-container mb-6">
                         <canvas id="matrix-chart"></canvas>
                     </div>
                     <div class="flex justify-center mb-2">
                         <label for="matrix-algo-select" class="mr-2 self-center font-medium text-slate-700">Algorithm Details:</label>
-                        <select id="matrix-algo-select" class="p-2 rounded-md border-2 border-slate-400 bg-white focus:border-amber-500 focus:ring-amber-500">
+                        <select id="matrix-algo-select" class="p-2 rounded-md border-2 border-[#C7C7CC] bg-white focus:border-accent focus:ring-accent">
                             <option value="naive">Naive (ijk)</option>
                             <option value="ordered">Loop Ordered (ikj)</option>
                             <option value="tiled">Cache Tiled/Blocked</option>
                             <option value="strassen">Strassen's Algorithm</option>
                         </select>
                     </div>
-                    <div id="matrix-explanation" class="mt-4 p-4 bg-white rounded-lg text-slate-700 font-medium min-h-[100px]">
+                    <div id="matrix-explanation" class="mt-4 p-4 bg-canvas rounded-lg text-slate-700 font-medium min-h-[100px]">
                         Select an algorithm to see details.
                     </div>
                 </div>
@@ -180,8 +180,8 @@
                     <p class="mt-4 text-md text-slate-600 max-w-2xl mx-auto">Even with good intentions, it's easy to fall into performance traps. These are subtle issues that arise from how hardware works. Click to expand each topic.</p>
                 </div>
                 <div class="mt-8 max-w-3xl mx-auto space-y-4">
-                    <div class="pitfall-card border border-slate-300 rounded-lg overflow-hidden">
-                        <button class="pitfall-header w-full p-4 text-left bg-slate-200 hover:bg-slate-300 flex justify-between items-center">
+                    <div class="pitfall-card ui-card !p-0 overflow-hidden">
+                        <button class="pitfall-header w-full p-4 text-left bg-white hover:bg-canvas flex justify-between items-center">
                             <h4 class="text-xl font-semibold">False Sharing</h4>
                             <span class="text-2xl font-bold transform transition-transform duration-300">-</span>
                         </button>
@@ -192,8 +192,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="pitfall-card border border-slate-300 rounded-lg overflow-hidden">
-                        <button class="pitfall-header w-full p-4 text-left bg-slate-200 hover:bg-slate-300 flex justify-between items-center">
+                    <div class="pitfall-card ui-card !p-0 overflow-hidden">
+                        <button class="pitfall-header w-full p-4 text-left bg-white hover:bg-canvas flex justify-between items-center">
                             <h4 class="text-xl font-semibold">Cache Thrashing</h4>
                             <span class="text-2xl font-bold transform transition-transform duration-300">-</span>
                         </button>
@@ -239,6 +239,9 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const algoKeys = Object.keys(matrixChartData);
 
+    Chart.defaults.color = '#6E6E73';
+    Chart.defaults.borderColor = '#E5E5EA';
+    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
     let matrixChart;
     const ctx = document.getElementById('matrix-chart').getContext('2d');
     
@@ -251,16 +254,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     label: 'Performance Multiplier (vs Naive)',
                     data: algoKeys.map(key => matrixChartData[key].perf),
                     backgroundColor: [
-                        'rgba(239, 68, 68, 0.7)',  // Red-500
-                        'rgba(59, 130, 246, 0.7)', // Blue-500
-                        'rgba(245, 158, 11, 0.7)', // Amber-500 (original theme)
-                        'rgba(16, 185, 129, 0.7)'  // Emerald-500
+                        'rgba(255, 59, 48, 0.75)',
+                        'rgba(0, 122, 255, 0.75)',
+                        'rgba(255, 149, 0, 0.75)',
+                        'rgba(52, 199, 89, 0.75)'
                     ],
                     borderColor: [
-                        'rgba(239, 68, 68, 1)',
-                        'rgba(59, 130, 246, 1)',
-                        'rgba(245, 158, 11, 1)',
-                        'rgba(16, 185, 129, 1)'
+                        '#FF3B30',
+                        '#007AFF',
+                        '#FF9500',
+                        '#34C759'
                     ],
                     borderWidth: 1
                 }]
@@ -275,21 +278,21 @@ document.addEventListener('DOMContentLoaded', () => {
                             display: true,
                             text: 'Performance Multiplier (Higher is Better)',
                             font: { size: 14, weight: '500' },
-                            color: '#334155'
+                            color: '#1C1C1E'
                         },
-                        grid: { color: '#e2e8f0' },
-                        ticks: { color: '#475569' }
+                        grid: { color: '#E5E5EA' },
+                        ticks: { color: '#6E6E73' }
                     },
                     x: {
                        title: {
                             display: true,
                             text: 'Algorithm',
                             font: { size: 14, weight: '500' },
-                            color: '#334155'
+                            color: '#1C1C1E'
                         },
                         grid: { display: false },
                         ticks: {
-                            color: '#475569',
+                            color: '#6E6E73',
                             font: function(context) {
                                 if (context.tick && context.tick.label.length > 15 && window.innerWidth < 768) { return { size: 9 }; }
                                 return { size: 11 };
@@ -310,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1e293b', titleColor: '#f1f5f9', bodyColor: '#f1f5f9',
+                        backgroundColor: '#1C1C1E', titleColor: '#fff', bodyColor: '#fff',
                         callbacks: {
                            label: function(context) { return `${context.dataset.label}: ~${context.raw}x faster than Naive`; }
                         }
@@ -431,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const fixedVarsDesc = algo === 'naive' ? 'i=0, j=0 fixed' : 'i=0, k=0 fixed';
 
             htmlContent += `
-                <div id="${vizIdPrefix}-container" class="mt-6 p-4 border border-slate-300 rounded-lg bg-slate-100 shadow-inner">
+                <div id="${vizIdPrefix}-container" class="mt-6 p-4 border border-hair rounded-lg bg-white">
                     <p class="text-center font-semibold text-md mb-2">Visualizing Inner Loop Access (Example ${N_VIZ_DISPLAY}x${N_VIZ_DISPLAY} Matrices)</p>
                     <p class="text-center text-sm text-slate-600 mb-1">Equation: C[i][j] += A[i][k] * B[k][j]</p>
                     <p class="text-center text-sm text-slate-600 mb-3">Innermost loop: <code>for ${innerLoopVar}</code> (with ${fixedVarsDesc})</p>
@@ -562,7 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('aos-soa-explanation').textContent = "Running simulation...";
         const allBlocks = document.querySelectorAll(`#${containerId} > div > div`); 
         allBlocks.forEach(b => { 
-            b.classList.remove('ring-4', 'ring-amber-500');
+            b.classList.remove('ring-4', 'ring-accent');
             b.classList.add('opacity-50');
         });
 
@@ -574,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const block = document.getElementById(`${containerId}-block-${idx}`);
                     if (block) {
                          block.classList.remove('opacity-50');
-                         block.classList.add('ring-4', 'ring-amber-500');
+                         block.classList.add('ring-4', 'ring-accent');
                     }
                 });
                 i++;
@@ -625,7 +628,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (i < pattern.length) {
                 const cell = document.getElementById(`${containerId}-cell-${pattern[i]}`);
                 if (cell) {
-                    cell.className = 'w-full aspect-square bg-amber-500 rounded-sm transition-colors duration-150 flex items-center justify-center text-[0.6rem] text-white';
+                    cell.className = 'w-full aspect-square bg-accent rounded-sm transition-colors duration-150 flex items-center justify-center text-[0.6rem] text-white';
                     cell.textContent = i;
                 }
                 i++;
